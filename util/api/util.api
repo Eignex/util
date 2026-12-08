@@ -1005,3 +1005,7 @@ public final class com/eignex/util/runtime/diagnostics/RuntimeDiagnostics_jvmKt 
 	public static final fun startHeapPeakSampler ()V
 }
 
+public final class com/eignex/util/time/EpochClockKt {
+	public static final fun epochNanos ()J
+}
+
