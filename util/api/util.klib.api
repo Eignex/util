@@ -644,11 +644,32 @@ final class com.eignex.util.numbers/Int128 { // com.eignex.util.numbers/Int128|n
 }
 
 final class com.eignex.util.random/CounterRandom : kotlin.random/Random { // com.eignex.util.random/CounterRandom|null[0]
+    constructor <init>(com.eignex.util.random/CounterRandomState, com.eignex.util.concurrent/CellMode = ...) // com.eignex.util.random/CounterRandom.<init>|<init>(com.eignex.util.random.CounterRandomState;com.eignex.util.concurrent.CellMode){}[0]
     constructor <init>(kotlin/Long, com.eignex.util.concurrent/CellMode = ...) // com.eignex.util.random/CounterRandom.<init>|<init>(kotlin.Long;com.eignex.util.concurrent.CellMode){}[0]
 
     final fun childSeed(): kotlin/Long // com.eignex.util.random/CounterRandom.childSeed|childSeed(){}[0]
     final fun nextBits(kotlin/Int): kotlin/Int // com.eignex.util.random/CounterRandom.nextBits|nextBits(kotlin.Int){}[0]
     final fun reset() // com.eignex.util.random/CounterRandom.reset|reset(){}[0]
+    final fun state(): com.eignex.util.random/CounterRandomState // com.eignex.util.random/CounterRandom.state|state(){}[0]
+}
+
+final class com.eignex.util.random/CounterRandomState { // com.eignex.util.random/CounterRandomState|null[0]
+    constructor <init>(kotlin/Long, kotlin/Long, kotlin/Long) // com.eignex.util.random/CounterRandomState.<init>|<init>(kotlin.Long;kotlin.Long;kotlin.Long){}[0]
+
+    final val copies // com.eignex.util.random/CounterRandomState.copies|{}copies[0]
+        final fun <get-copies>(): kotlin/Long // com.eignex.util.random/CounterRandomState.copies.<get-copies>|<get-copies>(){}[0]
+    final val draws // com.eignex.util.random/CounterRandomState.draws|{}draws[0]
+        final fun <get-draws>(): kotlin/Long // com.eignex.util.random/CounterRandomState.draws.<get-draws>|<get-draws>(){}[0]
+    final val seed // com.eignex.util.random/CounterRandomState.seed|{}seed[0]
+        final fun <get-seed>(): kotlin/Long // com.eignex.util.random/CounterRandomState.seed.<get-seed>|<get-seed>(){}[0]
+
+    final fun component1(): kotlin/Long // com.eignex.util.random/CounterRandomState.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // com.eignex.util.random/CounterRandomState.component2|component2(){}[0]
+    final fun component3(): kotlin/Long // com.eignex.util.random/CounterRandomState.component3|component3(){}[0]
+    final fun copy(kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ...): com.eignex.util.random/CounterRandomState // com.eignex.util.random/CounterRandomState.copy|copy(kotlin.Long;kotlin.Long;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.eignex.util.random/CounterRandomState.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.eignex.util.random/CounterRandomState.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.eignex.util.random/CounterRandomState.toString|toString(){}[0]
 }
 
 final class com.eignex.util.random/SobolSequence { // com.eignex.util.random/SobolSequence|null[0]

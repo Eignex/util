@@ -72,4 +72,39 @@ class CounterRandomTest {
     fun `zero bit draws return zero`() {
         assertEquals(0, CounterRandom(17L).nextBits(0))
     }
+
+    @Test
+    fun `fresh generator state is its seed with zero counters`() {
+        assertEquals(CounterRandomState(17L, 0L, 0L), CounterRandom(17L).state())
+    }
+
+    @Test
+    fun `restored generator continues draws and child seeds`() {
+        for (mode in listOf(SerialCells, AtomicCells)) {
+            val random = CounterRandom(17L, mode)
+            repeat(5) { random.nextLong() }
+            repeat(3) { random.childSeed() }
+            random.nextDouble()
+
+            val restored = CounterRandom(random.state(), mode)
+
+            repeat(8) {
+                assertEquals(random.nextLong(), restored.nextLong())
+                assertEquals(random.nextInt(), restored.nextInt())
+                assertEquals(random.nextDouble(), restored.nextDouble())
+                assertEquals(random.childSeed(), restored.childSeed())
+            }
+        }
+    }
+
+    @Test
+    fun `state after reset keeps child seed count`() {
+        val random = CounterRandom(17L)
+        repeat(4) { random.nextInt() }
+        repeat(2) { random.childSeed() }
+
+        random.reset()
+
+        assertEquals(CounterRandomState(17L, 0L, 2L), random.state())
+    }
 }
