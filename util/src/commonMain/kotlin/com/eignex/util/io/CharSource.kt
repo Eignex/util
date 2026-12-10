@@ -34,7 +34,7 @@ fun CharSource.readText(): String {
 
 /**
  * Lazily consume lines across chunk boundaries, stripping `\n` and `\r\n` terminators.
- * A final unterminated line is yielded. This sequence consumes its source once and does not close it;
+ * A final unterminated line is yielded unchanged. This sequence consumes its source once and does not close it;
  * iterate inside [useSource], including when stopping early.
  */
 fun CharSource.lineSequence(): Sequence<String> = sequence {
@@ -42,7 +42,7 @@ fun CharSource.lineSequence(): Sequence<String> = sequence {
     while (true) {
         val chunk = next()
         if (chunk == null) {
-            if (carry.isNotEmpty()) yield(stripCr(carry.toString()))
+            if (carry.isNotEmpty()) yield(carry.toString())
             return@sequence
         }
         var start = 0

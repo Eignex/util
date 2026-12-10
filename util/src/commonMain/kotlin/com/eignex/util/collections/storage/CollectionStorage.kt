@@ -105,7 +105,4 @@ inline fun LongHashSet.forEachSlot(action: (occupied: Boolean, key: Long) -> Uni
 }
 
 /** Power-of-two slot capacity, at least 8, for [entries] at a maximum load factor of one half. */
-fun hashTableCapacity(entries: Int): Int {
-    require(entries in 0..(1 shl 29)) { "Entry count exceeds the supported table range" }
-    return openAddressingCapacity(entries)
-}
+fun hashTableCapacity(entries: Int): Int = openAddressingCapacity(entries)
