@@ -233,6 +233,7 @@ public final class com/eignex/util/collections/IntHashSet : com/eignex/util/coll
 	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun add (I)Z
 	public fun clear ()V
+	public final fun clearToInitialCapacity ()V
 	public fun contains (I)Z
 	public fun forEach (Lcom/eignex/util/collections/IntConsumer;)V
 	public final fun forEach (Lkotlin/jvm/functions/Function1;)V
@@ -445,6 +446,7 @@ public final class com/eignex/util/collections/MutableIntDoubleMap : com/eignex/
 	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun addTo (ID)D
 	public final fun clear ()V
+	public final fun clearToInitialCapacity ()V
 	public fun containsKey (I)Z
 	public final fun forEach (Lkotlin/jvm/functions/Function2;)V
 	public fun forEachKey (Lcom/eignex/util/collections/IntConsumer;)V

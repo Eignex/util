@@ -72,8 +72,8 @@ class IntHashSetTest {
 
         assertTrue(s.isEmpty())
         assertTrue(s.primitiveCapacityBytesInternal <= initialStorage)
-        assertFalse(s.contains(0))
-        assertTrue(s.add(0))
+        assertFalse(s.contains(1))
+        assertTrue(s.add(1))
         assertEquals(initialStorage, s.primitiveCapacityBytesInternal)
     }
 

@@ -392,6 +392,7 @@ final class com.eignex.util.collections/IntHashSet : com.eignex.util.collections
 
     final fun add(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/IntHashSet.add|add(kotlin.Int){}[0]
     final fun clear() // com.eignex.util.collections/IntHashSet.clear|clear(){}[0]
+    final fun clearToInitialCapacity() // com.eignex.util.collections/IntHashSet.clearToInitialCapacity|clearToInitialCapacity(){}[0]
     final fun contains(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/IntHashSet.contains|contains(kotlin.Int){}[0]
     final fun forEach(com.eignex.util.collections/IntConsumer) // com.eignex.util.collections/IntHashSet.forEach|forEach(com.eignex.util.collections.IntConsumer){}[0]
     final fun isEmpty(): kotlin/Boolean // com.eignex.util.collections/IntHashSet.isEmpty|isEmpty(){}[0]
@@ -513,6 +514,7 @@ final class com.eignex.util.collections/MutableIntDoubleMap : com.eignex.util.co
 
     final fun addTo(kotlin/Int, kotlin/Double): kotlin/Double // com.eignex.util.collections/MutableIntDoubleMap.addTo|addTo(kotlin.Int;kotlin.Double){}[0]
     final fun clear() // com.eignex.util.collections/MutableIntDoubleMap.clear|clear(){}[0]
+    final fun clearToInitialCapacity() // com.eignex.util.collections/MutableIntDoubleMap.clearToInitialCapacity|clearToInitialCapacity(){}[0]
     final fun containsKey(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/MutableIntDoubleMap.containsKey|containsKey(kotlin.Int){}[0]
     final fun forEachKey(com.eignex.util.collections/IntConsumer) // com.eignex.util.collections/MutableIntDoubleMap.forEachKey|forEachKey(com.eignex.util.collections.IntConsumer){}[0]
     final fun getOrDefault(kotlin/Int, kotlin/Double): kotlin/Double // com.eignex.util.collections/MutableIntDoubleMap.getOrDefault|getOrDefault(kotlin.Int;kotlin.Double){}[0]
