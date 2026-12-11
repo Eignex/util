@@ -14,23 +14,16 @@ import com.eignex.util.collections.internals.openAddressingCapacity
  * backward-shift deletion avoids tombstones. Not thread-safe; iteration order is unspecified.
  */
 class MutableIntDoubleMap(initialCapacity: Int = 8) : IntKeyed {
-    private var keys: IntArray
-    private var values: DoubleArray
-    private var used: BooleanArray
-    private var mask: Int
+    private val initialCap = openAddressingCapacity(initialCapacity)
+    private var keys = IntArray(initialCap)
+    private var values = DoubleArray(initialCap)
+    private var used = BooleanArray(initialCap)
+    private var mask = initialCap - 1
 
     internal val primitiveCapacityBytesInternal: Long get() = keys.size.toLong() * 13L
 
     override var size: Int = 0
         private set
-
-    init {
-        val capacity = openAddressingCapacity(initialCapacity)
-        keys = IntArray(capacity)
-        values = DoubleArray(capacity)
-        used = BooleanArray(capacity)
-        mask = capacity - 1
-    }
 
     /** Value for [key], or [default] if absent. */
     fun getOrDefault(key: Int, default: Double): Double {
@@ -87,6 +80,22 @@ class MutableIntDoubleMap(initialCapacity: Int = 8) : IntKeyed {
     /** Remove all live elements while retaining the allocated storage. */
     fun clear() {
         used.fill(false)
+        size = 0
+    }
+
+    /** Removes all entries and releases storage grown beyond the initial capacity. */
+    fun clearToInitialCapacity() {
+        if (keys.size == initialCap) {
+            if (size != 0) clear()
+            return
+        }
+        val initialKeys = IntArray(initialCap)
+        val initialValues = DoubleArray(initialCap)
+        val initialUsed = BooleanArray(initialCap)
+        keys = initialKeys
+        values = initialValues
+        used = initialUsed
+        mask = initialCap - 1
         size = 0
     }
 

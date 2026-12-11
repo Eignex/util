@@ -35,6 +35,7 @@ the job summary. Consumers should use that one pin for the root module and every
 
 - Packages follow responsibility; source sets determine availability. Host-only APIs include big numbers, runtime/process helpers and parallel execution; file input requires JVM or POSIX Native.
 - Collections are mutable and not thread-safe. Read-only views are not snapshots; swap removals reorder elements; map presence requires `containsKey`.
+- `IntHashSet` and `MutableIntDoubleMap` expose `clearToInitialCapacity()` for scratch tables that need to release enlarged storage between operations.
 - Storage access lives in `collections.storage`; budgeted/yielding operations live in `collections.cooperative`. Borrowed arrays remain container-owned; capacity accounting is not heap measurement.
 - Counters provide `add`/`load`; cells provide replacement and exact updates. Separate operations are not atomic.
 - Callers close `CharSource` resources. Hashes and random generators are noncryptographic; `hash64` output is stable.

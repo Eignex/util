@@ -61,6 +61,23 @@ class IntHashSetTest {
     }
 
     @Test
+    fun `clear to initial capacity should release a grown table`() {
+        val s = IntHashSet(4)
+        s.add(0)
+        val initialStorage = s.primitiveCapacityBytesInternal
+        for (k in 1 until 30) s.add(k)
+        assertTrue(s.primitiveCapacityBytesInternal > initialStorage)
+
+        s.clearToInitialCapacity()
+
+        assertTrue(s.isEmpty())
+        assertTrue(s.primitiveCapacityBytesInternal <= initialStorage)
+        assertFalse(s.contains(0))
+        assertTrue(s.add(0))
+        assertEquals(initialStorage, s.primitiveCapacityBytesInternal)
+    }
+
+    @Test
     fun `forEach should visit every member exactly once`() {
         val s = IntHashSet()
         val expected = HashSet<Int>()
