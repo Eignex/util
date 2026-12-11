@@ -53,9 +53,9 @@ class MutableIntDoubleMapTest {
 
         assertEquals(0, m.size)
         assertEquals(initialStorage, m.primitiveCapacityBytesInternal)
-        assertFalse(m.containsKey(0))
-        m.put(0, 7.0)
-        assertEquals(7.0, m.getOrDefault(0, -1.0))
+        assertFalse(m.containsKey(1))
+        m.put(1, 7.0)
+        assertEquals(7.0, m.getOrDefault(1, -1.0))
     }
 
     @Test
