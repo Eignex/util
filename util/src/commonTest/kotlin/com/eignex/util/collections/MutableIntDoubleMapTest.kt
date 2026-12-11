@@ -43,6 +43,22 @@ class MutableIntDoubleMapTest {
     }
 
     @Test
+    fun `clear to initial capacity should release a grown table`() {
+        val m = MutableIntDoubleMap(4)
+        val initialStorage = m.primitiveCapacityBytesInternal
+        for (k in 0 until 30) m.put(k, k.toDouble())
+        assertTrue(m.primitiveCapacityBytesInternal > initialStorage)
+
+        m.clearToInitialCapacity()
+
+        assertEquals(0, m.size)
+        assertEquals(initialStorage, m.primitiveCapacityBytesInternal)
+        assertFalse(m.containsKey(0))
+        m.put(0, 7.0)
+        assertEquals(7.0, m.getOrDefault(0, -1.0))
+    }
+
+    @Test
     fun `growth should preserve all entries`() {
         val m = MutableIntDoubleMap(8)
         for (k in 0 until 1000) m.put(k * 7, k.toDouble())

@@ -69,6 +69,18 @@ class IntHashSet(initialCapacity: Int = 8) : MutableIntSet {
         size = 0
     }
 
+    /** Removes all members and releases storage grown beyond the initial capacity. */
+    fun clearToInitialCapacity() {
+        if (keys.size <= initialCap) {
+            if (size != 0) clear()
+            return
+        }
+        keys = EmptyIntKeyTable.keys
+        used = EmptyIntKeyTable.used
+        mask = 0
+        size = 0
+    }
+
     /** Invoke [action] for each member. Iteration order is unspecified. */
     inline fun forEach(action: (Int) -> Unit) {
         val k = keysInternal
