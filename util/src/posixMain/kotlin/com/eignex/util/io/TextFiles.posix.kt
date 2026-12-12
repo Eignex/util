@@ -45,9 +45,12 @@ private fun openInput(path: String, requireRegular: Boolean): ByteSource {
 private fun requireRegularFile(path: String) = memScoped {
     val info = alloc<stat>()
     check(stat(path, info.ptr) == 0) { "Cannot inspect compressed input '$path'" }
-    val kind = info.st_mode.toInt() and S_IFMT
+    val kind = posixFileMode(info) and S_IFMT
     require(kind == S_IFREG) { "Compressed binary input must be a regular file: '$path'" }
 }
+
+// POSIX mode_t has a different width on Linux and Apple targets.
+internal expect fun posixFileMode(info: stat): Int
 
 private class PosixByteSource(
     private val file: CPointer<FILE>,
