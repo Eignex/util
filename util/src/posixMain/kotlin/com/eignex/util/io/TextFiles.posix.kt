@@ -3,26 +3,36 @@
 package com.eignex.util.io
 
 import kotlinx.cinterop.CPointer
+import kotlinx.cinterop.alloc
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
 import kotlinx.cinterop.usePinned
 import platform.posix.FILE
+import platform.posix.S_IFMT
+import platform.posix.S_IFREG
 import platform.posix.fclose
 import platform.posix.ferror
 import platform.posix.fopen
 import platform.posix.fread
 import platform.posix.pclose
 import platform.posix.popen
+import platform.posix.stat
 
 /** Open buffered UTF-8 input; decode after reading so a byte boundary never splits a character. */
-actual fun openTextFile(path: String): CharSource = StringCharSource(openBinaryFile(path).use { it.readText() })
+actual fun openTextFile(path: String): CharSource =
+    StringCharSource(openInput(path, requireRegular = false).use { it.readText() })
 
 /** Open streamed binary input, retaining ownership of its file or decompressor until consumed or closed. */
-actual fun openBinaryFile(path: String): ByteSource {
+actual fun openBinaryFile(path: String): ByteSource = openInput(path, requireRegular = true)
+
+private fun openInput(path: String, requireRegular: Boolean): ByteSource {
     val extension = compressionExtension(path)
     if (extension == null) {
         val file = fopen(path, "rb") ?: error("Cannot open '$path'")
         return PosixByteSource(file) { fclose(file) }
     }
+    if (requireRegular) requireRegularFile(path)
     val quoted = "'" + path.replace("'", "'\\''") + "'"
     val command = decompressors.getValue(extension).joinToString(" ") + " " + quoted
     val pipe = popen(command, "r") ?: error("Cannot run '$command'")
@@ -30,6 +40,13 @@ actual fun openBinaryFile(path: String): ByteSource {
         val status = pclose(pipe)
         require(!exhausted || status == 0) { "Decompression command '$command' failed" }
     }
+}
+
+private fun requireRegularFile(path: String) = memScoped {
+    val info = alloc<stat>()
+    check(stat(path, info.ptr) == 0) { "Cannot inspect compressed input '$path'" }
+    val kind = info.st_mode.toInt() and S_IFMT
+    require(kind == S_IFREG) { "Compressed binary input must be a regular file: '$path'" }
 }
 
 private class PosixByteSource(
