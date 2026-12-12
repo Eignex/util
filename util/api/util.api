@@ -799,6 +799,11 @@ public final class com/eignex/util/hash/HashesKt {
 	public static final fun splitmix64 (J)J
 }
 
+public abstract interface class com/eignex/util/io/ByteSource : java/lang/AutoCloseable {
+	public abstract fun close ()V
+	public abstract fun next ()[B
+}
+
 public final class com/eignex/util/io/CharReader {
 	public fun <init> (Lcom/eignex/util/io/CharSource;)V
 	public final fun advance ()V
@@ -829,6 +834,7 @@ public final class com/eignex/util/io/TextFilesKt {
 }
 
 public final class com/eignex/util/io/TextFiles_jvmKt {
+	public static final fun openBinaryFile (Ljava/lang/String;)Lcom/eignex/util/io/ByteSource;
 	public static final fun openTextFile (Ljava/lang/String;)Lcom/eignex/util/io/CharSource;
 }
 

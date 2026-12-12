@@ -20,7 +20,7 @@ Shared Kotlin Multiplatform primitives for Eignex libraries and applications.
 - Numeric primitives: checked and saturating Long arithmetic, a signed 128-bit accumulator, arbitrary-precision integers and exact rational numbers.
 - Hashing: deterministic SplitMix64 mixing and 64-bit byte/string hashes.
 - Random sampling: normal, Gamma, Beta and Poisson draws, counter-based streams and scrambled Sobol points.
-- Text input: chunked character sources, buffered character reading and compressed file input.
+- File input: chunked character and byte sources, buffered character reading and compressed streams.
 - Host concurrency: ordered parallel execution on JVM threads and Native workers.
 - Process support: properties/environment, standard output flushing, error output and process exit.
 - Runtime identity and diagnostics: reference identity hashing, JVM heap samples and cumulative JIT compilation time.
@@ -38,5 +38,5 @@ the job summary. Consumers should use that one pin for the root module and every
 - `IntHashSet` and `MutableIntDoubleMap` expose `clearToInitialCapacity()` for scratch tables that need to release enlarged storage between operations.
 - Storage access lives in `collections.storage`; budgeted/yielding operations live in `collections.cooperative`. Borrowed arrays remain container-owned; capacity accounting is not heap measurement.
 - Counters provide `add`/`load`; cells provide replacement and exact updates. Separate operations are not atomic.
-- Callers close `CharSource` resources. Hashes and random generators are noncryptographic; `hash64` output is stable.
+- Callers close `CharSource` and `ByteSource` resources. Hashes and random generators are noncryptographic; `hash64` output is stable.
 - Reference identity lives in `runtime`; heap and compiler diagnostics live in `runtime.diagnostics`. Detailed contracts live in KDoc.

@@ -9,6 +9,13 @@ package com.eignex.util.io
  */
 expect fun openTextFile(path: String): CharSource
 
+/**
+ * Open a binary file, transparently decompressing gzip, xz, bzip2 or zstd by its final suffix.
+ * Available on JVM and POSIX Native targets. On POSIX, compressed input requires a regular
+ * file, and closing the returned source waits for the decompressor to exit.
+ */
+expect fun openBinaryFile(path: String): ByteSource
+
 /** Read a complete UTF-8 file, including supported compressed files, and close its source. */
 fun readTextFile(path: String): String = openTextFile(path).useSource { it.readText() }
 

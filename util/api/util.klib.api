@@ -182,6 +182,11 @@ abstract interface com.eignex.util.concurrent/Mutex { // com.eignex.util.concurr
     abstract fun exit() // com.eignex.util.concurrent/Mutex.exit|exit(){}[0]
 }
 
+abstract interface com.eignex.util.io/ByteSource : kotlin/AutoCloseable { // com.eignex.util.io/ByteSource|null[0]
+    abstract fun close() // com.eignex.util.io/ByteSource.close|close(){}[0]
+    abstract fun next(): kotlin/ByteArray? // com.eignex.util.io/ByteSource.next|next(){}[0]
+}
+
 abstract interface com.eignex.util.io/CharSource : kotlin/AutoCloseable { // com.eignex.util.io/CharSource|null[0]
     abstract fun close() // com.eignex.util.io/CharSource.close|close(){}[0]
     abstract fun next(): kotlin/String? // com.eignex.util.io/CharSource.next|next(){}[0]
@@ -995,6 +1000,7 @@ final inline fun com.eignex.util.numbers/bigIntOf(kotlin/Long): com.ionspin.kotl
 final inline fun com.eignex.util.numbers/bigIntOf(kotlin/ULong): com.ionspin.kotlin.bignum.integer/BigInteger // com.eignex.util.numbers/bigIntOf|bigIntOf(kotlin.ULong){}[0]
 
 // Targets: [apple, linux]
+final fun com.eignex.util.io/openBinaryFile(kotlin/String): com.eignex.util.io/ByteSource // com.eignex.util.io/openBinaryFile|openBinaryFile(kotlin.String){}[0]
 final fun com.eignex.util.io/openTextFile(kotlin/String): com.eignex.util.io/CharSource // com.eignex.util.io/openTextFile|openTextFile(kotlin.String){}[0]
 
 // Targets: [apple, linux]
