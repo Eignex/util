@@ -14,9 +14,9 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-class BinaryFilesTest {
+internal class BinaryFilesTest {
     @Test
-    fun `compressed binary input rejects a directory before starting a decompressor`() = memScoped {
+    fun rejectsCompressedDirectoryBeforeStartingDecompressor() = memScoped {
         val temporary = requireNotNull(mkdtemp("/tmp/util-binary-XXXXXX".cstr.getPointer(this))).toKString()
         val path = "$temporary/input.gz"
         try {
