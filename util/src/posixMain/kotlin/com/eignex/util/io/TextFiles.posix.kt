@@ -3,8 +3,8 @@
 package com.eignex.util.io
 
 import kotlinx.cinterop.CPointer
-import kotlinx.cinterop.alloc
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.usePinned
