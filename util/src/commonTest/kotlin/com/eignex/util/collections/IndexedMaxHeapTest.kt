@@ -9,6 +9,41 @@ import kotlin.test.assertTrue
 class IndexedMaxHeapTest {
 
     @Test
+    fun `full heap should preserve ties through partial removal and restoration`() {
+        val capacity = 520
+        val dense = IndexedMaxHeap(capacity)
+        for (id in 0 until capacity) dense.insert(id, 0.0)
+        val paged = IndexedMaxHeap.fullWithZeroKeys(capacity)
+        for (heap in listOf(dense, paged)) {
+            assertEquals(0, heap.extractMax())
+            heap.remove(259)
+            heap.updateKey(259, 4.0)
+            heap.updateKey(512, 2.0)
+            heap.restore(259)
+            heap.restore(0)
+        }
+
+        assertEquals(List(capacity) { dense.extractMax() }, List(capacity) { paged.extractMax() })
+    }
+
+    @Test
+    fun `full heap should scale cached and default priorities after reset`() {
+        val heap = IndexedMaxHeap.fullWithZeroKeys(520)
+        heap.updateKey(512, 10.0)
+        heap.resetAllKeysInIdOrder(-2.0)
+        heap.remove(519)
+        heap.updateKey(519, 6.0)
+        heap.scaleKeys(0.5)
+
+        assertEquals(-1.0, heap.keyOf(0))
+        assertEquals(-1.0, heap.keyOf(512))
+        assertEquals(3.0, heap.keyOf(519))
+        assertFalse(heap.contains(519))
+        heap.restore(519)
+        assertEquals(519, heap.extractMax())
+    }
+
+    @Test
     fun `extractMax should return ids in non-increasing key order`() {
         val h = IndexedMaxHeap(5)
         val keys = doubleArrayOf(3.0, 1.0, 4.0, 1.5, 9.0)
