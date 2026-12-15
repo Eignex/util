@@ -14,6 +14,7 @@ class IndexedMaxHeap private constructor(
     /** Construct an empty heap with eager storage for arbitrary insertions. */
     constructor(capacity: Int) : this(capacity, initiallyFull = false)
 
+    /** Factories for heaps with a known initial population. */
     companion object {
         /**
          * Construct a full heap in ascending id order with zero priorities. Untouched position and priority
