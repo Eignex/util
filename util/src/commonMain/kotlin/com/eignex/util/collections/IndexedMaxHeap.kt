@@ -5,17 +5,30 @@ package com.eignex.util.collections
  * [restore] reinserts an id at its cached key, including updates made while absent.
  * Priorities may be infinite but must not be NaN.
  */
-class IndexedMaxHeap(
+class IndexedMaxHeap private constructor(
     /** Maximum number of integer ids, in `0 until capacity`. */
     val capacity: Int,
+    initiallyFull: Boolean,
 ) {
 
-    private val heap = IntArray(capacity) // heap-position → id
-    private val pos = IntArray(capacity) { -1 } // id → heap-position, or -1 if absent
-    private val keys = DoubleArray(capacity) // id → current key
+    /** Construct an empty heap with eager storage for arbitrary insertions. */
+    constructor(capacity: Int) : this(capacity, initiallyFull = false)
+
+    /** Factories for heaps with a known initial population. */
+    companion object {
+        /**
+         * Construct a full heap in ascending id order with zero priorities. Untouched position and priority
+         * pages use the initial layout, so storage grows with edits to the heap.
+         */
+        fun fullWithZeroKeys(capacity: Int): IndexedMaxHeap = IndexedMaxHeap(capacity, initiallyFull = true)
+    }
+
+    private val heap = HeapIndices(capacity, initiallyFull, absent = 0) // heap-position → id
+    private val pos = HeapIndices(capacity, initiallyFull, absent = -1) // id → heap-position
+    private val keys = HeapKeys(capacity, initiallyFull)
 
     /** Number of live elements. */
-    var size: Int = 0
+    var size: Int = if (initiallyFull) capacity else 0
         private set
 
     /** Whether [id] is present in the heap. */
@@ -98,12 +111,12 @@ class IndexedMaxHeap(
     }
 
     /**
-     * Scale every cached key by a finite positive [factor] in O(capacity).
+     * Scale every cached key by a finite positive [factor].
      * @throws IllegalArgumentException when [factor] is non-finite or not positive.
      */
     fun scaleKeys(factor: Double) {
         require(factor.isFinite() && factor > 0.0) { "scale factor must be finite and positive, got $factor" }
-        for (i in 0 until capacity) keys[i] *= factor
+        keys.scale(factor)
     }
 
     /**
@@ -115,11 +128,9 @@ class IndexedMaxHeap(
             "resetAllKeysInIdOrder requires full heap (size=$size, capacity=$capacity)"
         }
         require(!value.isNaN()) { "Heap priority must not be NaN" }
-        for (i in 0 until capacity) {
-            keys[i] = value
-            heap[i] = i
-            pos[i] = i
-        }
+        keys.reset(value)
+        heap.reset()
+        pos.reset()
     }
 
     private fun siftUp(start: Int) {
@@ -145,7 +156,7 @@ class IndexedMaxHeap(
         val n = size
         while (true) {
             val left = (i shl 1) + 1
-            if (left >= n) break
+            if (left < 0 || left >= n) break
             val right = left + 1
             var pick = left
             var pickKey = keys[heap[left]]
@@ -164,5 +175,103 @@ class IndexedMaxHeap(
         }
         heap[i] = id
         pos[id] = i
+    }
+}
+
+private const val HEAP_PAGE_SHIFT = 8
+private const val HEAP_PAGE_SIZE = 1 shl HEAP_PAGE_SHIFT
+private const val HEAP_PAGE_MASK = HEAP_PAGE_SIZE - 1
+
+private fun heapPageCount(capacity: Int): Int {
+    require(capacity >= 0)
+    return ((capacity.toLong() + HEAP_PAGE_MASK) ushr HEAP_PAGE_SHIFT).toInt()
+}
+
+private fun heapPage(index: Int, capacity: Int): Int {
+    if (index !in 0 until capacity) throw IndexOutOfBoundsException("Heap index $index outside capacity $capacity")
+    return index ushr HEAP_PAGE_SHIFT
+}
+
+private class HeapIndices(private val capacity: Int, implicitIdentity: Boolean, absent: Int) {
+    private val dense = if (implicitIdentity) null else IntArray(capacity) { absent }
+    private val pages = if (implicitIdentity) arrayOfNulls<IntArray>(heapPageCount(capacity)) else null
+
+    operator fun get(index: Int): Int {
+        if (dense != null) return dense[index]
+        val page = checkNotNull(pages)[heapPage(index, capacity)] ?: return index
+        return index xor page[index and HEAP_PAGE_MASK]
+    }
+
+    operator fun set(index: Int, value: Int) {
+        if (dense != null) {
+            dense[index] = value
+            return
+        }
+        val directory = checkNotNull(pages)
+        val pageIndex = heapPage(index, capacity)
+        // A zero word represents its own index, including on newly allocated pages.
+        val delta = index xor value
+        val page = directory[pageIndex] ?: run {
+            if (delta == 0) return
+            val pageSize = minOf(capacity - pageIndex * HEAP_PAGE_SIZE, HEAP_PAGE_SIZE)
+            IntArray(pageSize).also { directory[pageIndex] = it }
+        }
+        page[index and HEAP_PAGE_MASK] = delta
+    }
+
+    fun reset() {
+        if (dense != null) {
+            for (i in dense.indices) dense[i] = i
+        } else {
+            checkNotNull(pages).fill(null)
+        }
+    }
+}
+
+private class HeapKeys(private val capacity: Int, paged: Boolean) {
+    private val dense = if (paged) null else DoubleArray(capacity)
+    private val pages = if (paged) arrayOfNulls<DoubleArray>(heapPageCount(capacity)) else null
+    private var defaultKey = 0.0
+
+    operator fun get(index: Int): Double {
+        if (dense != null) return dense[index]
+        val page = checkNotNull(pages)[heapPage(index, capacity)] ?: return defaultKey
+        return page[index and HEAP_PAGE_MASK]
+    }
+
+    operator fun set(index: Int, value: Double) {
+        if (dense != null) {
+            dense[index] = value
+            return
+        }
+        val directory = checkNotNull(pages)
+        val pageIndex = heapPage(index, capacity)
+        val page = directory[pageIndex] ?: run {
+            if (value.toBits() == defaultKey.toBits()) return
+            val pageSize = minOf(capacity - pageIndex * HEAP_PAGE_SIZE, HEAP_PAGE_SIZE)
+            DoubleArray(pageSize) { defaultKey }.also { directory[pageIndex] = it }
+        }
+        page[index and HEAP_PAGE_MASK] = value
+    }
+
+    fun scale(factor: Double) {
+        if (dense != null) {
+            for (i in dense.indices) dense[i] *= factor
+        } else {
+            defaultKey *= factor
+            for (page in checkNotNull(pages)) {
+                if (page == null) continue
+                for (i in page.indices) page[i] *= factor
+            }
+        }
+    }
+
+    fun reset(value: Double) {
+        if (dense != null) {
+            dense.fill(value)
+        } else {
+            defaultKey = value
+            checkNotNull(pages).fill(null)
+        }
     }
 }
