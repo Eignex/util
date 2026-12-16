@@ -323,6 +323,10 @@ final class com.eignex.util.collections/IndexedMaxHeap { // com.eignex.util.coll
     final fun restore(kotlin/Int) // com.eignex.util.collections/IndexedMaxHeap.restore|restore(kotlin.Int){}[0]
     final fun scaleKeys(kotlin/Double) // com.eignex.util.collections/IndexedMaxHeap.scaleKeys|scaleKeys(kotlin.Double){}[0]
     final fun updateKey(kotlin/Int, kotlin/Double) // com.eignex.util.collections/IndexedMaxHeap.updateKey|updateKey(kotlin.Int;kotlin.Double){}[0]
+
+    final object Companion { // com.eignex.util.collections/IndexedMaxHeap.Companion|null[0]
+        final fun fullWithZeroKeys(kotlin/Int): com.eignex.util.collections/IndexedMaxHeap // com.eignex.util.collections/IndexedMaxHeap.Companion.fullWithZeroKeys|fullWithZeroKeys(kotlin.Int){}[0]
+    }
 }
 
 final class com.eignex.util.collections/IntArrayDeque : com.eignex.util.collections/IntIndexedCollection { // com.eignex.util.collections/IntArrayDeque|null[0]
@@ -452,6 +456,10 @@ final class com.eignex.util.collections/IntSwapSet : com.eignex.util.collections
     final fun remove(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/IntSwapSet.remove|remove(kotlin.Int){}[0]
     final fun toIntArray(): kotlin/IntArray // com.eignex.util.collections/IntSwapSet.toIntArray|toIntArray(){}[0]
     final inline fun forEach(kotlin/Function1<kotlin/Int, kotlin/Unit>) // com.eignex.util.collections/IntSwapSet.forEach|forEach(kotlin.Function1<kotlin.Int,kotlin.Unit>){}[0]
+
+    final object Companion { // com.eignex.util.collections/IntSwapSet.Companion|null[0]
+        final fun compact(kotlin/Int): com.eignex.util.collections/IntSwapSet // com.eignex.util.collections/IntSwapSet.Companion.compact|compact(kotlin.Int){}[0]
+    }
 }
 
 final class com.eignex.util.collections/LongArrayList : com.eignex.util.collections/LongIndexedCollection { // com.eignex.util.collections/LongArrayList|null[0]
@@ -723,6 +731,8 @@ final val com.eignex.util.collections.storage/primitiveCapacityBytes // com.eign
     final fun (com.eignex.util.collections/IntArrayList).<get-primitiveCapacityBytes>(): kotlin/Long // com.eignex.util.collections.storage/primitiveCapacityBytes.<get-primitiveCapacityBytes>|<get-primitiveCapacityBytes>@com.eignex.util.collections.IntArrayList(){}[0]
 final val com.eignex.util.collections.storage/primitiveCapacityBytes // com.eignex.util.collections.storage/primitiveCapacityBytes|@com.eignex.util.collections.IntHashSet{}primitiveCapacityBytes[0]
     final fun (com.eignex.util.collections/IntHashSet).<get-primitiveCapacityBytes>(): kotlin/Long // com.eignex.util.collections.storage/primitiveCapacityBytes.<get-primitiveCapacityBytes>|<get-primitiveCapacityBytes>@com.eignex.util.collections.IntHashSet(){}[0]
+final val com.eignex.util.collections.storage/primitiveCapacityBytes // com.eignex.util.collections.storage/primitiveCapacityBytes|@com.eignex.util.collections.IntSwapSet{}primitiveCapacityBytes[0]
+    final fun (com.eignex.util.collections/IntSwapSet).<get-primitiveCapacityBytes>(): kotlin/Long // com.eignex.util.collections.storage/primitiveCapacityBytes.<get-primitiveCapacityBytes>|<get-primitiveCapacityBytes>@com.eignex.util.collections.IntSwapSet(){}[0]
 final val com.eignex.util.collections.storage/primitiveCapacityBytes // com.eignex.util.collections.storage/primitiveCapacityBytes|@com.eignex.util.collections.LongArrayList{}primitiveCapacityBytes[0]
     final fun (com.eignex.util.collections/LongArrayList).<get-primitiveCapacityBytes>(): kotlin/Long // com.eignex.util.collections.storage/primitiveCapacityBytes.<get-primitiveCapacityBytes>|<get-primitiveCapacityBytes>@com.eignex.util.collections.LongArrayList(){}[0]
 final val com.eignex.util.collections.storage/primitiveCapacityBytes // com.eignex.util.collections.storage/primitiveCapacityBytes|@com.eignex.util.collections.LongHashSet{}primitiveCapacityBytes[0]
@@ -782,6 +792,7 @@ final fun com.eignex.util.arrays/emptyDoubleArray(): kotlin/DoubleArray // com.e
 final fun com.eignex.util.arrays/emptyIntArray(): kotlin/IntArray // com.eignex.util.arrays/emptyIntArray|emptyIntArray(){}[0]
 final fun com.eignex.util.arrays/emptyLongArray(): kotlin/LongArray // com.eignex.util.arrays/emptyLongArray|emptyLongArray(){}[0]
 final fun com.eignex.util.collections.cooperative/prepareIntSwapSet(kotlin/Int, kotlin/Int): kotlin.sequences/Sequence<com.eignex.util.collections/IntSwapSet?> // com.eignex.util.collections.cooperative/prepareIntSwapSet|prepareIntSwapSet(kotlin.Int;kotlin.Int){}[0]
+final fun com.eignex.util.collections.cooperative/prepareIntSwapSet(kotlin/Int, kotlin/Int, kotlin/Int): kotlin.sequences/Sequence<com.eignex.util.collections/IntSwapSet?> // com.eignex.util.collections.cooperative/prepareIntSwapSet|prepareIntSwapSet(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
 final fun com.eignex.util.collections.storage/hashTableCapacity(kotlin/Int): kotlin/Int // com.eignex.util.collections.storage/hashTableCapacity|hashTableCapacity(kotlin.Int){}[0]
 final fun com.eignex.util.concurrent/Mutex(kotlin/Boolean = ...): com.eignex.util.concurrent/Mutex // com.eignex.util.concurrent/Mutex|Mutex(kotlin.Boolean){}[0]
 final fun com.eignex.util.concurrent/casMax(com.eignex.util.concurrent/DoubleCell, kotlin/Double) // com.eignex.util.concurrent/casMax|casMax(com.eignex.util.concurrent.DoubleCell;kotlin.Double){}[0]
@@ -799,6 +810,7 @@ final fun com.eignex.util.hash/hash64(kotlin/String): kotlin/Long // com.eignex.
 final fun com.eignex.util.hash/splitmix64(kotlin/Long): kotlin/Long // com.eignex.util.hash/splitmix64|splitmix64(kotlin.Long){}[0]
 final fun com.eignex.util.numbers/addExact(kotlin/Long, kotlin/Long): kotlin/Long // com.eignex.util.numbers/addExact|addExact(kotlin.Long;kotlin.Long){}[0]
 final fun com.eignex.util.numbers/addExactOrNull(kotlin/Long, kotlin/Long): kotlin/Long? // com.eignex.util.numbers/addExactOrNull|addExactOrNull(kotlin.Long;kotlin.Long){}[0]
+final fun com.eignex.util.numbers/gcdMagnitude(kotlin/Long, kotlin/Long): kotlin/ULong // com.eignex.util.numbers/gcdMagnitude|gcdMagnitude(kotlin.Long;kotlin.Long){}[0]
 final fun com.eignex.util.numbers/mulExact(kotlin/Long, kotlin/Long): kotlin/Long // com.eignex.util.numbers/mulExact|mulExact(kotlin.Long;kotlin.Long){}[0]
 final fun com.eignex.util.numbers/mulExactOrNull(kotlin/Long, kotlin/Long): kotlin/Long? // com.eignex.util.numbers/mulExactOrNull|mulExactOrNull(kotlin.Long;kotlin.Long){}[0]
 final fun com.eignex.util.numbers/saturatedAdd(kotlin/Long, kotlin/Long): kotlin/Long // com.eignex.util.numbers/saturatedAdd|saturatedAdd(kotlin.Long;kotlin.Long){}[0]
@@ -1001,6 +1013,8 @@ final inline fun com.eignex.util.numbers/bigIntOf(kotlin/ULong): com.ionspin.kot
 
 // Targets: [apple, linux]
 final fun com.eignex.util.io/openBinaryFile(kotlin/String): com.eignex.util.io/ByteSource // com.eignex.util.io/openBinaryFile|openBinaryFile(kotlin.String){}[0]
+
+// Targets: [apple, linux]
 final fun com.eignex.util.io/openTextFile(kotlin/String): com.eignex.util.io/CharSource // com.eignex.util.io/openTextFile|openTextFile(kotlin.String){}[0]
 
 // Targets: [apple, linux]

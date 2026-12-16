@@ -16,6 +16,7 @@ class IntSwapSet private constructor(
     /** Create an empty set for ids in `0 until capacity`. */
     constructor(capacity: Int) : this(IntArrayList(capacity.coerceAtLeast(8)), IntArray(capacity) { -1 })
 
+    /** Factories for alternative storage layouts. */
     companion object {
         /**
          * Create an empty set with a packed membership index and member pages allocated as it fills.
