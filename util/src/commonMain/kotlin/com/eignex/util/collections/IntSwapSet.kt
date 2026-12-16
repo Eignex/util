@@ -22,8 +22,9 @@ class IntSwapSet internal constructor(private val elements: IntArrayList, privat
     override fun add(value: Int): Boolean {
         require(value in position.indices) { "Value is outside the supported id range" }
         if (position[value] >= 0) return false
-        position[value] = elements.size
-        elements.add(value)
+        val index = elements.size
+        elements.add(value, position.size)
+        position[value] = index
         return true
     }
 
