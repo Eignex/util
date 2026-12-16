@@ -13,6 +13,9 @@ class IntSwapSet internal constructor(private val elements: IntArrayList, privat
     /** Create an empty set for ids in `0 until capacity`. */
     constructor(capacity: Int) : this(IntArrayList(capacity.coerceAtLeast(8)), IntArray(capacity) { -1 })
 
+    internal val primitiveCapacityBytesInternal: Long
+        get() = elements.primitiveCapacityBytesInternal + position.size.toLong() * Int.SIZE_BYTES
+
     override val size: Int get() = elements.size
 
     override fun isEmpty(): Boolean = elements.size == 0
@@ -22,8 +25,9 @@ class IntSwapSet internal constructor(private val elements: IntArrayList, privat
     override fun add(value: Int): Boolean {
         require(value in position.indices) { "Value is outside the supported id range" }
         if (position[value] >= 0) return false
-        position[value] = elements.size
-        elements.add(value)
+        val index = elements.size
+        elements.add(value, position.size)
+        position[value] = index
         return true
     }
 

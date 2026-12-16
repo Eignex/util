@@ -15,9 +15,11 @@ class IntArrayList(initialCapacity: Int = 8) : IntIndexedCollection {
         private set
 
     /** Append [value], growing the backing array when needed. */
-    fun add(value: Int) {
+    fun add(value: Int) = add(value, Int.MAX_VALUE)
+
+    internal fun add(value: Int, maximumCapacity: Int) {
         val index = size
-        if (index == data.size) grow()
+        if (index == data.size) grow(maximumCapacity)
         data[index] = value
         size = index + 1
     }
@@ -31,8 +33,9 @@ class IntArrayList(initialCapacity: Int = 8) : IntIndexedCollection {
     }
 
     // Keep allocation and error-message construction out of the small JVM hot methods.
-    private fun grow() {
-        data = data.copyOf(data.size * 2)
+    private fun grow(maximumCapacity: Int) {
+        val next = if (data.size <= maximumCapacity / 2) data.size * 2 else maximumCapacity
+        data = data.copyOf(next)
     }
 
     private fun failIndex(index: Int): Unit = throw IndexOutOfBoundsException("Index $index, size $size")
