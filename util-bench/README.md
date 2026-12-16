@@ -132,8 +132,8 @@ The committed resource `util-collections-status-v1.txt` fixes membership; later 
 additions do not silently expand this profile. Selection and timing overrides are rejected.
 
 The manifest uses Java 25 and local Mac arm64 capacity, matching the lab's other JVM timing
-sweep. The recipe grants four vCPUs, uses priority 96 and runs three complete inventory passes
-with `repeatOrder=pass`, separating repetitions across the run. Its 600-second active-time
+sweep. The recipe grants one vCPU, so one case runs at a time, uses priority 96 and runs three complete inventory passes
+with `repeatOrder=pass`, separating repetitions across the run. Its 1200-second active-time
 ceiling includes preparation; queue waits and pauses do not consume it. Use automatic placement
 within those compatible workers. A pilot of the prepared row protocol must fit this ceiling;
 a local whole-inventory capture does not establish lab preparation and per-row startup costs.
