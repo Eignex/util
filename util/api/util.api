@@ -137,6 +137,7 @@ public final class com/eignex/util/collections/DynamicBits : com/eignex/util/col
 }
 
 public final class com/eignex/util/collections/IndexedMaxHeap {
+	public static final field Companion Lcom/eignex/util/collections/IndexedMaxHeap$Companion;
 	public fun <init> (I)V
 	public final fun contains (I)Z
 	public final fun extractMax ()I
@@ -150,6 +151,10 @@ public final class com/eignex/util/collections/IndexedMaxHeap {
 	public final fun restore (I)V
 	public final fun scaleKeys (D)V
 	public final fun updateKey (ID)V
+}
+
+public final class com/eignex/util/collections/IndexedMaxHeap$Companion {
+	public final fun fullWithZeroKeys (I)Lcom/eignex/util/collections/IndexedMaxHeap;
 }
 
 public final class com/eignex/util/collections/IntArrayDeque : com/eignex/util/collections/IntIndexedCollection {
@@ -326,6 +331,7 @@ public final class com/eignex/util/collections/IntSet$DefaultImpls {
 }
 
 public final class com/eignex/util/collections/IntSwapSet : com/eignex/util/collections/IntIndexedCollection, com/eignex/util/collections/MutableIntSet {
+	public static final field Companion Lcom/eignex/util/collections/IntSwapSet$Companion;
 	public fun <init> (I)V
 	public fun add (I)Z
 	public fun clear ()V
@@ -338,6 +344,10 @@ public final class com/eignex/util/collections/IntSwapSet : com/eignex/util/coll
 	public final fun random (Lkotlin/random/Random;)I
 	public fun remove (I)Z
 	public fun toIntArray ()[I
+}
+
+public final class com/eignex/util/collections/IntSwapSet$Companion {
+	public final fun compact (I)Lcom/eignex/util/collections/IntSwapSet;
 }
 
 public final class com/eignex/util/collections/LongArrayList : com/eignex/util/collections/LongIndexedCollection {
@@ -597,6 +607,7 @@ public final class com/eignex/util/collections/cooperative/FundedMapUpdatesKt {
 
 public final class com/eignex/util/collections/cooperative/PrepareIntSwapSetKt {
 	public static final fun prepareIntSwapSet (II)Lkotlin/sequences/Sequence;
+	public static final fun prepareIntSwapSet (III)Lkotlin/sequences/Sequence;
 }
 
 public final class com/eignex/util/collections/internals/BitWordsKt {
@@ -622,6 +633,7 @@ public final class com/eignex/util/collections/storage/CollectionStorageKt {
 	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/IntArrayDeque;)J
 	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/IntArrayList;)J
 	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/IntHashSet;)J
+	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/IntSwapSet;)J
 	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/LongArrayList;)J
 	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/LongHashSet;)J
 	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/MutableIntDoubleMap;)J
@@ -917,6 +929,10 @@ public final class com/eignex/util/numbers/CheckedLongOverflowExceptionKt {
 	public static final fun addExact (JJ)J
 	public static final fun mulExact (JJ)J
 	public static final fun subExact (JJ)J
+}
+
+public final class com/eignex/util/numbers/GreatestCommonDivisorKt {
+	public static final fun gcdMagnitude (JJ)J
 }
 
 public final class com/eignex/util/numbers/Int128 {
