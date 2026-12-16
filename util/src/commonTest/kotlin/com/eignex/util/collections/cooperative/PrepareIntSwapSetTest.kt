@@ -34,4 +34,15 @@ class PrepareIntSwapSetTest {
         expected[16] = 3
         assertContentEquals(expected, set.toIntArray())
     }
+
+    @Test
+    fun `small reservation grows member storage within the ID capacity`() {
+        val capacity = 17
+        val set = checkNotNull(prepareIntSwapSet(capacity, 3, initialElements = 0).last())
+
+        assertTrue(set.primitiveCapacityBytesInternal < 2L * capacity * Int.SIZE_BYTES)
+        repeat(capacity) { set.add(it) }
+
+        assertEquals(2L * capacity * Int.SIZE_BYTES, set.primitiveCapacityBytesInternal)
+    }
 }
