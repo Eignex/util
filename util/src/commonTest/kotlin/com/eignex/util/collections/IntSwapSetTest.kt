@@ -2,6 +2,7 @@ package com.eignex.util.collections
 
 import kotlin.random.Random
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -57,5 +58,43 @@ class IntSwapSetTest {
         listOf(2, 5, 9).forEach { s.add(it) }
         val rng = Random(42)
         repeat(50) { assertTrue(s.random(rng) in setOf(2, 5, 9)) }
+    }
+
+    @Test
+    fun `compact removal should preserve swap order across member pages`() {
+        val members = (0 until 4097).map { it * 2 } + listOf(8193, 63)
+        val dense = IntSwapSet(8194)
+        val compact = IntSwapSet.compact(8194)
+        for (member in members) {
+            assertEquals(dense.add(member), compact.add(member))
+        }
+
+        for (member in listOf(2, 8192, 8193, 63, 2)) {
+            assertEquals(dense.remove(member), compact.remove(member))
+        }
+
+        assertContentEquals(dense.toIntArray(), compact.toIntArray())
+    }
+
+    @Test
+    fun `compact clear should discard the old inverse positions`() {
+        val set = IntSwapSet.compact(130)
+        for (member in intArrayOf(129, 64, 63, 0)) set.add(member)
+        set.clear()
+
+        assertFalse(set.remove(129))
+        assertTrue(set.add(129))
+        assertTrue(set.add(0))
+        assertTrue(set.remove(0))
+        assertContentEquals(intArrayOf(129), set.toIntArray())
+    }
+
+    @Test
+    fun `compact membership storage should follow occupancy`() {
+        val capacity = 1_000_000
+        val set = IntSwapSet.compact(capacity)
+        set.add(capacity - 1)
+
+        assertTrue(set.primitiveCapacityBytesInternal < capacity)
     }
 }
