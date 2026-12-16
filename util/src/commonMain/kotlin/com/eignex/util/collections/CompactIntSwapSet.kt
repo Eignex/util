@@ -22,9 +22,10 @@ internal class CompactIntSwapSet(val capacity: Int) {
         if (word and bit != 0L) return false
 
         val page = memberPageForAppend()
-        val entries = positionPageForInsert(group, word.countOneBits())
+        val count = word.countOneBits()
+        val entries = positionPageForInsert(group, count)
         val at = rank(word, bit)
-        entries.copyInto(entries, destinationOffset = at + 1, startIndex = at, endIndex = word.countOneBits())
+        entries.copyInto(entries, destinationOffset = at + 1, startIndex = at, endIndex = count)
         entries[at] = size
         membership[group] = word or bit
         page[size and MEMBER_MASK] = id

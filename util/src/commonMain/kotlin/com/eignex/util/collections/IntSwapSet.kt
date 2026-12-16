@@ -3,7 +3,7 @@ package com.eignex.util.collections
 import kotlin.random.Random
 
 /**
- * Dense-int set with O(1) add/remove and O(1) uniform random sampling.
+ * Set over a bounded ID range with O(1) add/remove and O(1) uniform random sampling.
  * Removing a member swaps the last member into its place. Element IDs must be in `0 until capacity`.
  */
 class IntSwapSet private constructor(

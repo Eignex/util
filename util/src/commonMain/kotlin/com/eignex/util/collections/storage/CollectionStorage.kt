@@ -13,6 +13,9 @@ val IntArrayList.primitiveCapacityBytes: Long get() = primitiveCapacityBytesInte
 val LongArrayList.primitiveCapacityBytes: Long get() = primitiveCapacityBytesInternal
 
 /** Primitive backing payload capacity in bytes, excluding headers, references and shared empty storage. */
+val IntSwapSet.primitiveCapacityBytes: Long get() = primitiveCapacityBytesInternal
+
+/** Primitive backing payload capacity in bytes, excluding headers, references and shared empty storage. */
 val IntHashSet.primitiveCapacityBytes: Long get() = primitiveCapacityBytesInternal
 
 /** Primitive backing payload capacity in bytes, excluding headers, references and shared empty storage. */
