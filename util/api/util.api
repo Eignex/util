@@ -850,6 +850,149 @@ public final class com/eignex/util/io/TextFiles_jvmKt {
 	public static final fun openTextFile (Ljava/lang/String;)Lcom/eignex/util/io/CharSource;
 }
 
+public final class com/eignex/util/linalg/DenseMatrix : com/eignex/util/linalg/Matrix {
+	public static final field Companion Lcom/eignex/util/linalg/DenseMatrix$Companion;
+	public final fun columnView (I)Lcom/eignex/util/linalg/DenseVector;
+	public final fun copy ()Lcom/eignex/util/linalg/DenseMatrix;
+	public final fun copyFrom (Lcom/eignex/util/linalg/Matrix;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun forEachColumns (Lkotlin/jvm/functions/Function1;)V
+	public fun get (II)D
+	public fun getCols ()I
+	public final fun getLeadingDimension ()I
+	public final fun getOffset ()I
+	public fun getRows ()I
+	public final fun getValues ()[D
+	public fun hashCode ()I
+	public final fun set (IID)V
+	public fun toArray ()[[D
+	public fun toString ()Ljava/lang/String;
+	public final fun transpose ()Lcom/eignex/util/linalg/DenseMatrix;
+	public final fun view (IIII)Lcom/eignex/util/linalg/DenseMatrix;
+	public static synthetic fun view$default (Lcom/eignex/util/linalg/DenseMatrix;IIIIILjava/lang/Object;)Lcom/eignex/util/linalg/DenseMatrix;
+}
+
+public final class com/eignex/util/linalg/DenseMatrix$Companion {
+	public final fun diagonal (ID)Lcom/eignex/util/linalg/DenseMatrix;
+	public static synthetic fun diagonal$default (Lcom/eignex/util/linalg/DenseMatrix$Companion;IDILjava/lang/Object;)Lcom/eignex/util/linalg/DenseMatrix;
+	public final fun ofRows ([[D)Lcom/eignex/util/linalg/DenseMatrix;
+	public final fun wrap (II[DII)Lcom/eignex/util/linalg/DenseMatrix;
+	public static synthetic fun wrap$default (Lcom/eignex/util/linalg/DenseMatrix$Companion;II[DIIILjava/lang/Object;)Lcom/eignex/util/linalg/DenseMatrix;
+	public final fun zero (II)Lcom/eignex/util/linalg/DenseMatrix;
+	public static synthetic fun zero$default (Lcom/eignex/util/linalg/DenseMatrix$Companion;IIILjava/lang/Object;)Lcom/eignex/util/linalg/DenseMatrix;
+}
+
+public final class com/eignex/util/linalg/DenseVector : com/eignex/util/linalg/Vector {
+	public static final field Companion Lcom/eignex/util/linalg/DenseVector$Companion;
+	public final fun copy ()Lcom/eignex/util/linalg/DenseVector;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun get (I)D
+	public final fun getOffset ()I
+	public fun getSize ()I
+	public final fun getStride ()I
+	public final fun getValues ()[D
+	public fun hashCode ()I
+	public fun set (ID)V
+	public fun toDoubleArray ()[D
+	public fun toString ()Ljava/lang/String;
+	public final fun view (III)Lcom/eignex/util/linalg/DenseVector;
+	public static synthetic fun view$default (Lcom/eignex/util/linalg/DenseVector;IIIILjava/lang/Object;)Lcom/eignex/util/linalg/DenseVector;
+}
+
+public final class com/eignex/util/linalg/DenseVector$Companion {
+	public final fun of ([D)Lcom/eignex/util/linalg/DenseVector;
+	public final fun wrap ([DIII)Lcom/eignex/util/linalg/DenseVector;
+	public static synthetic fun wrap$default (Lcom/eignex/util/linalg/DenseVector$Companion;[DIIIILjava/lang/Object;)Lcom/eignex/util/linalg/DenseVector;
+	public final fun zero (I)Lcom/eignex/util/linalg/DenseVector;
+}
+
+public abstract interface class com/eignex/util/linalg/Matrix {
+	public abstract fun get (II)D
+	public abstract fun getCols ()I
+	public abstract fun getRows ()I
+	public fun toArray ()[[D
+}
+
+public final class com/eignex/util/linalg/Matrix$DefaultImpls {
+	public static fun toArray (Lcom/eignex/util/linalg/Matrix;)[[D
+}
+
+public final class com/eignex/util/linalg/MatrixKt {
+	public static final fun copy (Lcom/eignex/util/linalg/Matrix;)Lcom/eignex/util/linalg/Matrix;
+	public static final fun forEachStored (Lcom/eignex/util/linalg/Matrix;Lkotlin/jvm/functions/Function3;)V
+	public static final fun transpose (Lcom/eignex/util/linalg/Matrix;)Lcom/eignex/util/linalg/Matrix;
+}
+
+public final class com/eignex/util/linalg/SparseMatrix : com/eignex/util/linalg/Matrix {
+	public static final field Companion Lcom/eignex/util/linalg/SparseMatrix$Companion;
+	public final fun axpyColumn (DI[D)V
+	public final fun columnEnd (I)I
+	public final fun columnStart (I)I
+	public final fun copy ()Lcom/eignex/util/linalg/SparseMatrix;
+	public final fun copyColumnPointers ()[I
+	public final fun copyRowIndices ()[I
+	public final fun dotColumn (I[D)D
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun forEachInColumn (ILkotlin/jvm/functions/Function2;)V
+	public fun get (II)D
+	public final fun getColPointers ()[I
+	public fun getCols ()I
+	public final fun getNnz ()I
+	public final fun getRowIndices ()[I
+	public fun getRows ()I
+	public final fun getValues ()[D
+	public fun hashCode ()I
+	public final fun rowIndexAt (I)I
+	public final fun scatterColumn (I[D)V
+	public fun toArray ()[[D
+	public fun toString ()Ljava/lang/String;
+	public final fun transpose ()Lcom/eignex/util/linalg/SparseMatrix;
+}
+
+public final class com/eignex/util/linalg/SparseMatrix$Companion {
+	public final fun fromColumnEntries (II[I[I[D)Lcom/eignex/util/linalg/SparseMatrix;
+	public final fun ofColumns (IILjava/util/List;)Lcom/eignex/util/linalg/SparseMatrix;
+	public final fun ofTriplets (II[I[I[D)Lcom/eignex/util/linalg/SparseMatrix;
+	public final fun wrap (II[I[I[D)Lcom/eignex/util/linalg/SparseMatrix;
+}
+
+public final class com/eignex/util/linalg/SparseVector : com/eignex/util/linalg/Vector {
+	public static final field Companion Lcom/eignex/util/linalg/SparseVector$Companion;
+	public final fun copy ()Lcom/eignex/util/linalg/SparseVector;
+	public final fun copyIndices ()[I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun get (I)D
+	public final fun getIndices ()[I
+	public final fun getNnz ()I
+	public fun getSize ()I
+	public final fun getValues ()[D
+	public fun hashCode ()I
+	public fun set (ID)V
+	public fun toDoubleArray ()[D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/eignex/util/linalg/SparseVector$Companion {
+	public final fun of (I[I[D)Lcom/eignex/util/linalg/SparseVector;
+	public final fun wrap (I[I[D)Lcom/eignex/util/linalg/SparseVector;
+}
+
+public abstract interface class com/eignex/util/linalg/Vector {
+	public abstract fun get (I)D
+	public abstract fun getSize ()I
+	public abstract fun set (ID)V
+	public fun toDoubleArray ()[D
+}
+
+public final class com/eignex/util/linalg/Vector$DefaultImpls {
+	public static fun toDoubleArray (Lcom/eignex/util/linalg/Vector;)[D
+}
+
+public final class com/eignex/util/linalg/VectorKt {
+	public static final fun copy (Lcom/eignex/util/linalg/Vector;)Lcom/eignex/util/linalg/Vector;
+	public static final fun forEachStored (Lcom/eignex/util/linalg/Vector;Lkotlin/jvm/functions/Function2;)V
+}
+
 public final class com/eignex/util/numbers/BigFraction {
 	public static final field Companion Lcom/eignex/util/numbers/BigFraction$Companion;
 	public final fun ceilInteger ()Ljava/math/BigInteger;

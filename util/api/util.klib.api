@@ -192,6 +192,25 @@ abstract interface com.eignex.util.io/CharSource : kotlin/AutoCloseable { // com
     abstract fun next(): kotlin/String? // com.eignex.util.io/CharSource.next|next(){}[0]
 }
 
+abstract interface com.eignex.util.linalg/Matrix { // com.eignex.util.linalg/Matrix|null[0]
+    abstract val cols // com.eignex.util.linalg/Matrix.cols|{}cols[0]
+        abstract fun <get-cols>(): kotlin/Int // com.eignex.util.linalg/Matrix.cols.<get-cols>|<get-cols>(){}[0]
+    abstract val rows // com.eignex.util.linalg/Matrix.rows|{}rows[0]
+        abstract fun <get-rows>(): kotlin/Int // com.eignex.util.linalg/Matrix.rows.<get-rows>|<get-rows>(){}[0]
+
+    abstract fun get(kotlin/Int, kotlin/Int): kotlin/Double // com.eignex.util.linalg/Matrix.get|get(kotlin.Int;kotlin.Int){}[0]
+    open fun toArray(): kotlin/Array<kotlin/DoubleArray> // com.eignex.util.linalg/Matrix.toArray|toArray(){}[0]
+}
+
+abstract interface com.eignex.util.linalg/Vector { // com.eignex.util.linalg/Vector|null[0]
+    abstract val size // com.eignex.util.linalg/Vector.size|{}size[0]
+        abstract fun <get-size>(): kotlin/Int // com.eignex.util.linalg/Vector.size.<get-size>|<get-size>(){}[0]
+
+    abstract fun get(kotlin/Int): kotlin/Double // com.eignex.util.linalg/Vector.get|get(kotlin.Int){}[0]
+    abstract fun set(kotlin/Int, kotlin/Double) // com.eignex.util.linalg/Vector.set|set(kotlin.Int;kotlin.Double){}[0]
+    open fun toDoubleArray(): kotlin/DoubleArray // com.eignex.util.linalg/Vector.toDoubleArray|toDoubleArray(){}[0]
+}
+
 final class <#A: kotlin/Any?> com.eignex.util.collections/MutableIntObjectMap : com.eignex.util.collections/IntKeyed { // com.eignex.util.collections/MutableIntObjectMap|null[0]
     constructor <init>(kotlin/Int = ...) // com.eignex.util.collections/MutableIntObjectMap.<init>|<init>(kotlin.Int){}[0]
 
@@ -629,6 +648,129 @@ final class com.eignex.util.io/StringCharSource : com.eignex.util.io/CharSource 
     final fun next(): kotlin/String? // com.eignex.util.io/StringCharSource.next|next(){}[0]
 }
 
+final class com.eignex.util.linalg/DenseMatrix : com.eignex.util.linalg/Matrix { // com.eignex.util.linalg/DenseMatrix|null[0]
+    final val cols // com.eignex.util.linalg/DenseMatrix.cols|{}cols[0]
+        final fun <get-cols>(): kotlin/Int // com.eignex.util.linalg/DenseMatrix.cols.<get-cols>|<get-cols>(){}[0]
+    final val leadingDimension // com.eignex.util.linalg/DenseMatrix.leadingDimension|{}leadingDimension[0]
+        final fun <get-leadingDimension>(): kotlin/Int // com.eignex.util.linalg/DenseMatrix.leadingDimension.<get-leadingDimension>|<get-leadingDimension>(){}[0]
+    final val offset // com.eignex.util.linalg/DenseMatrix.offset|{}offset[0]
+        final fun <get-offset>(): kotlin/Int // com.eignex.util.linalg/DenseMatrix.offset.<get-offset>|<get-offset>(){}[0]
+    final val rows // com.eignex.util.linalg/DenseMatrix.rows|{}rows[0]
+        final fun <get-rows>(): kotlin/Int // com.eignex.util.linalg/DenseMatrix.rows.<get-rows>|<get-rows>(){}[0]
+    final val values // com.eignex.util.linalg/DenseMatrix.values|{}values[0]
+        final fun <get-values>(): kotlin/DoubleArray // com.eignex.util.linalg/DenseMatrix.values.<get-values>|<get-values>(){}[0]
+
+    final fun columnView(kotlin/Int): com.eignex.util.linalg/DenseVector // com.eignex.util.linalg/DenseMatrix.columnView|columnView(kotlin.Int){}[0]
+    final fun copy(): com.eignex.util.linalg/DenseMatrix // com.eignex.util.linalg/DenseMatrix.copy|copy(){}[0]
+    final fun copyFrom(com.eignex.util.linalg/Matrix) // com.eignex.util.linalg/DenseMatrix.copyFrom|copyFrom(com.eignex.util.linalg.Matrix){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.eignex.util.linalg/DenseMatrix.equals|equals(kotlin.Any?){}[0]
+    final fun get(kotlin/Int, kotlin/Int): kotlin/Double // com.eignex.util.linalg/DenseMatrix.get|get(kotlin.Int;kotlin.Int){}[0]
+    final fun hashCode(): kotlin/Int // com.eignex.util.linalg/DenseMatrix.hashCode|hashCode(){}[0]
+    final fun set(kotlin/Int, kotlin/Int, kotlin/Double) // com.eignex.util.linalg/DenseMatrix.set|set(kotlin.Int;kotlin.Int;kotlin.Double){}[0]
+    final fun toArray(): kotlin/Array<kotlin/DoubleArray> // com.eignex.util.linalg/DenseMatrix.toArray|toArray(){}[0]
+    final fun toString(): kotlin/String // com.eignex.util.linalg/DenseMatrix.toString|toString(){}[0]
+    final fun transpose(): com.eignex.util.linalg/DenseMatrix // com.eignex.util.linalg/DenseMatrix.transpose|transpose(){}[0]
+    final fun view(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): com.eignex.util.linalg/DenseMatrix // com.eignex.util.linalg/DenseMatrix.view|view(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final inline fun forEachColumns(kotlin/Function1<com.eignex.util.linalg/DenseVector, kotlin/Unit>) // com.eignex.util.linalg/DenseMatrix.forEachColumns|forEachColumns(kotlin.Function1<com.eignex.util.linalg.DenseVector,kotlin.Unit>){}[0]
+
+    final object Companion { // com.eignex.util.linalg/DenseMatrix.Companion|null[0]
+        final fun diagonal(kotlin/Int, kotlin/Double = ...): com.eignex.util.linalg/DenseMatrix // com.eignex.util.linalg/DenseMatrix.Companion.diagonal|diagonal(kotlin.Int;kotlin.Double){}[0]
+        final fun ofRows(kotlin/Array<kotlin/DoubleArray>): com.eignex.util.linalg/DenseMatrix // com.eignex.util.linalg/DenseMatrix.Companion.ofRows|ofRows(kotlin.Array<kotlin.DoubleArray>){}[0]
+        final fun wrap(kotlin/Int, kotlin/Int, kotlin/DoubleArray, kotlin/Int = ..., kotlin/Int = ...): com.eignex.util.linalg/DenseMatrix // com.eignex.util.linalg/DenseMatrix.Companion.wrap|wrap(kotlin.Int;kotlin.Int;kotlin.DoubleArray;kotlin.Int;kotlin.Int){}[0]
+        final fun zero(kotlin/Int, kotlin/Int = ...): com.eignex.util.linalg/DenseMatrix // com.eignex.util.linalg/DenseMatrix.Companion.zero|zero(kotlin.Int;kotlin.Int){}[0]
+    }
+}
+
+final class com.eignex.util.linalg/DenseVector : com.eignex.util.linalg/Vector { // com.eignex.util.linalg/DenseVector|null[0]
+    final val offset // com.eignex.util.linalg/DenseVector.offset|{}offset[0]
+        final fun <get-offset>(): kotlin/Int // com.eignex.util.linalg/DenseVector.offset.<get-offset>|<get-offset>(){}[0]
+    final val size // com.eignex.util.linalg/DenseVector.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.eignex.util.linalg/DenseVector.size.<get-size>|<get-size>(){}[0]
+    final val stride // com.eignex.util.linalg/DenseVector.stride|{}stride[0]
+        final fun <get-stride>(): kotlin/Int // com.eignex.util.linalg/DenseVector.stride.<get-stride>|<get-stride>(){}[0]
+    final val values // com.eignex.util.linalg/DenseVector.values|{}values[0]
+        final fun <get-values>(): kotlin/DoubleArray // com.eignex.util.linalg/DenseVector.values.<get-values>|<get-values>(){}[0]
+
+    final fun copy(): com.eignex.util.linalg/DenseVector // com.eignex.util.linalg/DenseVector.copy|copy(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.eignex.util.linalg/DenseVector.equals|equals(kotlin.Any?){}[0]
+    final fun get(kotlin/Int): kotlin/Double // com.eignex.util.linalg/DenseVector.get|get(kotlin.Int){}[0]
+    final fun hashCode(): kotlin/Int // com.eignex.util.linalg/DenseVector.hashCode|hashCode(){}[0]
+    final fun set(kotlin/Int, kotlin/Double) // com.eignex.util.linalg/DenseVector.set|set(kotlin.Int;kotlin.Double){}[0]
+    final fun toDoubleArray(): kotlin/DoubleArray // com.eignex.util.linalg/DenseVector.toDoubleArray|toDoubleArray(){}[0]
+    final fun toString(): kotlin/String // com.eignex.util.linalg/DenseVector.toString|toString(){}[0]
+    final fun view(kotlin/Int, kotlin/Int, kotlin/Int = ...): com.eignex.util.linalg/DenseVector // com.eignex.util.linalg/DenseVector.view|view(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final object Companion { // com.eignex.util.linalg/DenseVector.Companion|null[0]
+        final fun of(kotlin/DoubleArray): com.eignex.util.linalg/DenseVector // com.eignex.util.linalg/DenseVector.Companion.of|of(kotlin.DoubleArray){}[0]
+        final fun wrap(kotlin/DoubleArray, kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): com.eignex.util.linalg/DenseVector // com.eignex.util.linalg/DenseVector.Companion.wrap|wrap(kotlin.DoubleArray;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+        final fun zero(kotlin/Int): com.eignex.util.linalg/DenseVector // com.eignex.util.linalg/DenseVector.Companion.zero|zero(kotlin.Int){}[0]
+    }
+}
+
+final class com.eignex.util.linalg/SparseMatrix : com.eignex.util.linalg/Matrix { // com.eignex.util.linalg/SparseMatrix|null[0]
+    final val colPointers // com.eignex.util.linalg/SparseMatrix.colPointers|{}colPointers[0]
+        final fun <get-colPointers>(): kotlin/IntArray // com.eignex.util.linalg/SparseMatrix.colPointers.<get-colPointers>|<get-colPointers>(){}[0]
+    final val cols // com.eignex.util.linalg/SparseMatrix.cols|{}cols[0]
+        final fun <get-cols>(): kotlin/Int // com.eignex.util.linalg/SparseMatrix.cols.<get-cols>|<get-cols>(){}[0]
+    final val nnz // com.eignex.util.linalg/SparseMatrix.nnz|{}nnz[0]
+        final fun <get-nnz>(): kotlin/Int // com.eignex.util.linalg/SparseMatrix.nnz.<get-nnz>|<get-nnz>(){}[0]
+    final val rowIndices // com.eignex.util.linalg/SparseMatrix.rowIndices|{}rowIndices[0]
+        final fun <get-rowIndices>(): kotlin/IntArray // com.eignex.util.linalg/SparseMatrix.rowIndices.<get-rowIndices>|<get-rowIndices>(){}[0]
+    final val rows // com.eignex.util.linalg/SparseMatrix.rows|{}rows[0]
+        final fun <get-rows>(): kotlin/Int // com.eignex.util.linalg/SparseMatrix.rows.<get-rows>|<get-rows>(){}[0]
+    final val values // com.eignex.util.linalg/SparseMatrix.values|{}values[0]
+        final fun <get-values>(): kotlin/DoubleArray // com.eignex.util.linalg/SparseMatrix.values.<get-values>|<get-values>(){}[0]
+
+    final fun axpyColumn(kotlin/Double, kotlin/Int, kotlin/DoubleArray) // com.eignex.util.linalg/SparseMatrix.axpyColumn|axpyColumn(kotlin.Double;kotlin.Int;kotlin.DoubleArray){}[0]
+    final fun columnEnd(kotlin/Int): kotlin/Int // com.eignex.util.linalg/SparseMatrix.columnEnd|columnEnd(kotlin.Int){}[0]
+    final fun columnStart(kotlin/Int): kotlin/Int // com.eignex.util.linalg/SparseMatrix.columnStart|columnStart(kotlin.Int){}[0]
+    final fun copy(): com.eignex.util.linalg/SparseMatrix // com.eignex.util.linalg/SparseMatrix.copy|copy(){}[0]
+    final fun copyColumnPointers(): kotlin/IntArray // com.eignex.util.linalg/SparseMatrix.copyColumnPointers|copyColumnPointers(){}[0]
+    final fun copyRowIndices(): kotlin/IntArray // com.eignex.util.linalg/SparseMatrix.copyRowIndices|copyRowIndices(){}[0]
+    final fun dotColumn(kotlin/Int, kotlin/DoubleArray): kotlin/Double // com.eignex.util.linalg/SparseMatrix.dotColumn|dotColumn(kotlin.Int;kotlin.DoubleArray){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.eignex.util.linalg/SparseMatrix.equals|equals(kotlin.Any?){}[0]
+    final fun get(kotlin/Int, kotlin/Int): kotlin/Double // com.eignex.util.linalg/SparseMatrix.get|get(kotlin.Int;kotlin.Int){}[0]
+    final fun hashCode(): kotlin/Int // com.eignex.util.linalg/SparseMatrix.hashCode|hashCode(){}[0]
+    final fun rowIndexAt(kotlin/Int): kotlin/Int // com.eignex.util.linalg/SparseMatrix.rowIndexAt|rowIndexAt(kotlin.Int){}[0]
+    final fun scatterColumn(kotlin/Int, kotlin/DoubleArray) // com.eignex.util.linalg/SparseMatrix.scatterColumn|scatterColumn(kotlin.Int;kotlin.DoubleArray){}[0]
+    final fun toArray(): kotlin/Array<kotlin/DoubleArray> // com.eignex.util.linalg/SparseMatrix.toArray|toArray(){}[0]
+    final fun toString(): kotlin/String // com.eignex.util.linalg/SparseMatrix.toString|toString(){}[0]
+    final fun transpose(): com.eignex.util.linalg/SparseMatrix // com.eignex.util.linalg/SparseMatrix.transpose|transpose(){}[0]
+    final inline fun forEachInColumn(kotlin/Int, kotlin/Function2<kotlin/Int, kotlin/Double, kotlin/Unit>) // com.eignex.util.linalg/SparseMatrix.forEachInColumn|forEachInColumn(kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Double,kotlin.Unit>){}[0]
+
+    final object Companion { // com.eignex.util.linalg/SparseMatrix.Companion|null[0]
+        final fun fromColumnEntries(kotlin/Int, kotlin/Int, kotlin/IntArray, kotlin/IntArray, kotlin/DoubleArray): com.eignex.util.linalg/SparseMatrix // com.eignex.util.linalg/SparseMatrix.Companion.fromColumnEntries|fromColumnEntries(kotlin.Int;kotlin.Int;kotlin.IntArray;kotlin.IntArray;kotlin.DoubleArray){}[0]
+        final fun ofColumns(kotlin/Int, kotlin/Int, kotlin.collections/List<kotlin.collections/List<kotlin/Pair<kotlin/Int, kotlin/Double>>>): com.eignex.util.linalg/SparseMatrix // com.eignex.util.linalg/SparseMatrix.Companion.ofColumns|ofColumns(kotlin.Int;kotlin.Int;kotlin.collections.List<kotlin.collections.List<kotlin.Pair<kotlin.Int,kotlin.Double>>>){}[0]
+        final fun ofTriplets(kotlin/Int, kotlin/Int, kotlin/IntArray, kotlin/IntArray, kotlin/DoubleArray): com.eignex.util.linalg/SparseMatrix // com.eignex.util.linalg/SparseMatrix.Companion.ofTriplets|ofTriplets(kotlin.Int;kotlin.Int;kotlin.IntArray;kotlin.IntArray;kotlin.DoubleArray){}[0]
+        final fun wrap(kotlin/Int, kotlin/Int, kotlin/IntArray, kotlin/IntArray, kotlin/DoubleArray): com.eignex.util.linalg/SparseMatrix // com.eignex.util.linalg/SparseMatrix.Companion.wrap|wrap(kotlin.Int;kotlin.Int;kotlin.IntArray;kotlin.IntArray;kotlin.DoubleArray){}[0]
+    }
+}
+
+final class com.eignex.util.linalg/SparseVector : com.eignex.util.linalg/Vector { // com.eignex.util.linalg/SparseVector|null[0]
+    final val indices // com.eignex.util.linalg/SparseVector.indices|{}indices[0]
+        final fun <get-indices>(): kotlin/IntArray // com.eignex.util.linalg/SparseVector.indices.<get-indices>|<get-indices>(){}[0]
+    final val nnz // com.eignex.util.linalg/SparseVector.nnz|{}nnz[0]
+        final fun <get-nnz>(): kotlin/Int // com.eignex.util.linalg/SparseVector.nnz.<get-nnz>|<get-nnz>(){}[0]
+    final val size // com.eignex.util.linalg/SparseVector.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.eignex.util.linalg/SparseVector.size.<get-size>|<get-size>(){}[0]
+    final val values // com.eignex.util.linalg/SparseVector.values|{}values[0]
+        final fun <get-values>(): kotlin/DoubleArray // com.eignex.util.linalg/SparseVector.values.<get-values>|<get-values>(){}[0]
+
+    final fun copy(): com.eignex.util.linalg/SparseVector // com.eignex.util.linalg/SparseVector.copy|copy(){}[0]
+    final fun copyIndices(): kotlin/IntArray // com.eignex.util.linalg/SparseVector.copyIndices|copyIndices(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.eignex.util.linalg/SparseVector.equals|equals(kotlin.Any?){}[0]
+    final fun get(kotlin/Int): kotlin/Double // com.eignex.util.linalg/SparseVector.get|get(kotlin.Int){}[0]
+    final fun hashCode(): kotlin/Int // com.eignex.util.linalg/SparseVector.hashCode|hashCode(){}[0]
+    final fun set(kotlin/Int, kotlin/Double) // com.eignex.util.linalg/SparseVector.set|set(kotlin.Int;kotlin.Double){}[0]
+    final fun toDoubleArray(): kotlin/DoubleArray // com.eignex.util.linalg/SparseVector.toDoubleArray|toDoubleArray(){}[0]
+    final fun toString(): kotlin/String // com.eignex.util.linalg/SparseVector.toString|toString(){}[0]
+
+    final object Companion { // com.eignex.util.linalg/SparseVector.Companion|null[0]
+        final fun of(kotlin/Int, kotlin/IntArray, kotlin/DoubleArray): com.eignex.util.linalg/SparseVector // com.eignex.util.linalg/SparseVector.Companion.of|of(kotlin.Int;kotlin.IntArray;kotlin.DoubleArray){}[0]
+        final fun wrap(kotlin/Int, kotlin/IntArray, kotlin/DoubleArray): com.eignex.util.linalg/SparseVector // com.eignex.util.linalg/SparseVector.Companion.wrap|wrap(kotlin.Int;kotlin.IntArray;kotlin.DoubleArray){}[0]
+    }
+}
+
 final class com.eignex.util.numbers/CheckedLongOverflowException : kotlin/ArithmeticException { // com.eignex.util.numbers/CheckedLongOverflowException|null[0]
     constructor <init>(kotlin/String) // com.eignex.util.numbers/CheckedLongOverflowException.<init>|<init>(kotlin.String){}[0]
 }
@@ -778,6 +920,9 @@ final fun (com.eignex.util.concurrent/DoubleCounter).com.eignex.util.concurrent/
 final fun (com.eignex.util.concurrent/LongCounter).com.eignex.util.concurrent/getValue(kotlin/Any?, kotlin.reflect/KProperty<*>): kotlin/Long // com.eignex.util.concurrent/getValue|getValue@com.eignex.util.concurrent.LongCounter(kotlin.Any?;kotlin.reflect.KProperty<*>){}[0]
 final fun (com.eignex.util.io/CharSource).com.eignex.util.io/lineSequence(): kotlin.sequences/Sequence<kotlin/String> // com.eignex.util.io/lineSequence|lineSequence@com.eignex.util.io.CharSource(){}[0]
 final fun (com.eignex.util.io/CharSource).com.eignex.util.io/readText(): kotlin/String // com.eignex.util.io/readText|readText@com.eignex.util.io.CharSource(){}[0]
+final fun (com.eignex.util.linalg/Matrix).com.eignex.util.linalg/copy(): com.eignex.util.linalg/Matrix // com.eignex.util.linalg/copy|copy@com.eignex.util.linalg.Matrix(){}[0]
+final fun (com.eignex.util.linalg/Matrix).com.eignex.util.linalg/transpose(): com.eignex.util.linalg/Matrix // com.eignex.util.linalg/transpose|transpose@com.eignex.util.linalg.Matrix(){}[0]
+final fun (com.eignex.util.linalg/Vector).com.eignex.util.linalg/copy(): com.eignex.util.linalg/Vector // com.eignex.util.linalg/copy|copy@com.eignex.util.linalg.Vector(){}[0]
 final fun (kotlin.random/Random).com.eignex.util.random/nextBeta(kotlin/Double, kotlin/Double): kotlin/Double // com.eignex.util.random/nextBeta|nextBeta@kotlin.random.Random(kotlin.Double;kotlin.Double){}[0]
 final fun (kotlin.random/Random).com.eignex.util.random/nextGamma(kotlin/Double): kotlin/Double // com.eignex.util.random/nextGamma|nextGamma@kotlin.random.Random(kotlin.Double){}[0]
 final fun (kotlin.random/Random).com.eignex.util.random/nextNormal(kotlin/Double = ..., kotlin/Double = ...): kotlin/Double // com.eignex.util.random/nextNormal|nextNormal@kotlin.random.Random(kotlin.Double;kotlin.Double){}[0]
@@ -823,6 +968,8 @@ final fun com.eignex.util.random/deriveChildSeed(kotlin/Long, kotlin/Long): kotl
 final fun com.eignex.util.time/epochNanos(): kotlin/Long // com.eignex.util.time/epochNanos|epochNanos(){}[0]
 final inline fun (com.eignex.util.collections/IntHashSet).com.eignex.util.collections.storage/forEachSlot(kotlin/Function2<kotlin/Boolean, kotlin/Int, kotlin/Unit>) // com.eignex.util.collections.storage/forEachSlot|forEachSlot@com.eignex.util.collections.IntHashSet(kotlin.Function2<kotlin.Boolean,kotlin.Int,kotlin.Unit>){}[0]
 final inline fun (com.eignex.util.collections/LongHashSet).com.eignex.util.collections.storage/forEachSlot(kotlin/Function2<kotlin/Boolean, kotlin/Long, kotlin/Unit>) // com.eignex.util.collections.storage/forEachSlot|forEachSlot@com.eignex.util.collections.LongHashSet(kotlin.Function2<kotlin.Boolean,kotlin.Long,kotlin.Unit>){}[0]
+final inline fun (com.eignex.util.linalg/Matrix).com.eignex.util.linalg/forEachStored(kotlin/Function3<kotlin/Int, kotlin/Int, kotlin/Double, kotlin/Unit>) // com.eignex.util.linalg/forEachStored|forEachStored@com.eignex.util.linalg.Matrix(kotlin.Function3<kotlin.Int,kotlin.Int,kotlin.Double,kotlin.Unit>){}[0]
+final inline fun (com.eignex.util.linalg/Vector).com.eignex.util.linalg/forEachStored(kotlin/Function2<kotlin/Int, kotlin/Double, kotlin/Unit>) // com.eignex.util.linalg/forEachStored|forEachStored@com.eignex.util.linalg.Vector(kotlin.Function2<kotlin.Int,kotlin.Double,kotlin.Unit>){}[0]
 final inline fun <#A: kotlin/Any?> (com.eignex.util.collections/MutableIntObjectMap<#A>).com.eignex.util.collections.storage/forEachValueSlot(kotlin/Function1<#A?, kotlin/Unit>) // com.eignex.util.collections.storage/forEachValueSlot|forEachValueSlot@com.eignex.util.collections.MutableIntObjectMap<0:0>(kotlin.Function1<0:0?,kotlin.Unit>){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (com.eignex.util.collections/MutableLongObjectMap<#A>).com.eignex.util.collections.storage/forEachValueSlot(kotlin/Function1<#A?, kotlin/Unit>) // com.eignex.util.collections.storage/forEachValueSlot|forEachValueSlot@com.eignex.util.collections.MutableLongObjectMap<0:0>(kotlin.Function1<0:0?,kotlin.Unit>){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (com.eignex.util.concurrent/Mutex).com.eignex.util.concurrent/guarded(kotlin/Function0<#A>): #A // com.eignex.util.concurrent/guarded|guarded@com.eignex.util.concurrent.Mutex(kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]

@@ -1,0 +1,72 @@
+package com.eignex.util.linalg
+
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class DenseMatrixTest {
+    @Test
+    fun `ofRows uses column major layout and transpose swaps dimensions`() {
+        val m = DenseMatrix.ofRows(
+            arrayOf(
+                doubleArrayOf(1.0, 2.0, 3.0),
+                doubleArrayOf(4.0, 5.0, 6.0),
+            ),
+        )
+
+        assertEquals(2, m.rows)
+        assertEquals(3, m.cols)
+        assertContentEquals(doubleArrayOf(1.0, 4.0, 2.0, 5.0, 3.0, 6.0), m.values)
+
+        val t = m.transpose()
+        assertEquals(3, t.rows)
+        assertEquals(2, t.cols)
+        assertEquals(3.0, t[2, 0])
+        assertEquals(4.0, t[0, 1])
+    }
+
+    @Test
+    fun `view and columnView borrow storage without copying`() {
+        val m = DenseMatrix.diagonal(3, 2.0)
+        val sub = m.view(rowOffset = 1, columnOffset = 1, rows = 2, cols = 2)
+        sub[0, 1] = 7.0
+
+        assertEquals(7.0, m[1, 2])
+        assertContentEquals(doubleArrayOf(0.0, 7.0, 2.0), m.columnView(2).toDoubleArray())
+        assertEquals(DenseMatrix.ofRows(arrayOf(doubleArrayOf(2.0, 7.0), doubleArrayOf(0.0, 2.0))), sub.copy())
+    }
+
+    @Test
+    fun `copyFrom handles aliased views and sparse sources`() {
+        val m = DenseMatrix.ofRows(
+            arrayOf(
+                doubleArrayOf(1.0, 2.0, 3.0),
+                doubleArrayOf(4.0, 5.0, 6.0),
+                doubleArrayOf(7.0, 8.0, 9.0),
+            ),
+        )
+        m.view(rowOffset = 1, columnOffset = 1, rows = 2, cols = 2)
+            .copyFrom(m.view(rowOffset = 0, columnOffset = 0, rows = 2, cols = 2))
+
+        assertEquals(1.0, m[1, 1])
+        assertEquals(2.0, m[1, 2])
+        assertEquals(4.0, m[2, 1])
+        assertEquals(5.0, m[2, 2])
+
+        val sparse = SparseMatrix.ofColumns(2, 2, listOf(listOf(1 to 9.0), listOf(0 to -3.0)))
+        val dest = DenseMatrix.diagonal(2, 5.0)
+        dest.copyFrom(sparse)
+        assertEquals(0.0, dest[0, 0])
+        assertEquals(9.0, dest[1, 0])
+        assertEquals(-3.0, dest[0, 1])
+        assertEquals(0.0, dest[1, 1])
+    }
+
+    @Test
+    fun `bounds checks reject invalid shapes and views`() {
+        assertFailsWith<IllegalArgumentException> { DenseMatrix.zero(-1, 2) }
+        assertFailsWith<IllegalArgumentException> { DenseMatrix.wrap(2, 2, DoubleArray(3)) }
+        assertFailsWith<IndexOutOfBoundsException> { DenseMatrix.zero(2, 2)[2, 0] }
+    }
+}

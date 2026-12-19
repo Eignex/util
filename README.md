@@ -15,6 +15,7 @@
 Shared Kotlin Multiplatform primitives for Eignex libraries and applications.
 
 - Primitive collections: lists, deques, sets, maps, and fixed-size or growable packed bitsets.
+- Linear-algebra containers: dense and sparse vectors (`DenseVector`, `SparseVector`) and dense column-major and CSC sparse matrices (`DenseMatrix`, `SparseMatrix`).
 - Array algorithms: stable argsort, primitive binary search and allocation-free argmax.
 - Concurrency primitives: synchronous locks, atomic cells and additive counters.
 - Numeric primitives: checked and saturating Long arithmetic, a signed 128-bit accumulator, arbitrary-precision integers and exact rational numbers.
