@@ -94,6 +94,36 @@ class SparseMatrixTest {
     }
 
     @Test
+    fun `ofTriplets preserves ordered entries across interleaved columns and gaps`() {
+        val matrix = SparseMatrix.ofTriplets(
+            rows = 4,
+            cols = 5,
+            rowIndices = intArrayOf(1, 0, 3, 2),
+            colIndices = intArrayOf(3, 1, 3, 1),
+            values = doubleArrayOf(5.0, -0.0, 7.0, 2.0),
+        )
+
+        assertContentEquals(intArrayOf(0, 0, 2, 2, 4, 4), matrix.colPointers)
+        assertContentEquals(intArrayOf(0, 2, 1, 3), matrix.rowIndices)
+        assertContentEquals(doubleArrayOf(-0.0, 2.0, 5.0, 7.0), matrix.values)
+    }
+
+    @Test
+    fun `ofTriplets combines equal rows in otherwise ordered interleaved columns`() {
+        val matrix = SparseMatrix.ofTriplets(
+            rows = 3,
+            cols = 2,
+            rowIndices = intArrayOf(0, 1, 2, 2, 2),
+            colIndices = intArrayOf(0, 1, 0, 1, 0),
+            values = doubleArrayOf(1.0, 2.0, 3.0, 4.0, -3.0),
+        )
+
+        assertContentEquals(intArrayOf(0, 2, 4), matrix.colPointers)
+        assertContentEquals(intArrayOf(0, 2, 1, 2), matrix.rowIndices)
+        assertContentEquals(doubleArrayOf(1.0, 0.0, 2.0, 4.0), matrix.values)
+    }
+
+    @Test
     fun `ofTriplets sorts within columns and sums duplicate coordinates`() {
         val matrix = SparseMatrix.ofTriplets(
             rows = 3,
@@ -108,6 +138,36 @@ class SparseMatrixTest {
         assertEquals(0.0, matrix[1, 0])
         assertEquals(7.0, matrix[2, 0])
         assertEquals(-2.0, matrix[1, 1])
+    }
+
+    @Test
+    fun `transpose preserves empty columns and stored zeros and ignores spare capacity`() {
+        val matrix = SparseMatrix.wrap(
+            rows = 5,
+            cols = 3,
+            colPointers = intArrayOf(0, 2, 2, 3),
+            rowIndices = intArrayOf(1, 3, 1, 99),
+            values = doubleArrayOf(-0.0, 4.0, 5.0, 99.0),
+        )
+
+        val transposed = matrix.transpose()
+
+        assertContentEquals(intArrayOf(0, 0, 2, 2, 3, 3), transposed.colPointers)
+        assertContentEquals(intArrayOf(0, 2, 0), transposed.rowIndices)
+        assertContentEquals(doubleArrayOf(-0.0, 5.0, 4.0), transposed.values)
+        assertEquals(matrix, transposed.transpose())
+    }
+
+    @Test
+    fun `transpose retains the opposite dimension when one dimension is zero`() {
+        val matrix = SparseMatrix.ofTriplets(0, 3, IntArray(0), IntArray(0), DoubleArray(0))
+
+        val transposed = matrix.transpose()
+
+        assertEquals(3, transposed.rows)
+        assertEquals(0, transposed.cols)
+        assertContentEquals(intArrayOf(0), transposed.colPointers)
+        assertEquals(matrix, transposed.transpose())
     }
 
     @Test
