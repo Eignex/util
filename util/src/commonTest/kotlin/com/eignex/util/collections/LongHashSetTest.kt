@@ -12,6 +12,28 @@ import kotlin.test.assertTrue
 class LongHashSetTest {
 
     @Test
+    fun `strided long keys should keep probe counts low at half load`() {
+        fun checkProbes(shape: String, count: Int, key: (Int) -> Long) {
+            val set = LongHashSet(count)
+            repeat(count) { assertTrue(set.add(key(it))) }
+            var probes = 0
+            repeat(count) {
+                assertEquals(true, set.containsBounded(key(it), count.toLong(), { false }, { probes++ }))
+            }
+            // Count slot visits, independent of CPU speed and the particular table layout.
+            assertTrue(probes <= count * 3, "$shape needed $probes probes for $count hits")
+        }
+
+        for (shift in 0..56) {
+            val count = 1 shl minOf(10, 64 - shift)
+            checkProbes("shift=$shift", count) { 7L + (it.toLong() shl shift) }
+        }
+        checkProbes("packed pairs", 1024) { ((2L * it) shl 32) or (2L * it + 3) }
+        // Binary clauses with adjacent literal IDs produce a stride of 128 in Klause.
+        checkProbes("binary clauses", 32) { (1_125_899_906_842_597L * 31 + 4L * it) * 31 + 4L * it + 2 }
+    }
+
+    @Test
     fun `insertion capacity predicts whether fresh members allocate backing arrays`() {
         for ((existing, additional) in listOf(0 to 0, 0 to 1, 1 to 1, 8 to 1)) {
             val set = LongHashSet()
