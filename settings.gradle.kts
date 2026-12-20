@@ -27,4 +27,4 @@ plugins {
 include(":common-main-consumer")
 project(":common-main-consumer").projectDir = file("tests/common-main")
 
-include(":util", ":util-bench")
+include(":util")

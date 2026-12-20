@@ -26,7 +26,7 @@ Shared Kotlin Multiplatform primitives for Eignex libraries and applications.
 - Process support: properties/environment, standard output flushing, error output and process exit.
 - Runtime identity and diagnostics: reference identity hashing, JVM heap samples and cumulative JIT compilation time.
 
-Primitive collection benchmarks and the eignex-lab adapter are in [util-bench](util-bench/README.md).
+Use the [local JMH microbenchmarks](benchmarks/collections/README.md) to measure changes to primitive collections.
 
 Snapshot releases use a fresh `-ci.<run>.<attempt>-SNAPSHOT` version for each publication attempt.
 The release job verifies that every target has the same immutable timestamped pin and records it in

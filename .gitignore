@@ -7,7 +7,6 @@ build/
 
 ### Benchmark output ###
 /benchmarks/**/results/
-/util-bench/results/
 
 ### IntelliJ IDEA ###
 .idea
