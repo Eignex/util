@@ -2,9 +2,35 @@ package com.eignex.util.arrays
 
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class ArgSortTest {
+    @Test
+    fun `ordered keys with ties should need only adjacent comparisons`() {
+        val order = IntArray(50) { -1 }
+        val scratch = IntArray(50) { -2 }
+        var comparisons = 0
+        val result = argsortBy(49, order, scratch) { a, b ->
+            comparisons++
+            (a / 3).compareTo(b / 3)
+        }
+
+        assertContentEquals(IntArray(49) { it }, result.copyOf(49))
+        assertEquals(48, comparisons)
+        assertEquals(-1, order[49])
+        assertContentEquals(IntArray(50) { -2 }, scratch)
+    }
+
+    @Test
+    fun `late inversions should merge stably across partial runs`() {
+        for (n in listOf(0, 1, 15, 16, 17, 31, 32, 33, 65)) {
+            val keys = IntArray(n) { if (it == n - 1) 0 else it / 2 }
+            val result = argsortBy(n) { a, b -> keys[a].compareTo(keys[b]) }
+            assertContentEquals(keys.indices.sortedBy { keys[it] }.toIntArray(), result)
+        }
+    }
+
     @Test
     fun `partial merge runs preserve stable ties and unused buffer entries`() {
         for (n in 0..129) {
