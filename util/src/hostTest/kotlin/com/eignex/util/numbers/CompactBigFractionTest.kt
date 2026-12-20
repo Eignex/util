@@ -1,0 +1,71 @@
+@file:Suppress("UndocumentedPublicClass", "UndocumentedPublicFunction", "FunctionNaming")
+
+package com.eignex.util.numbers
+
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class CompactBigFractionTest {
+    @Test
+    fun `overflow and cancellation preserve canonical values across the Long boundary`() {
+        val max = BigFraction.ofLong(Long.MAX_VALUE)
+        val min = BigFraction.ofLong(Long.MIN_VALUE)
+        val beyond = max + BigFraction.ONE
+        assertEquals(BIG_ONE shl 63, beyond.num)
+        assertEquals(min, beyond.negated())
+        assertEquals(beyond, min.negated())
+        assertEquals(beyond, min * BigFraction.MINUS_ONE)
+        assertEquals(min, (min - BigFraction.ONE) + BigFraction.ONE)
+        assertEquals(BigFraction.ZERO, beyond + min)
+        assertEquals(BigFraction.ONE, beyond * beyond.reciprocal())
+        assertEquals(min, min.reciprocal().reciprocal())
+        assertEquals(BigFraction.of(-BIG_ONE, BIG_ONE shl 63), min.reciprocal())
+        assertEquals(beyond, BigFraction.of(min.num, -BIG_ONE))
+
+        // The unreduced sum overflows, but dividing out the common factor brings it back into range.
+        val half = BigFraction.of(max.num, BIG_TWO)
+        assertEquals(max, half + half)
+        assertEquals(max.hashCode(), (half + half).hashCode())
+        assertEquals(max, half - half.negated())
+        val tiny = max.reciprocal()
+        assertEquals(max.num * max.num, (tiny * tiny).den)
+        assertEquals(BigFraction.ONE, tiny * max)
+        assertEquals(BigFraction.ofLong(2), BigFraction.of(BIG_ONE shl 100, BIG_ONE shl 99))
+    }
+
+    @Test
+    fun `arithmetic matches independently reduced BigInt cross products`() {
+        val random = Random(53)
+        fun component(bits: Int): BigInt = when (bits) {
+            64 -> bigIntOf(random.nextLong())
+            96 -> (bigIntOf(random.nextLong()) shl 32) + BIG_ONE
+            else -> bigIntOf(random.nextLong() shr (64 - bits))
+        }
+        fun fraction(bits: Int): BigFraction {
+            val n = component(bits)
+            val d = component(bits)
+            return BigFraction.of(n, if (d.isZero()) BIG_ONE else d)
+        }
+        val widths = listOf(12, 31, 32, 63, 64, 96)
+        repeat(600) {
+            val a = fraction(widths.random(random))
+            val b = fraction(widths.random(random))
+            val left = a.num * b.den
+            val right = b.num * a.den
+            val denominator = a.den * b.den
+            assertReduced(left + right, denominator, a + b)
+            assertReduced(left - right, denominator, a - b)
+            assertReduced(a.num * b.num, denominator, a * b)
+            assertEquals(left.compareTo(right).compareTo(0), a.compareTo(b).compareTo(0))
+            assertEquals(ceilDiv(a.num, a.den), a.ceilInteger())
+            if (!a.isZero) assertEquals(a, a.reciprocal().reciprocal())
+        }
+    }
+
+    private fun assertReduced(n: BigInt, d: BigInt, actual: BigFraction) {
+        val g = n.gcd(d)
+        assertEquals(n / g, actual.num)
+        assertEquals(d / g, actual.den)
+    }
+}
