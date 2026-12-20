@@ -112,13 +112,19 @@ class SparseMatrix private constructor(
         val total = nnz
         val tPointers = IntArray(pointerCount(rows))
         for (k in 0 until total) tPointers[rowIndices[k] + 1]++
-        for (i in 0 until rows) tPointers[i + 1] += tPointers[i]
-        val cursor = tPointers.copyOf()
+        // Each cursor starts at its column's first entry and finishes at its exclusive end.
+        // Store it one slot to the right so the finished cursors are the CSC pointers.
+        var offset = 0
+        for (i in 1..rows) {
+            val count = tPointers[i]
+            tPointers[i] = offset
+            offset += count
+        }
         val tRows = IntArray(total)
         val tValues = DoubleArray(total)
         for (j in 0 until cols) {
             for (k in colPointers[j] until colPointers[j + 1]) {
-                val at = cursor[rowIndices[k]]++
+                val at = tPointers[rowIndices[k] + 1]++
                 tRows[at] = j
                 tValues[at] = values[k]
             }
@@ -216,11 +222,16 @@ class SparseMatrix private constructor(
             val cursor = pointers.copyOf()
             val sortedRows = IntArray(count)
             val sortedVals = DoubleArray(count)
+            var canonical = true
             for (k in 0 until count) {
-                val at = cursor[colIndices[k]]++
-                sortedRows[at] = rowIndices[k]
+                val col = colIndices[k]
+                val row = rowIndices[k]
+                val at = cursor[col]++
+                if (canonical && at > pointers[col] && sortedRows[at - 1] >= row) canonical = false
+                sortedRows[at] = row
                 sortedVals[at] = values[k]
             }
+            if (canonical) return SparseMatrix(rows, cols, pointers, sortedRows, sortedVals)
             return canonicalizeColumns(rows, cols, count, pointers, sortedRows, sortedVals)
         }
 
