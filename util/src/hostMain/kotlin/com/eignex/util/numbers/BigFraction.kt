@@ -6,8 +6,6 @@ import kotlin.concurrent.Volatile
 class BigFraction private constructor(
     private val smallNum: Long,
     private val smallDen: Long,
-    num: BigInt? = null,
-    den: BigInt? = null,
 ) {
     // Every reduced pair that fits is stored as Longs. A zero denominator tags the wide representation.
     private val compact: Boolean get() = smallDen != 0L
@@ -15,10 +13,15 @@ class BigFraction private constructor(
     // Wide values supply both fields at construction. For compact values, publish each conversion
     // on first use. Concurrent readers may compute the same immutable value independently.
     @Volatile
-    private var bigNum: BigInt? = num
+    private var bigNum: BigInt? = null
 
     @Volatile
-    private var bigDen: BigInt? = den
+    private var bigDen: BigInt? = null
+
+    private constructor(num: BigInt, den: BigInt) : this(0L, 0L) {
+        bigNum = num
+        bigDen = den
+    }
 
     /** The reduced signed numerator. */
     val num: BigInt get() = bigNum ?: bigIntOf(smallNum).also { bigNum = it }
@@ -244,7 +247,7 @@ class BigFraction private constructor(
 
         private fun reduced(n: BigInt, d: BigInt): BigFraction =
             if (n.fitsLong() && d.fitsLong()) BigFraction(n.toLong(), d.toLong())
-            else BigFraction(0L, 0L, n, d)
+            else BigFraction(n, d)
 
         /** Returns the normalized fraction [num] / [den]. */
         fun of(num: BigInt, den: BigInt): BigFraction {
@@ -254,9 +257,9 @@ class BigFraction private constructor(
             val n = if (negative) -num else num
             val d = if (negative) -den else den
             if (n.fitsLong() && d.fitsLong()) return normalize(n.toLong(), d.toLong())
-            if (d.isOne || n.isUnit) return BigFraction(0L, 0L, n, d)
+            if (d.isOne || n.isUnit) return BigFraction(n, d)
             val g = n.gcd(d)
-            return if (g.isOne) BigFraction(0L, 0L, n, d) else reduced(n / g, d / g)
+            return if (g.isOne) BigFraction(n, d) else reduced(n / g, d / g)
         }
 
         /** The exact rational value of a finite double: `v = ±m·2ᵉ` from its IEEE decomposition.
