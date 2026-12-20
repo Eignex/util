@@ -6,7 +6,7 @@ import com.eignex.util.hash.splitmix64
 import kotlin.random.Random
 
 /**
- * Seeded random stream that mixes an incrementing counter with SplitMix64.
+ * Seeded random stream that mixes an incrementing counter with [splitmix64].
  *
  * [mode] controls storage for draw and child counters. [SerialCells] requires a single owner;
  * atomic cells support concurrent draws, whose assignment to callers depends on scheduling.

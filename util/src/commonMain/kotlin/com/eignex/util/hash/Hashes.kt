@@ -1,12 +1,13 @@
 package com.eignex.util.hash
 
 /**
- * Deterministic SplitMix64 mixer. Not a cryptographic hash.
+ * Deterministic SplitMix64 variant with project-specific constants. Not a cryptographic hash.
+ * Keep the constants stable for reproducible random streams and [hash64] outputs.
  */
 fun splitmix64(value: Long): Long {
-    var z = value + -7046029254386353133L // 0x9E3779B97F4A7C15
+    var z = value + -7046029254386353133L // 0x9E3779B97F4A7C13
     z = (z xor (z ushr 30)) * -4658895280553007687L // 0xBF58476D1CE4E5B9
-    z = (z xor (z ushr 27)) * -6534734903238641935L // 0x94D049BB133111EB
+    z = (z xor (z ushr 27)) * -6534734903238641935L // 0xA54FF53A5F1D36F1
     return z xor (z ushr 31)
 }
 
@@ -49,6 +50,10 @@ fun fibonacciHash(value: Int): Int {
 
 /** Folded Fibonacci multiplicative mixing of a Long key into a 32-bit table hash. */
 fun fibonacciHash(value: Long): Int {
-    val mixed = value * -0x61c8864680b583ebL
+    // A single multiply and fold leaves the low 16 bits constant for keys differing
+    // only in their top 16 bits. Mix again before masking into a power-of-two table.
+    val phi = -0x61c8864680b583ebL
+    val product = value * phi
+    val mixed = (product xor (product ushr 32)) * phi
     return (mixed xor (mixed ushr 32)).toInt()
 }
