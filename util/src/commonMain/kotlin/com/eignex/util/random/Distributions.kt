@@ -1,6 +1,7 @@
 package com.eignex.util.random
 
 import kotlin.math.exp
+import kotlin.math.expm1
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -94,7 +95,7 @@ private val ZIGGURAT_INIT = run {
 }
 
 /**
- * Draw from `Gamma(alpha, 1)` (unit rate). Marsaglia-Tsang (2000) for `alpha >= 1`
+ * Draw from `Gamma(alpha, 1)` (unit rate) for finite positive [alpha]. Marsaglia-Tsang (2000) for `alpha >= 1`
  * with Stuart's power-of-uniform boost for `alpha < 1`. Two fast paths for common
  * parameter values:
  *  - `alpha == 1.0`: returns `-ln(U)` directly (Exponential). Bypasses the
@@ -104,7 +105,7 @@ private val ZIGGURAT_INIT = run {
  *    integer check pays for itself in the common Poisson-prior usage pattern.
  */
 fun Random.nextGamma(alpha: Double): Double {
-    require(alpha > 0.0) { "nextGamma requires alpha > 0; got $alpha" }
+    require(alpha.isFinite() && alpha > 0.0) { "nextGamma requires finite positive alpha; got $alpha" }
     if (alpha == 1.0) return -ln(nextDoublePos())
     if (alpha <= 5.0) {
         val k = alpha.toInt()
@@ -136,24 +137,37 @@ fun Random.nextGamma(alpha: Double): Double {
 }
 
 /**
- * Draw from `Beta(alpha, beta)` via the two-gamma quotient `X / (X + Y)` where
+ * Draw from `Beta(alpha, beta)` for finite positive shapes via the two-gamma quotient `X / (X + Y)` where
  * `X ~ Gamma(alpha)`, `Y ~ Gamma(beta)`. Fast paths for the trivial special cases:
  *  - `alpha == 1.0 && beta == 1.0`: returns `nextDouble()` (Uniform).
  *  - `alpha == 1.0`: returns `1 - U^(1/beta)` (power distribution).
  *  - `beta == 1.0`: returns `U^(1/alpha)`.
  */
 fun Random.nextBeta(alpha: Double, beta: Double): Double {
-    require(alpha > 0.0) { "nextBeta requires alpha > 0; got $alpha" }
-    require(beta > 0.0) { "nextBeta requires beta > 0; got $beta" }
+    require(alpha.isFinite() && alpha > 0.0) { "nextBeta requires finite positive alpha; got $alpha" }
+    require(beta.isFinite() && beta > 0.0) { "nextBeta requires finite positive beta; got $beta" }
     if (alpha == 1.0 && beta == 1.0) return nextDouble()
-    if (alpha == 1.0) return 1.0 - nextDoublePos().pow(1.0 / beta)
+    if (alpha == 1.0) return -expm1(ln(nextDoublePos()) / beta)
     if (beta == 1.0) return nextDoublePos().pow(1.0 / alpha)
+    if (alpha < 1.0 && beta < 1.0) return nextSmallShapeBeta(alpha, beta)
     val a = nextGamma(alpha)
     val b = nextGamma(beta)
     val s = a + b
-    // nextGamma is non-negative on every path, so `s <= 0.0` means both draws were zero. A NaN draw
-    // lands here too, since comparisons against NaN are false, and zero is the right answer for both.
-    return if (s > 0.0) a / s else 0.0
+    return if (s.isFinite()) a / s else (a * 0.5) / (a * 0.5 + b * 0.5)
+}
+
+private fun Random.nextSmallShapeBeta(alpha: Double, beta: Double): Double {
+    // Both power boosts can underflow. Subtract their logs before dividing by the smaller
+    // shape so even subnormal shapes cannot produce infinity minus infinity.
+    val scale = minOf(alpha, beta)
+    val boostA = ln(nextDoublePos()) * (scale / alpha)
+    val a = nextGamma(1.0 + alpha)
+    val boostB = ln(nextDoublePos()) * (scale / beta)
+    val b = nextGamma(1.0 + beta)
+    val logRatio = (boostA - boostB) / scale + ln(a) - ln(b)
+    if (logRatio >= 0.0) return 1.0 / (1.0 + exp(-logRatio))
+    val ratio = exp(logRatio)
+    return ratio / (1.0 + ratio)
 }
 
 /** Knuth's Poisson sampler at lambda=1; returns 0/1/2/... with mass `e^{-1} / k!`. */

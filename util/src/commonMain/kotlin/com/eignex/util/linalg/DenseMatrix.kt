@@ -109,10 +109,13 @@ class DenseMatrix internal constructor(
             }
 
             is SparseMatrix -> {
+                val coefficients = if (source.values === values) values.copyOf(source.nnz) else source.values
                 for (j in 0 until cols) {
                     val base = offset + j * leadingDimension
                     values.fill(0.0, base, base + rows)
-                    source.forEachInColumn(j) { row, value -> values[base + row] = value }
+                    for (k in source.colPointers[j] until source.colPointers[j + 1]) {
+                        values[base + source.rowIndices[k]] = coefficients[k]
+                    }
                 }
             }
 

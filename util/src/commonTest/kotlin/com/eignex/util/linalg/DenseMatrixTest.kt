@@ -7,6 +7,17 @@ import kotlin.test.assertFailsWith
 
 class DenseMatrixTest {
     @Test
+    fun `copyFrom preserves unread sparse values in a shared padded buffer`() {
+        val buffer = doubleArrayOf(7.0, 8.0, 9.0, 10.0, 11.0, 12.0)
+        val source = SparseMatrix.wrap(2, 2, intArrayOf(0, 1, 3), intArrayOf(1, 0, 1), buffer)
+        val target = DenseMatrix.wrap(2, 2, buffer, offset = 1, leadingDimension = 3)
+
+        target.copyFrom(source)
+
+        assertContentEquals(doubleArrayOf(7.0, 0.0, 7.0, 10.0, 8.0, 9.0), buffer)
+    }
+
+    @Test
     fun `ofRows uses column major layout and transpose swaps dimensions`() {
         val m = DenseMatrix.ofRows(
             arrayOf(

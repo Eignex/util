@@ -6,6 +6,18 @@ import kotlin.test.assertFailsWith
 
 class ArgSortTest {
     @Test
+    fun `partial merge runs preserve stable ties and unused buffer entries`() {
+        for (n in 0..129) {
+            val order = IntArray(n + 1) { -1 }
+            val scratch = IntArray(n + 1) { -2 }
+            val keys = IntArray(n) { (it * 13) % 17 }
+            val result = argsortBy(n, order, scratch) { a, b -> keys[a] - keys[b] }
+            assertContentEquals(keys.indices.sortedBy { keys[it] }.toIntArray(), result.copyOf(n))
+            assertContentEquals(intArrayOf(-1, -2), intArrayOf(order[n], scratch[n]))
+        }
+    }
+
+    @Test
     fun `caller buffers should retain stable ordering across changing logical lengths`() {
         val order = IntArray(9) { -1 }
         val scratch = IntArray(9) { -1 }

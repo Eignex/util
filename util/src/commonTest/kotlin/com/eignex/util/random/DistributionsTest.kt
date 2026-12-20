@@ -8,6 +8,40 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class DistributionsTest {
+    @Test
+    fun `nextBeta avoids overflow and cancellation for large shapes`() {
+        val rng = Random(23)
+        assertEquals(0.5, rng.nextBeta(Double.MAX_VALUE, Double.MAX_VALUE))
+        val draw = rng.nextBeta(1.0, 1e30)
+        assertTrue(draw > 0.0 && draw < 1e-27, "draw=$draw")
+    }
+
+    @Test
+    fun `nextBeta with two fractional shapes matches the first two moments`() {
+        val rng = Random(31)
+        val draws = DoubleArray(20_000) { rng.nextBeta(0.25, 0.75) }
+        assertEquals(0.25, draws.average(), 0.01)
+        assertEquals(0.15625, draws.sumOf { it * it } / draws.size, 0.01)
+    }
+
+    @Test
+    fun `nextBeta tiny shapes concentrate at the endpoints with the expected mean`() {
+        val rng = Random(17)
+        for (shape in listOf(1e-8, Double.MIN_VALUE)) {
+            val draws = DoubleArray(2_000) { rng.nextBeta(shape, 3.0 * shape) }
+            assertTrue(draws.all { it in 0.0..1.0 })
+            assertTrue(draws.count { it in 0.01..0.99 } < 5)
+            assertTrue(abs(draws.average() - 0.25) < 0.05)
+        }
+    }
+
+    @Test
+    fun `gamma and beta require finite shapes`() {
+        val rng = Random(7)
+        assertFailsWith<IllegalArgumentException> { rng.nextGamma(Double.POSITIVE_INFINITY) }
+        assertFailsWith<IllegalArgumentException> { rng.nextBeta(Double.POSITIVE_INFINITY, 1.0) }
+        assertFailsWith<IllegalArgumentException> { rng.nextBeta(1.0, Double.POSITIVE_INFINITY) }
+    }
 
     @Test
     fun `nextPoissonOne has unit mean and variance`() {

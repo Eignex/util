@@ -35,20 +35,20 @@ inline fun argsortBy(n: Int, order: IntArray, scratch: IntArray, compare: (Int, 
     while (width < n) {
         var lo = 0
         while (lo < n) {
-            val mid = minOf(lo + width, n)
-            val hi = minOf(lo + 2 * width, n)
+            val mid = lo + minOf(width, n - lo)
+            val hi = mid + minOf(width, n - mid)
             var i = lo
             var j = mid
             var k = lo
             while (i < mid && j < hi) dst[k++] = if (compare(src[i], src[j]) <= 0) src[i++] else src[j++]
             while (i < mid) dst[k++] = src[i++]
             while (j < hi) dst[k++] = src[j++]
-            lo += 2 * width
+            lo = hi
         }
         val tmp = src
         src = dst
         dst = tmp
-        width *= 2
+        width += minOf(width, n - width)
     }
     return src
 }

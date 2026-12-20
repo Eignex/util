@@ -14,13 +14,22 @@ class Bits(size: Int) : BitSet {
 
     @PublishedApi internal val words: LongArray = LongArray(bitWordCount(size))
 
-    override operator fun get(i: Int): Boolean = getPackedBit(words, i)
+    private fun checkIndex(i: Int) {
+        if (i !in 0 until size) throw IndexOutOfBoundsException("Bit index $i outside 0 until $size")
+    }
+
+    override operator fun get(i: Int): Boolean {
+        checkIndex(i)
+        return getPackedBit(words, i)
+    }
 
     override fun set(i: Int) {
+        checkIndex(i)
         setPackedBit(words, i)
     }
 
     override fun clear(i: Int) {
+        checkIndex(i)
         clearPackedBit(words, i)
     }
 

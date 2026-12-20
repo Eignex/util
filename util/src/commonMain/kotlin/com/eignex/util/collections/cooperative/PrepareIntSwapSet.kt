@@ -25,7 +25,7 @@ fun prepareIntSwapSet(capacity: Int, batch: Int, initialElements: Int): Sequence
     val position = IntArray(capacity)
     yield(null)
     for (from in 0 until capacity step batch) {
-        position.fill(-1, from, minOf(from + batch, capacity))
+        position.fill(-1, from, from + minOf(batch, capacity - from))
         yield(null)
     }
     yield(IntSwapSet(elements, position))
