@@ -70,3 +70,9 @@ The extra round costs one multiply, shift and XOR per hash. It gives up perfect
 placement for consecutive IDs in the upper half to avoid long probe sequences
 for strided keys. These counts measure table work only. Solver time also depends
 on key frequencies, cache behavior and the order in which the solver visits entries.
+
+## Indexed max heap
+
+[Heap study](heap-study.md) covers construction, positive updates, extraction and restoration.
+Use `-PheapStudy` to include these experiments. They reuse JVM implementation details that
+are absent from older library JARs.

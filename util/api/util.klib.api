@@ -344,6 +344,7 @@ final class com.eignex.util.collections/IndexedMaxHeap { // com.eignex.util.coll
     final fun updateKey(kotlin/Int, kotlin/Double) // com.eignex.util.collections/IndexedMaxHeap.updateKey|updateKey(kotlin.Int;kotlin.Double){}[0]
 
     final object Companion { // com.eignex.util.collections/IndexedMaxHeap.Companion|null[0]
+        final fun fullWithUniformKey(kotlin/Int, kotlin/Double): com.eignex.util.collections/IndexedMaxHeap // com.eignex.util.collections/IndexedMaxHeap.Companion.fullWithUniformKey|fullWithUniformKey(kotlin.Int;kotlin.Double){}[0]
         final fun fullWithZeroKeys(kotlin/Int): com.eignex.util.collections/IndexedMaxHeap // com.eignex.util.collections/IndexedMaxHeap.Companion.fullWithZeroKeys|fullWithZeroKeys(kotlin.Int){}[0]
     }
 }

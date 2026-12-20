@@ -21,6 +21,24 @@ class IndexedMaxHeap private constructor(
          * pages use the initial layout, so storage grows with edits to the heap.
          */
         fun fullWithZeroKeys(capacity: Int): IndexedMaxHeap = IndexedMaxHeap(capacity, initiallyFull = true)
+
+        /**
+         * Construct a full heap with eager, dense storage in O(capacity) time. The layout and tie order
+         * match inserting every id in ascending order with the same [key]. For lazy storage and a zero
+         * initial key, use [fullWithZeroKeys].
+         * @throws IllegalArgumentException if [capacity] is negative or [key] is NaN.
+         */
+        fun fullWithUniformKey(capacity: Int, key: Double): IndexedMaxHeap {
+            require(capacity >= 0)
+            require(!key.isNaN()) { "Heap priority must not be NaN" }
+            return IndexedMaxHeap(capacity).apply {
+                heap.reset()
+                pos.reset()
+                // Fresh dense keys are +0.0. Preserve an explicitly requested -0.0.
+                if (key.toBits() != 0L) keys.reset(key)
+                size = capacity
+            }
+        }
     }
 
     private val heap = HeapIndices(capacity, initiallyFull, absent = 0) // heap-position → id

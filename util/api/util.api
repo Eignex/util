@@ -154,6 +154,7 @@ public final class com/eignex/util/collections/IndexedMaxHeap {
 }
 
 public final class com/eignex/util/collections/IndexedMaxHeap$Companion {
+	public final fun fullWithUniformKey (ID)Lcom/eignex/util/collections/IndexedMaxHeap;
 	public final fun fullWithZeroKeys (I)Lcom/eignex/util/collections/IndexedMaxHeap;
 }
 
