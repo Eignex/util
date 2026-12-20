@@ -1,6 +1,7 @@
 package com.eignex.util.collections
 
 import com.eignex.util.collections.internals.EmptyIntKeyTable
+import com.eignex.util.collections.internals.checkTableInsertion
 import com.eignex.util.collections.internals.deleteIntKeySlot
 import com.eignex.util.collections.internals.findIntKey
 import com.eignex.util.collections.internals.forEachIntKey
@@ -43,6 +44,7 @@ class IntHashSet(initialCapacity: Int = 8) : MutableIntSet {
             mask = initialCap - 1
         }
         val slot = intKeySlot(keys, used, mask, value) { return false }
+        checkTableInsertion(size)
         used[slot] = true
         keys[slot] = value
         size++

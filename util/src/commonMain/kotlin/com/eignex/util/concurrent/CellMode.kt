@@ -71,11 +71,15 @@ interface DoubleCellArray {
     /** Replace the cell at [index]. */
     fun store(index: Int, value: Double)
 
-    /** Add [delta] to the cell at [index]; zero preserves the stored bits. */
+    /** Add [delta] to the cell at [index]. Zero preserves the stored bits and still requires a valid index. */
     fun add(index: Int, delta: Double)
 
     /** Replace the cell when its raw bits match [expectedValue]. */
     fun compareAndSet(index: Int, expectedValue: Double, newValue: Double): Boolean
+}
+
+internal fun DoubleCellArray.checkIndex(index: Int) {
+    if (index !in 0 until size) throw IndexOutOfBoundsException("Cell index $index outside 0 until $size")
 }
 
 /** Integer array with per-slot cell guarantees; multi-slot reads are not atomic snapshots. */

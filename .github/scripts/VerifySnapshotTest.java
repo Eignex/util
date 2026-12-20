@@ -42,6 +42,13 @@ public class VerifySnapshotTest {
                         "<extension>module</extension><value>" + PIN + "3"), VERSION));
         rejects("wrong base version", () -> VerifySnapshot.snapshotPin(metadata(PIN, "pom", "module"), "other-SNAPSHOT"));
         rejects("Invalid immutable snapshot pin", () -> VerifySnapshot.snapshotPin(metadata(VERSION, "pom", "module"), VERSION));
+        for (var suffix : List.of("latest", "20261116.120023", "20261116X120023-1", "20261116.120023-1-extra")) {
+            var pin = VERSION.replace("SNAPSHOT", suffix);
+            rejects("Invalid immutable snapshot pin", () -> VerifySnapshot.snapshotPin(metadata(pin, "pom", "module"), VERSION));
+        }
+        var classified = metadata(PIN, "pom", "module").replace("<extension>module",
+                "<classifier>sources</classifier><extension>module");
+        rejects("incomplete", () -> VerifySnapshot.snapshotPin(classified, VERSION));
         var directory = Files.createTempDirectory("verify-snapshot-");
         try {
             rejects("No generated publications", () -> VerifySnapshot.publications(directory, VERSION));

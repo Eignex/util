@@ -97,7 +97,7 @@ internal class SerialDoubleArray(val ref: DoubleArray) : DoubleCellArray {
         ref[index] = value
     }
     override fun add(index: Int, delta: Double) {
-        if (delta == 0.0) return
+        if (delta == 0.0) return checkIndex(index)
         ref[index] += delta
     }
     override fun compareAndSet(index: Int, expectedValue: Double, newValue: Double): Boolean {

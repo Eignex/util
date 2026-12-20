@@ -8,6 +8,16 @@ import kotlin.test.assertTrue
 class MutableIntDoubleMapTest {
 
     @Test
+    fun `adding negative zero to a missing key starts from positive zero`() {
+        val map = MutableIntDoubleMap()
+        map.put(1, 0.0)
+        val expected = map.addTo(1, -0.0)
+
+        assertEquals(expected.toBits(), map.addTo(2, -0.0).toBits())
+        assertEquals(expected.toBits(), map.getOrDefault(2, 1.0).toBits())
+    }
+
+    @Test
     fun `addTo should increment from zero and return the new value`() {
         val m = MutableIntDoubleMap()
         assertEquals(1.5, m.addTo(7, 1.5))

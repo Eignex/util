@@ -1,11 +1,30 @@
 package com.eignex.util.collections
 
+import com.eignex.util.collections.internals.checkTableInsertion
+import com.eignex.util.collections.internals.grownListCapacity
 import com.eignex.util.collections.storage.hashTableCapacity
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class CollectionExtrasTest {
+    @Test
+    fun `list capacity growth respects minimums and limits without wrapping`() {
+        val large = 1 shl 30
+        assertTrue(grownListCapacity(large, large + 1L) > large)
+        assertEquals(17, grownListCapacity(16, 17L, 17))
+        assertEquals(100, grownListCapacity(8, 100L))
+        assertFailsWith<IllegalStateException> { grownListCapacity(large, Int.MAX_VALUE + 1L) }
+    }
+
+    @Test
+    fun `inserting past the final half-full table is rejected before doubling overflows`() {
+        val limit = 1 shl 29
+        checkTableInsertion(limit - 1)
+        assertFailsWith<IllegalStateException> { checkTableInsertion(limit) }
+    }
+
     @Test
     fun `hash collection constructors reject unsupported capacities`() {
         val constructors: List<(Int) -> Any> = listOf(

@@ -13,6 +13,29 @@ class BigIntTest {
     private val twoTo64 = BIG_ONE shl 64
 
     @Test
+    fun `large integer rounding distinguishes the two sides of a halfway value`() {
+        for (exponent in listOf(64, 100, 126, 256, 512, 1023)) {
+            val power = BIG_ONE shl exponent
+            val midpoint = power + (BIG_ONE shl (exponent - 53))
+            val lower = Double.fromBits((exponent + 1023L) shl 52)
+            val upper = Double.fromBits(lower.toBits() + 1)
+            assertEquals(lower, (midpoint - BIG_ONE).toDouble(), "below, exponent $exponent")
+            assertEquals(lower, midpoint.toDouble(), "tie, exponent $exponent")
+            assertEquals(upper, (midpoint + BIG_ONE).toDouble(), "above, exponent $exponent")
+            assertEquals(-upper, (-midpoint - BIG_ONE).toDouble(), "negative, exponent $exponent")
+        }
+    }
+
+    @Test
+    fun `low bits survive conversion of integers spanning many words`() {
+        val high = BIG_ONE shl 512
+        for (low in listOf(0L, 1L, -1L, Long.MIN_VALUE, Long.MAX_VALUE)) {
+            assertEquals(low, (high + bigIntOf(low)).toLong())
+            assertEquals(low, (bigIntOf(low) - high).toLong())
+        }
+    }
+
+    @Test
     fun `division should truncate toward zero`() {
         assertEquals(bigIntOf(-3), bigIntOf(-7) / bigIntOf(2))
         assertEquals(bigIntOf(-3), bigIntOf(7) / bigIntOf(-2))

@@ -2,10 +2,20 @@ package com.eignex.util.concurrent
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CellModeTest {
+    @Test
+    fun `zero additions still require a valid array index`() {
+        for (mode in listOf(SerialCells, AtomicCells)) {
+            val array = mode.newDoubleArray(1)
+            assertFailsWith<IndexOutOfBoundsException> { array.add(-1, 0.0) }
+            assertFailsWith<IndexOutOfBoundsException> { array.add(array.size, -0.0) }
+        }
+    }
+
     @Test
     fun `only accumulation and observation are required by the counter contract`() {
         val counter: LongCounter = object : LongCounter {

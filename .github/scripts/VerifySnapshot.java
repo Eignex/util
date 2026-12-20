@@ -75,15 +75,16 @@ public class VerifySnapshot {
             for (var versions : children(versioning, "snapshotVersions")) {
                 for (var entry : children(versions, "snapshotVersion")) {
                     pins.add(text(entry, "value"));
-                    extensions.add(text(entry, "extension"));
+                    if (text(entry, "classifier").isEmpty()) extensions.add(text(entry, "extension"));
                 }
             }
         }
         require(pins.size() == 1 && extensions.containsAll(List.of("pom", "module")),
                 "Snapshot metadata is incomplete or contains inconsistent pins");
         var pin = pins.iterator().next();
-        var prefix = version.endsWith("SNAPSHOT") ? version.substring(0, version.length() - 8) : version;
-        require(!pin.isEmpty() && pin.startsWith(prefix) && !pin.endsWith("SNAPSHOT"),
+        require(version.endsWith("-SNAPSHOT"), "Expected a snapshot version: " + version);
+        var prefix = version.substring(0, version.length() - "SNAPSHOT".length());
+        require(pin.startsWith(prefix) && pin.substring(prefix.length()).matches("[0-9]{8}\\.[0-9]{6}-[0-9]+"),
                 "Invalid immutable snapshot pin: " + pin);
         return pin;
     }
