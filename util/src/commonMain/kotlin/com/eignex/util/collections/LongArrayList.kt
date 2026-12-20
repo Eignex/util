@@ -1,6 +1,7 @@
 package com.eignex.util.collections
 
 import com.eignex.util.arrays.binarySearchLong
+import com.eignex.util.collections.internals.grownListCapacity
 
 /**
  * Primitive growable Long list backed by a doubling [LongArray]. [removeAtSwap] and
@@ -24,7 +25,7 @@ class LongArrayList(initialCapacity: Int = 8) : LongIndexedCollection {
 
     // Keep allocation and error-message construction out of the small JVM hot methods.
     private fun grow() {
-        data = data.copyOf(data.size * 2)
+        data = data.copyOf(grownListCapacity(data.size, size + 1L))
     }
 
     private fun failIndex(index: Int): Unit = throw IndexOutOfBoundsException("Index $index, size $size")

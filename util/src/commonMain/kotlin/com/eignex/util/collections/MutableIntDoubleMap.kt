@@ -1,5 +1,6 @@
 package com.eignex.util.collections
 
+import com.eignex.util.collections.internals.checkTableInsertion
 import com.eignex.util.collections.internals.deleteIntKeySlot
 import com.eignex.util.collections.internals.findIntKey
 import com.eignex.util.collections.internals.forEachIntKey
@@ -42,6 +43,7 @@ class MutableIntDoubleMap(initialCapacity: Int = 8) : IntKeyed {
             values[it] = value
             return
         }
+        checkTableInsertion(size)
         used[slot] = true
         keys[slot] = key
         values[slot] = value
@@ -56,12 +58,14 @@ class MutableIntDoubleMap(initialCapacity: Int = 8) : IntKeyed {
             values[it] = updated
             return updated
         }
+        val updated = 0.0 + delta
+        checkTableInsertion(size)
         used[slot] = true
         keys[slot] = key
-        values[slot] = delta
+        values[slot] = updated
         size++
         if (size * 2 > keys.size) grow()
-        return delta
+        return updated
     }
 
     /** Remove [key], returning whether it was present. */

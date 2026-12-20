@@ -16,6 +16,13 @@ import kotlin.test.assertFailsWith
 
 internal class BinaryFilesTest {
     @Test
+    fun rejectsEmbeddedNullInsteadOfOpeningThePathPrefix() {
+        val path = "/dev/null\u0000.txt"
+        assertFailsWith<IllegalArgumentException> { openBinaryFile(path).use { it.next() } }
+        assertFailsWith<IllegalArgumentException> { readTextFile(path) }
+    }
+
+    @Test
     fun rejectsCompressedDirectoryBeforeStartingDecompressor() = memScoped {
         val temporary = requireNotNull(mkdtemp("/tmp/util-binary-XXXXXX".cstr.getPointer(this))).toKString()
         val path = "$temporary/input.gz"

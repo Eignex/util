@@ -1,6 +1,7 @@
 package com.eignex.util.collections
 
 import com.eignex.util.collections.internals.EmptyLongKeyTable
+import com.eignex.util.collections.internals.checkTableInsertion
 import com.eignex.util.collections.internals.deleteLongKeySlot
 import com.eignex.util.collections.internals.findLongKey
 import com.eignex.util.collections.internals.forEachLongKey
@@ -42,6 +43,7 @@ class LongHashSet(initialCapacity: Int = 8) : MutableLongSet {
             mask = initialCap - 1
         }
         val slot = longKeySlot(keys, used, mask, value) { return false }
+        checkTableInsertion(size)
         used[slot] = true
         keys[slot] = value
         size++

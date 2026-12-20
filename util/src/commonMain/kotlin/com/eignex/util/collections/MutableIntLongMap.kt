@@ -1,5 +1,6 @@
 package com.eignex.util.collections
 
+import com.eignex.util.collections.internals.checkTableInsertion
 import com.eignex.util.collections.internals.deleteIntKeySlot
 import com.eignex.util.collections.internals.findIntKey
 import com.eignex.util.collections.internals.forEachIntKey
@@ -49,6 +50,7 @@ class MutableIntLongMap(initialCapacity: Int = 8) : IntLongLookup {
             values[it] = value
             return
         }
+        checkTableInsertion(size)
         used[slot] = true
         keys[slot] = key
         values[slot] = value
@@ -63,6 +65,7 @@ class MutableIntLongMap(initialCapacity: Int = 8) : IntLongLookup {
             values[it] = updated
             return updated
         }
+        checkTableInsertion(size)
         used[slot] = true
         keys[slot] = key
         values[slot] = delta

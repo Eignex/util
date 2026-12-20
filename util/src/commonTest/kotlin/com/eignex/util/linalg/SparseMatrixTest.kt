@@ -7,6 +7,16 @@ import kotlin.test.assertFailsWith
 
 class SparseMatrixTest {
     @Test
+    fun `compacting duplicate rows preserves column boundaries when index arrays are shared`() {
+        val indices = intArrayOf(0, 4, 4, 5, 5, 5)
+        val matrix = SparseMatrix.fromColumnEntries(6, 5, indices, indices, doubleArrayOf(1.0, 2.0, 3.0, 4.0, 5.0))
+
+        assertContentEquals(intArrayOf(0, 3, 3, 4, 4, 4), matrix.colPointers)
+        assertContentEquals(intArrayOf(0, 4, 5, 5), matrix.rowIndices)
+        assertContentEquals(doubleArrayOf(1.0, 5.0, 4.0, 5.0), matrix.values)
+    }
+
+    @Test
     fun `oversized sparse storage is rejected before allocation`() {
         val empty = SparseMatrix.ofColumns(Int.MAX_VALUE, 0, emptyList())
         assertFailsWith<IllegalArgumentException> { empty.transpose() }

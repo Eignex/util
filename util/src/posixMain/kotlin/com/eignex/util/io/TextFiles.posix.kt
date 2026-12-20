@@ -27,6 +27,7 @@ actual fun openTextFile(path: String): CharSource =
 actual fun openBinaryFile(path: String): ByteSource = openInput(path, requireRegular = true)
 
 private fun openInput(path: String, requireRegular: Boolean): ByteSource {
+    require('\u0000' !in path) { "File path contains a null character" }
     val extension = compressionExtension(path)
     if (extension == null) {
         val file = fopen(path, "rb") ?: error("Cannot open '$path'")

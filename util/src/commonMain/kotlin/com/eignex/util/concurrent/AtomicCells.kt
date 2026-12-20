@@ -106,7 +106,7 @@ internal value class AtomicDoubleCellArray(val ref: KAtomicLongArray) : DoubleCe
     override fun load(index: Int): Double = Double.fromBits(ref.loadAt(index))
     override fun store(index: Int, value: Double) = ref.storeAt(index, value.toRawBits())
     override fun add(index: Int, delta: Double) {
-        if (delta == 0.0) return
+        if (delta == 0.0) return checkIndex(index)
         var currentBits = ref.loadAt(index)
         while (true) {
             val nextBits = (Double.fromBits(currentBits) + delta).toRawBits()

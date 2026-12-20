@@ -1,6 +1,7 @@
 package com.eignex.util.collections
 
 import com.eignex.util.arrays.lowerBoundInt
+import com.eignex.util.collections.internals.grownListCapacity
 
 /**
  * Growable primitive Int list. Removal swaps in the last element and does not preserve order.
@@ -26,16 +27,15 @@ class IntArrayList(initialCapacity: Int = 8) : IntIndexedCollection {
 
     /** Append all entries in [values] in their existing order. */
     fun addAll(values: IntArray) {
-        val newSize = size + values.size
-        if (newSize > data.size) data = data.copyOf(maxOf(data.size * 2, newSize))
+        val newSize = size.toLong() + values.size
+        if (newSize > data.size) data = data.copyOf(grownListCapacity(data.size, newSize))
         values.copyInto(data, size)
-        size = newSize
+        size = newSize.toInt()
     }
 
     // Keep allocation and error-message construction out of the small JVM hot methods.
     private fun grow(maximumCapacity: Int) {
-        val next = if (data.size <= maximumCapacity / 2) data.size * 2 else maximumCapacity
-        data = data.copyOf(next)
+        data = data.copyOf(grownListCapacity(data.size, size + 1L, maximumCapacity))
     }
 
     private fun failIndex(index: Int): Unit = throw IndexOutOfBoundsException("Index $index, size $size")

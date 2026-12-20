@@ -1,5 +1,6 @@
 package com.eignex.util.collections
 
+import com.eignex.util.collections.internals.checkTableInsertion
 import com.eignex.util.collections.internals.deleteLongKeySlot
 import com.eignex.util.collections.internals.findLongKey
 import com.eignex.util.collections.internals.forEachLongKey
@@ -57,6 +58,7 @@ class MutableLongObjectMap<V>(initialCapacity: Int = 8) : LongKeyed {
             values[it] = value
             return
         }
+        checkTableInsertion(size)
         used[slot] = true
         keys[slot] = key
         values[slot] = value

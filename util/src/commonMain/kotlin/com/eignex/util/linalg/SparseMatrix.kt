@@ -183,7 +183,9 @@ class SparseMatrix private constructor(
             if (isCanonicalColumns(rows, cols, colPointers, rowIndices)) {
                 return SparseMatrix(rows, cols, colPointers, rowIndices, values)
             }
-            return canonicalizeColumns(rows, cols, total, colPointers, rowIndices, values)
+            // Compacting duplicate rows can overwrite the start of a later column.
+            val pointers = if (colPointers === rowIndices) colPointers.copyOf() else colPointers
+            return canonicalizeColumns(rows, cols, total, pointers, rowIndices, values)
         }
 
         /**
