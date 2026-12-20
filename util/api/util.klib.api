@@ -376,7 +376,9 @@ final class com.eignex.util.collections/IntArrayList : com.eignex.util.collectio
         final fun <get-size>(): kotlin/Int // com.eignex.util.collections/IntArrayList.size.<get-size>|<get-size>(){}[0]
 
     final fun add(kotlin/Int) // com.eignex.util.collections/IntArrayList.add|add(kotlin.Int){}[0]
+    final fun addAll(com.eignex.util.collections/IntArrayList) // com.eignex.util.collections/IntArrayList.addAll|addAll(com.eignex.util.collections.IntArrayList){}[0]
     final fun addAll(kotlin/IntArray) // com.eignex.util.collections/IntArrayList.addAll|addAll(kotlin.IntArray){}[0]
+    final fun addAll(kotlin/IntArray, kotlin/Int, kotlin/Int) // com.eignex.util.collections/IntArrayList.addAll|addAll(kotlin.IntArray;kotlin.Int;kotlin.Int){}[0]
     final fun clear() // com.eignex.util.collections/IntArrayList.clear|clear(){}[0]
     final fun contains(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/IntArrayList.contains|contains(kotlin.Int){}[0]
     final fun forEach(com.eignex.util.collections/IntConsumer) // com.eignex.util.collections/IntArrayList.forEach|forEach(com.eignex.util.collections.IntConsumer){}[0]
@@ -390,6 +392,7 @@ final class com.eignex.util.collections/IntArrayList : com.eignex.util.collectio
     final fun removeAtSwap(kotlin/Int) // com.eignex.util.collections/IntArrayList.removeAtSwap|removeAtSwap(kotlin.Int){}[0]
     final fun removeValueSwap(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/IntArrayList.removeValueSwap|removeValueSwap(kotlin.Int){}[0]
     final fun set(kotlin/Int, kotlin/Int) // com.eignex.util.collections/IntArrayList.set|set(kotlin.Int;kotlin.Int){}[0]
+    final fun sort(kotlin/Boolean = ...) // com.eignex.util.collections/IntArrayList.sort|sort(kotlin.Boolean){}[0]
     final fun toIntArray(): kotlin/IntArray // com.eignex.util.collections/IntArrayList.toIntArray|toIntArray(){}[0]
     final fun toSet(): kotlin.collections/Set<kotlin/Int> // com.eignex.util.collections/IntArrayList.toSet|toSet(){}[0]
     final fun trim() // com.eignex.util.collections/IntArrayList.trim|trim(){}[0]
@@ -488,6 +491,9 @@ final class com.eignex.util.collections/LongArrayList : com.eignex.util.collecti
         final fun <get-size>(): kotlin/Int // com.eignex.util.collections/LongArrayList.size.<get-size>|<get-size>(){}[0]
 
     final fun add(kotlin/Long) // com.eignex.util.collections/LongArrayList.add|add(kotlin.Long){}[0]
+    final fun addAll(com.eignex.util.collections/LongArrayList) // com.eignex.util.collections/LongArrayList.addAll|addAll(com.eignex.util.collections.LongArrayList){}[0]
+    final fun addAll(kotlin/LongArray) // com.eignex.util.collections/LongArrayList.addAll|addAll(kotlin.LongArray){}[0]
+    final fun addAll(kotlin/LongArray, kotlin/Int, kotlin/Int) // com.eignex.util.collections/LongArrayList.addAll|addAll(kotlin.LongArray;kotlin.Int;kotlin.Int){}[0]
     final fun clear() // com.eignex.util.collections/LongArrayList.clear|clear(){}[0]
     final fun contains(kotlin/Long): kotlin/Boolean // com.eignex.util.collections/LongArrayList.contains|contains(kotlin.Long){}[0]
     final fun forEach(com.eignex.util.collections/LongConsumer) // com.eignex.util.collections/LongArrayList.forEach|forEach(com.eignex.util.collections.LongConsumer){}[0]

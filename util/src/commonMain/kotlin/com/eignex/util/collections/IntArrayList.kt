@@ -1,14 +1,17 @@
 package com.eignex.util.collections
 
+import com.eignex.util.arrays.emptyIntArray
 import com.eignex.util.arrays.lowerBoundInt
 import com.eignex.util.collections.internals.grownListCapacity
 
 /**
  * Growable primitive Int list. Removal swaps in the last element and does not preserve order.
  * Not thread-safe; element indices must be within the live length.
+ * A positive [initialCapacity] reserves storage immediately. Otherwise the first
+ * nonempty append allocates at least eight slots.
  */
-class IntArrayList(initialCapacity: Int = 8) : IntIndexedCollection {
-    private var data: IntArray = IntArray(initialCapacity.coerceAtLeast(1))
+class IntArrayList(initialCapacity: Int = 0) : IntIndexedCollection {
+    private var data: IntArray = if (initialCapacity > 0) IntArray(initialCapacity) else emptyIntArray()
 
     internal val primitiveCapacityBytesInternal: Long get() = data.size.toLong() * Int.SIZE_BYTES
 
@@ -26,10 +29,24 @@ class IntArrayList(initialCapacity: Int = 8) : IntIndexedCollection {
     }
 
     /** Append all entries in [values] in their existing order. */
-    fun addAll(values: IntArray) {
-        val newSize = size.toLong() + values.size
+    fun addAll(values: IntArray) = addAll(values, 0, values.size)
+
+    /** Append the live entries of [values] in order, including when appending this list to itself. */
+    fun addAll(values: IntArrayList) = addAll(values.data, 0, values.size)
+
+    /**
+     * Append the half-open range `[fromIndex, toIndex)` from [values] in order.
+     * @throws IndexOutOfBoundsException if an endpoint is outside the array.
+     * @throws IllegalArgumentException if [fromIndex] exceeds [toIndex].
+     */
+    fun addAll(values: IntArray, fromIndex: Int, toIndex: Int) {
+        if (fromIndex !in 0..values.size || toIndex !in 0..values.size) {
+            throw IndexOutOfBoundsException("Range $fromIndex..<$toIndex, size ${values.size}")
+        }
+        require(fromIndex <= toIndex) { "Reversed range: $fromIndex..<$toIndex" }
+        val newSize = size.toLong() + (toIndex - fromIndex)
         if (newSize > data.size) data = data.copyOf(grownListCapacity(data.size, newSize))
-        values.copyInto(data, size)
+        values.copyInto(data, size, fromIndex, toIndex)
         size = newSize.toInt()
     }
 
@@ -97,7 +114,7 @@ class IntArrayList(initialCapacity: Int = 8) : IntIndexedCollection {
         size = 0
     }
 
-    /** Reduce backing capacity to the live length, retaining at least one slot. */
+    /** Reduce backing capacity to the live length, keeping one slot if already allocated. */
     fun trim() {
         if (data.size > size.coerceAtLeast(1)) data = data.copyOf(size.coerceAtLeast(1))
     }
@@ -133,6 +150,12 @@ class IntArrayList(initialCapacity: Int = 8) : IntIndexedCollection {
 
     /** Return the last live element; requires a nonempty collection. */
     fun last(): Int = data[size - 1]
+
+    /** Sort the live elements in place. Set [descending] to reverse the result. */
+    fun sort(descending: Boolean = false) {
+        data.sort(0, size)
+        if (descending) data.reverse(0, size)
+    }
 
     /**
      * Index of the first element `>= element` in an ascending list, or [size] when none exists.

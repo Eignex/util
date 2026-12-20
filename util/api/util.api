@@ -182,7 +182,9 @@ public final class com/eignex/util/collections/IntArrayList : com/eignex/util/co
 	public fun <init> (I)V
 	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun add (I)V
+	public final fun addAll (Lcom/eignex/util/collections/IntArrayList;)V
 	public final fun addAll ([I)V
+	public final fun addAll ([III)V
 	public final fun clear ()V
 	public fun contains (I)Z
 	public fun forEach (Lcom/eignex/util/collections/IntConsumer;)V
@@ -199,6 +201,8 @@ public final class com/eignex/util/collections/IntArrayList : com/eignex/util/co
 	public final fun removeAtSwap (I)V
 	public final fun removeValueSwap (I)Z
 	public final fun set (II)V
+	public final fun sort (Z)V
+	public static synthetic fun sort$default (Lcom/eignex/util/collections/IntArrayList;ZILjava/lang/Object;)V
 	public final fun sortByIntKey (ZLkotlin/jvm/functions/Function1;)V
 	public static synthetic fun sortByIntKey$default (Lcom/eignex/util/collections/IntArrayList;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public fun toIntArray ()[I
@@ -355,6 +359,9 @@ public final class com/eignex/util/collections/LongArrayList : com/eignex/util/c
 	public fun <init> (I)V
 	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun add (J)V
+	public final fun addAll (Lcom/eignex/util/collections/LongArrayList;)V
+	public final fun addAll ([J)V
+	public final fun addAll ([JII)V
 	public final fun clear ()V
 	public fun contains (J)Z
 	public fun forEach (Lcom/eignex/util/collections/LongConsumer;)V

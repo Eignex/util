@@ -1,14 +1,17 @@
 package com.eignex.util.collections
 
 import com.eignex.util.arrays.binarySearchLong
+import com.eignex.util.arrays.emptyLongArray
 import com.eignex.util.collections.internals.grownListCapacity
 
 /**
  * Primitive growable Long list backed by a doubling [LongArray]. [removeAtSwap] and
  * [removeValueSwap] swap-remove without preserving order. Not thread-safe.
+ * A positive [initialCapacity] reserves storage immediately. Otherwise the first
+ * nonempty append allocates at least eight slots.
  */
-class LongArrayList(initialCapacity: Int = 8) : LongIndexedCollection {
-    private var data: LongArray = LongArray(initialCapacity.coerceAtLeast(1))
+class LongArrayList(initialCapacity: Int = 0) : LongIndexedCollection {
+    private var data: LongArray = if (initialCapacity > 0) LongArray(initialCapacity) else emptyLongArray()
 
     internal val primitiveCapacityBytesInternal: Long get() = data.size.toLong() * Long.SIZE_BYTES
 
@@ -21,6 +24,28 @@ class LongArrayList(initialCapacity: Int = 8) : LongIndexedCollection {
         if (index == data.size) grow()
         data[index] = value
         size = index + 1
+    }
+
+    /** Append all entries in [values] in their existing order. */
+    fun addAll(values: LongArray) = addAll(values, 0, values.size)
+
+    /** Append the live entries of [values] in order, including when appending this list to itself. */
+    fun addAll(values: LongArrayList) = addAll(values.data, 0, values.size)
+
+    /**
+     * Append the half-open range `[fromIndex, toIndex)` from [values] in order.
+     * @throws IndexOutOfBoundsException if an endpoint is outside the array.
+     * @throws IllegalArgumentException if [fromIndex] exceeds [toIndex].
+     */
+    fun addAll(values: LongArray, fromIndex: Int, toIndex: Int) {
+        if (fromIndex !in 0..values.size || toIndex !in 0..values.size) {
+            throw IndexOutOfBoundsException("Range $fromIndex..<$toIndex, size ${values.size}")
+        }
+        require(fromIndex <= toIndex) { "Reversed range: $fromIndex..<$toIndex" }
+        val newSize = size.toLong() + (toIndex - fromIndex)
+        if (newSize > data.size) data = data.copyOf(grownListCapacity(data.size, newSize))
+        values.copyInto(data, size, fromIndex, toIndex)
+        size = newSize.toInt()
     }
 
     // Keep allocation and error-message construction out of the small JVM hot methods.
@@ -87,7 +112,7 @@ class LongArrayList(initialCapacity: Int = 8) : LongIndexedCollection {
         size = 0
     }
 
-    /** Reduce the backing capacity to the live length, retaining at least one slot. */
+    /** Reduce the backing capacity to the live length, keeping one slot if already allocated. */
     fun trim() {
         val capacity = size.coerceAtLeast(1)
         if (data.size > capacity) data = data.copyOf(capacity)

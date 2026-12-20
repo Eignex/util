@@ -10,6 +10,45 @@ import kotlin.test.assertTrue
 
 class CollectionStorageTest {
     @Test
+    fun `unreserved lists share empty storage until the first nonempty append`() {
+        val ints = IntArrayList()
+        val longs = LongArrayList()
+        ints.addAll(intArrayOf(1), 1, 1)
+        longs.addAll(LongArrayList())
+        ints.trim()
+        longs.trim()
+        assertSame(IntArrayList(0).borrowBackingArray(), ints.borrowBackingArray())
+        assertSame(LongArrayList(0).borrowBackingArray(), longs.borrowBackingArray())
+        assertEquals(0L, ints.primitiveCapacityBytes)
+        assertEquals(0L, longs.primitiveCapacityBytes)
+
+        ints.add(1)
+        longs.addAll(longArrayOf(2))
+        val intStorage = ints.borrowBackingArray()
+        val longStorage = longs.borrowBackingArray()
+        assertEquals(8, intStorage.size)
+        assertEquals(8, longStorage.size)
+        ints.clear()
+        longs.clear()
+        assertSame(intStorage, ints.borrowBackingArray())
+        assertSame(longStorage, longs.borrowBackingArray())
+    }
+
+    @Test
+    fun `explicit reservations allocate immediately and survive appends that fit`() {
+        val ints = IntArrayList(8)
+        val longs = LongArrayList(3)
+        val intStorage = ints.borrowBackingArray()
+        val longStorage = longs.borrowBackingArray()
+        assertEquals(8, intStorage.size)
+        assertEquals(3, longStorage.size)
+        ints.addAll(IntArray(8))
+        longs.addAll(LongArray(3))
+        assertSame(intStorage, ints.borrowBackingArray())
+        assertSame(longStorage, longs.borrowBackingArray())
+    }
+
+    @Test
     fun `empty sets exclude shared storage and release drops owned capacity`() {
         val ints = IntHashSet()
         val longs = LongHashSet()
