@@ -6,8 +6,27 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 class BigFractionTest {
+    @Test
+    fun `integer construction reuses zero and the two units`() {
+        assertSame(BigFraction.ZERO, BigFraction.ofLong(0))
+        assertSame(BigFraction.ONE, BigFraction.ofLong(1))
+        assertSame(BigFraction.MINUS_ONE, BigFraction.ofLong(-1))
+    }
+
+    @Test
+    fun `equal denominators reduce after addition and subtraction`() {
+        val a = BigFraction.of(BIG_ONE, BIG_ONE shl 130)
+        val b = BigFraction.of(bigIntOf(3), BIG_TWO shl 129)
+
+        assertEquals(BigFraction.of(BIG_ONE, BIG_ONE shl 128), a + b)
+        assertEquals(BigFraction.of(-BIG_ONE, BIG_ONE shl 129), a - b)
+        assertEquals(BigFraction.ZERO, a + a.negated())
+        assertEquals(BigFraction.ONE, q(5, 12) + q(7, 12))
+    }
+
     @Test
     fun `fraction sums and differences should match the normalized cross product`() {
         for (a in fractionSamples) {
@@ -141,6 +160,19 @@ class BigFractionTest {
 
             assertEquals(bigIntOf(expected), fraction.ceilInteger())
         }
+    }
+
+    @Test
+    fun `integer ceiling distinguishes a tiny remainder on either side of a large integer`() {
+        val whole = BIG_ONE shl 100
+        val den = BIG_ONE shl 160
+        val above = BigFraction.of(whole * den + BIG_ONE, den)
+        val below = BigFraction.of(whole * den - BIG_ONE, den)
+
+        assertEquals(whole + BIG_ONE, above.ceilInteger())
+        assertEquals(whole, below.ceilInteger())
+        assertEquals(-whole, above.negated().ceilInteger())
+        assertEquals(-whole + BIG_ONE, below.negated().ceilInteger())
     }
 
     private val fractionSamples = listOf(

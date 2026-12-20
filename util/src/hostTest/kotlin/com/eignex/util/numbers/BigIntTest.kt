@@ -51,9 +51,24 @@ class BigIntTest {
     }
 
     @Test
+    fun `combined division matches truncation and the dividend signed remainder`() {
+        val divisor = (BIG_ONE shl 90) + BIG_ONE
+        val multiple = divisor * (BIG_ONE shl 130)
+        for (a in listOf(BIG_ZERO, BIG_ONE, -BIG_ONE, multiple, multiple + BIG_TWO, -multiple - BIG_TWO)) {
+            for (b in listOf(divisor, -divisor)) {
+                a.withQuotientAndRemainder(b) { quotient, remainder ->
+                    assertEquals(a / b, quotient)
+                    assertEquals(a.remainderOf(b), remainder)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `division and remainder by zero should throw`() {
         assertFailsWith<ArithmeticException> { BIG_ONE / BIG_ZERO }
         assertFailsWith<ArithmeticException> { BIG_ONE.remainderOf(BIG_ZERO) }
+        assertFailsWith<ArithmeticException> { BIG_ONE.withQuotientAndRemainder(BIG_ZERO) { q, _ -> q } }
     }
 
     @Test

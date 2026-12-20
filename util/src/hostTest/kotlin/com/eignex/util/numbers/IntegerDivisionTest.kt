@@ -15,6 +15,9 @@ class IntegerDivisionTest {
             longArrayOf(6, 3, 2, 2), longArrayOf(-6, 3, -2, -2),
             longArrayOf(6, -3, -2, -2), longArrayOf(-6, -3, 2, 2),
             longArrayOf(0, 3, 0, 0), longArrayOf(0, -3, 0, 0),
+            longArrayOf(1, 3, 0, 1), longArrayOf(-1, 3, -1, 0),
+            longArrayOf(1, -3, -1, 0), longArrayOf(-1, -3, 0, 1),
+            longArrayOf(2, 3, 0, 1), longArrayOf(-2, 3, -1, 0),
         )
         for (sample in cases) {
             val (a, b) = sample
@@ -35,5 +38,7 @@ class IntegerDivisionTest {
     fun `division rejects a zero divisor`() {
         assertFailsWith<ArithmeticException> { floorDiv(BIG_ONE, BIG_ZERO) }
         assertFailsWith<ArithmeticException> { ceilDiv(BIG_ONE, BIG_ZERO) }
+        assertFailsWith<ArithmeticException> { floorDiv(BIG_ZERO, BIG_ZERO) }
+        assertFailsWith<ArithmeticException> { ceilDiv(BIG_ZERO, BIG_ZERO) }
     }
 }

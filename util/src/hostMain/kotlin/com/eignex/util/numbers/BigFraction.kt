@@ -20,8 +20,9 @@ class BigFraction private constructor(
     /** Returns the least integer greater than or equal to this fraction. */
     fun ceilInteger(): BigInt {
         if (den.isOne) return num
+        // A reduced fraction with denominator greater than one cannot divide evenly.
         val quotient = num / den
-        return if (num.signum() > 0 && !(num.remainderOf(den)).isZero()) quotient + BIG_ONE else quotient
+        return if (num.signum() > 0) quotient + BIG_ONE else quotient
     }
 
     /** Returns the nearest [Double], rounding ties to even. */
@@ -43,10 +44,10 @@ class BigFraction private constructor(
         val shift = if (exponent < -1022) 1074 else 52 - exponent
         val scaledNumerator = if (shift >= 0) magnitude shl shift else magnitude
         val scaledDenominator = if (shift >= 0) den else den shl -shift
-        var significand = (scaledNumerator / scaledDenominator).toLong()
-        val remainder = (scaledNumerator.remainderOf(scaledDenominator)) shl 1
-        if (remainder > scaledDenominator || (remainder == scaledDenominator && significand and 1L != 0L)) {
-            significand++
+        var significand = scaledNumerator.withQuotientAndRemainder(scaledDenominator) { quotient, remainder ->
+            val bits = quotient.toLong()
+            val halfway = (remainder shl 1).compareTo(scaledDenominator)
+            if (halfway > 0 || (halfway == 0 && bits and 1L != 0L)) bits + 1 else bits
         }
         if (exponent < -1022) return Double.fromBits(sign or significand)
         if (significand == (1L shl 53)) {
@@ -58,25 +59,28 @@ class BigFraction private constructor(
     }
 
     /** Returns the sum of this fraction and [other]. */
-    operator fun plus(other: BigFraction): BigFraction = sum(other.num, other.den)
+    operator fun plus(other: BigFraction): BigFraction =
+        if (isZero) other else sum(other) { a, b -> a + b }
 
     /** Returns this fraction minus [other]. */
-    operator fun minus(other: BigFraction): BigFraction = sum(-other.num, other.den)
+    operator fun minus(other: BigFraction): BigFraction =
+        if (isZero) other.negated() else sum(other) { a, b -> a - b }
 
-    // `num/den + n/d` for a reduced `n/d`, normalized by Knuth's method (D. E. Knuth, The Art of Computer
+    // `num/den ± n/d` for a reduced `n/d`, normalized by Knuth's method (D. E. Knuth, The Art of Computer
     // Programming, Vol. 2, §4.5.1, https://www-cs-faculty.stanford.edu/~knuth/taocp.html): the gcds run on the
     // denominators and their quotient instead of on the full cross products, and vanish when a denominator is 1
     // or the denominators are coprime, since a reduced sum over coprime denominators is already reduced.
-    private fun sum(n: BigInt, d: BigInt): BigFraction {
-        if (n.isZero()) return this
-        if (isZero) return BigFraction(n, d)
-        if (d.isOne) return BigFraction(num + n * den, den)
-        if (den.isOne) return BigFraction(num * d + n, d)
+    private inline fun sum(other: BigFraction, combine: (BigInt, BigInt) -> BigInt): BigFraction {
+        if (other.isZero) return this
+        val n = other.num
+        val d = other.den
+        if (d.isOne) return BigFraction(combine(num, if (den.isOne) n else n * den), den)
+        if (den.isOne) return BigFraction(combine(num * d, n), d)
+        if (den === d || den.compareTo(d) == 0) return of(combine(num, n), den)
         val g = den.gcd(d)
-        if (g.isOne) return BigFraction(num * d + n * den, den * d)
+        if (g.isOne) return BigFraction(combine(num * d, n * den), den * d)
         val dg = d / g
-        val t = num * dg + n * (den / g)
-        if (t.isZero()) return ZERO
+        val t = combine(num * dg, n * (den / g))
         val h = t.gcd(g)
         return if (h.isOne) BigFraction(t, den * dg) else BigFraction(t / h, den / h * dg)
     }
@@ -132,7 +136,12 @@ class BigFraction private constructor(
         val MINUS_ONE = BigFraction(-BIG_ONE, BIG_ONE)
 
         /** Returns the integer fraction represented by [v]. */
-        fun ofLong(v: Long): BigFraction = if (v == 0L) ZERO else BigFraction(bigIntOf(v), BIG_ONE)
+        fun ofLong(v: Long): BigFraction = when (v) {
+            0L -> ZERO
+            1L -> ONE
+            -1L -> MINUS_ONE
+            else -> BigFraction(bigIntOf(v), BIG_ONE)
+        }
 
         /** Returns the normalized fraction [num] / [den]. */
         fun of(num: BigInt, den: BigInt): BigFraction {
