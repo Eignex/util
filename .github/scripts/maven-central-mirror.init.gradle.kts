@@ -11,7 +11,6 @@ fun RepositoryHandler.createCentralMirror() = maven {
     content {
         excludeModule("com.eignex", "kbuild")
         excludeModule("com.eignex", "kbuild-platform")
-        excludeModule("com.eignex", "lab-bench")
         excludeModule("org.minizinc", "minizinc")
         excludeModule(
             "org.gradle.toolchains.foojay-resolver-convention",

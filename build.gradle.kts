@@ -1,7 +1,6 @@
 plugins {
     // Subprojects share the Kotlin plugins and their build services.
     id("com.eignex.kmp") apply false
-    id("com.eignex.jvm") apply false
     id("com.eignex.publish.github") apply false
 }
 
