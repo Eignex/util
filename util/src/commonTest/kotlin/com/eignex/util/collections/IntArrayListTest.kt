@@ -1,12 +1,52 @@
 package com.eignex.util.collections
 
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class IntArrayListTest {
+
+    @Test
+    fun `range and list appends copy only live values even across self growth`() {
+        val list = IntArrayList(2)
+        list.addAll(intArrayOf(7, Int.MIN_VALUE, Int.MAX_VALUE, 8), 1, 3)
+        list.addAll(list)
+        assertContentEquals(
+            intArrayOf(Int.MIN_VALUE, Int.MAX_VALUE, Int.MIN_VALUE, Int.MAX_VALUE),
+            list.toIntArray(),
+        )
+        list.truncateTo(1)
+        list.addAll(list)
+        val copy = IntArrayList()
+        copy.addAll(list)
+        list.clear()
+        assertContentEquals(intArrayOf(Int.MIN_VALUE, Int.MIN_VALUE), copy.toIntArray())
+    }
+
+    @Test
+    fun `invalid ranges leave existing values unchanged`() {
+        val list = IntArrayList(1).apply { add(7) }
+        val values = intArrayOf(1, 2)
+        assertFailsWith<IndexOutOfBoundsException> { list.addAll(values, -1, 1) }
+        assertFailsWith<IndexOutOfBoundsException> { list.addAll(values, 0, Int.MAX_VALUE) }
+        assertFailsWith<IllegalArgumentException> { list.addAll(values, 2, 1) }
+        assertContentEquals(intArrayOf(7), list.toIntArray())
+    }
+
+    @Test
+    fun `sorting leaves the unused suffix out of both orders`() {
+        val list = IntArrayList()
+        list.sort()
+        list.addAll(intArrayOf(5, -1, 2, -8))
+        list.truncateTo(3)
+        list.sort()
+        assertContentEquals(intArrayOf(-1, 2, 5), list.toIntArray())
+        list.sort(descending = true)
+        assertContentEquals(intArrayOf(5, 2, -1), list.toIntArray())
+    }
 
     @Test
     fun `invalid indices and truncation leave the list unchanged`() {
