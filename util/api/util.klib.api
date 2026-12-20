@@ -984,6 +984,7 @@ final inline fun com.eignex.util.arrays/argMaxOf(kotlin/Int, kotlin/Function1<ko
 final inline fun com.eignex.util.arrays/argsortBy(kotlin/Int, kotlin/Function2<kotlin/Int, kotlin/Int, kotlin/Int>): kotlin/IntArray // com.eignex.util.arrays/argsortBy|argsortBy(kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Int,kotlin.Int>){}[0]
 final inline fun com.eignex.util.arrays/argsortBy(kotlin/Int, kotlin/IntArray, kotlin/IntArray, kotlin/Function2<kotlin/Int, kotlin/Int, kotlin/Int>): kotlin/IntArray // com.eignex.util.arrays/argsortBy|argsortBy(kotlin.Int;kotlin.IntArray;kotlin.IntArray;kotlin.Function2<kotlin.Int,kotlin.Int,kotlin.Int>){}[0]
 final inline fun com.eignex.util.arrays/argsortByIntKey(kotlin/Int, kotlin/Function1<kotlin/Int, kotlin/Int>): kotlin/IntArray // com.eignex.util.arrays/argsortByIntKey|argsortByIntKey(kotlin.Int;kotlin.Function1<kotlin.Int,kotlin.Int>){}[0]
+final inline fun com.eignex.util.arrays/argsortIndices(kotlin/Int, kotlin/IntArray, kotlin/IntArray?, kotlin/Function2<kotlin/Int, kotlin/Int, kotlin/Int>): kotlin/IntArray // com.eignex.util.arrays/argsortIndices|argsortIndices(kotlin.Int;kotlin.IntArray;kotlin.IntArray?;kotlin.Function2<kotlin.Int,kotlin.Int,kotlin.Int>){}[0]
 final inline fun com.eignex.util.collections.internals/forEachSetBit(kotlin/LongArray, kotlin/Int, kotlin/Function1<kotlin/Int, kotlin/Unit>) // com.eignex.util.collections.internals/forEachSetBit|forEachSetBit(kotlin.LongArray;kotlin.Int;kotlin.Function1<kotlin.Int,kotlin.Unit>){}[0]
 
 // Targets: [native]
