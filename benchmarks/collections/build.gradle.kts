@@ -1,6 +1,12 @@
 plugins { java }
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(17)) }
 repositories { mavenCentral() }
+
+// Only the heap experiments depend on the JVM names of file-private storage classes.
+if (providers.gradleProperty("heapStudy").isPresent) {
+    sourceSets.main { java.srcDir("src/heap/java") }
+}
+
 dependencies {
     implementation(files(providers.gradleProperty("utilJar").get()))
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.4.21")

@@ -9,6 +9,45 @@ import kotlin.test.assertTrue
 class IndexedMaxHeapTest {
 
     @Test
+    fun `uniform dense heap should match ascending insertion through edits and restoration`() {
+        val capacity = 521
+        for (key in listOf(0.0, -0.0, 1.0, -3.0, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY)) {
+            val inserted = IndexedMaxHeap(capacity)
+            for (id in 0 until capacity) inserted.insert(id, key)
+            val bulk = IndexedMaxHeap.fullWithUniformKey(capacity, key)
+            assertEquals(capacity, bulk.size)
+            for (id in 0 until capacity) {
+                assertTrue(bulk.contains(id))
+                assertEquals(key.toBits(), bulk.keyOf(id).toBits())
+            }
+            for (heap in listOf(inserted, bulk)) {
+                assertEquals(0, heap.extractMax())
+                heap.remove(256)
+                heap.updateKey(256, 5.0)
+                heap.updateKey(520, 5.0)
+                heap.updateKey(1, -4.0)
+                heap.restore(256)
+                heap.restore(0)
+            }
+            repeat(capacity) { assertEquals(inserted.extractMax(), bulk.extractMax()) }
+            assertEquals(-1, bulk.extractMax())
+        }
+    }
+
+    @Test
+    fun `uniform dense heap should accept empty and singleton heaps and reject invalid inputs`() {
+        val empty = IndexedMaxHeap.fullWithUniformKey(0, 1.0)
+        assertEquals(0, empty.size)
+        assertEquals(-1, empty.extractMax())
+        val single = IndexedMaxHeap.fullWithUniformKey(1, 1.0)
+        assertEquals(0, single.extractMax())
+        single.restore(0)
+        assertEquals(1.0, single.keyOf(0))
+        assertFailsWith<IllegalArgumentException> { IndexedMaxHeap.fullWithUniformKey(-1, 0.0) }
+        assertFailsWith<IllegalArgumentException> { IndexedMaxHeap.fullWithUniformKey(1, Double.NaN) }
+    }
+
+    @Test
     fun `full heap should preserve ties through partial removal and restoration`() {
         val capacity = 520
         val dense = IndexedMaxHeap(capacity)
