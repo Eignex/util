@@ -1016,6 +1016,7 @@ public final class com/eignex/util/numbers/BigFraction {
 	public final fun signum ()I
 	public final fun times (Lcom/eignex/util/numbers/BigFraction;)Lcom/eignex/util/numbers/BigFraction;
 	public final fun toDouble ()D
+	public final fun toLongExactOrNull ()Ljava/lang/Long;
 	public fun toString ()Ljava/lang/String;
 }
 

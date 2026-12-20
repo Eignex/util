@@ -5,8 +5,23 @@ package com.eignex.util.numbers
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class CompactBigFractionTest {
+    @Test
+    fun `exact Long projection accepts only normalized integers in range`() {
+        for (n in listOf(Long.MIN_VALUE, -1L, 0L, 1L, Long.MAX_VALUE)) {
+            assertEquals(n, BigFraction.ofLong(n).toLongExactOrNull())
+            assertEquals(n, BigFraction.of(bigIntOf(n) shl 80, BIG_ONE shl 80).toLongExactOrNull())
+        }
+        val high = BigFraction.ofLong(Long.MAX_VALUE) + BigFraction.ONE
+        assertNull(high.toLongExactOrNull())
+        assertNull((high.negated() - BigFraction.ONE).toLongExactOrNull())
+        assertNull(high.reciprocal().toLongExactOrNull())
+        assertNull(BigFraction.of(-BIG_ONE, BIG_TWO).toLongExactOrNull())
+        assertEquals(Long.MIN_VALUE, high.negated().toLongExactOrNull())
+    }
+
     @Test
     fun `overflow and cancellation preserve canonical values across the Long boundary`() {
         val max = BigFraction.ofLong(Long.MAX_VALUE)
