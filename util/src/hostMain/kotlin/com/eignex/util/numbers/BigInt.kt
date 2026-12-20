@@ -58,6 +58,9 @@ expect operator fun BigInt.times(other: BigInt): BigInt
  */
 expect operator fun BigInt.div(other: BigInt): BigInt
 
+/** Passes the truncating quotient and dividend-signed remainder to [block] from one division. */
+internal expect inline fun <T> BigInt.withQuotientAndRemainder(other: BigInt, block: (BigInt, BigInt) -> T): T
+
 /**
  * The remainder of the truncating [div]: it has the sign of `this` and `this == (this / other) · other + rem`.
  *

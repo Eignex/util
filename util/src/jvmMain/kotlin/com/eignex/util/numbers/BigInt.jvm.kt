@@ -51,6 +51,11 @@ actual inline operator fun BigInt.times(other: BigInt): BigInt = multiply(other)
 
 actual inline operator fun BigInt.div(other: BigInt): BigInt = divide(other)
 
+internal actual inline fun <T> BigInt.withQuotientAndRemainder(other: BigInt, block: (BigInt, BigInt) -> T): T {
+    val (quotient, remainder) = divideAndRemainder(other)
+    return block(quotient, remainder)
+}
+
 actual inline operator fun BigInt.rem(other: BigInt): BigInt = remainder(other)
 
 actual inline operator fun BigInt.unaryMinus(): BigInt = negate()

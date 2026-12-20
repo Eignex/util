@@ -59,6 +59,12 @@ actual inline operator fun BigInt.times(other: BigInt): BigInt = multiply(other)
 
 actual inline operator fun BigInt.div(other: BigInt): BigInt = divide(other)
 
+internal actual inline fun <T> BigInt.withQuotientAndRemainder(other: BigInt, block: (BigInt, BigInt) -> T): T {
+    val (quotient, remainder) = divideAndRemainder(other)
+    val signed = if (remainder.signum() != 0 && remainder.signum() != signum()) remainder.negate() else remainder
+    return block(quotient, signed)
+}
+
 // ionspin signs a remainder like the quotient, so a negative divisor flips it; the contract follows the dividend.
 actual inline operator fun BigInt.rem(other: BigInt): BigInt {
     val remainder = remainder(other)
