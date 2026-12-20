@@ -11,6 +11,7 @@ eignexPublish {
                 "concurrency primitives, and platform support."
     )
     githubRepo.set("Eignex/util")
+    dokkaSourceLinkRef.set("main")
 }
 
 // Routine checks cover JVM + Linux x64; release validation opts into every target.
@@ -29,7 +30,7 @@ kotlin {
     if (fullTargets) {
         js { browser(); nodejs() }
         wasmJs { browser(); nodejs() }
-        wasmWasi { nodejs() }
+        wasmWasi { wasmtime() }
         linuxArm64()
         macosArm64(); mingwX64()
         iosX64(); iosArm64(); iosSimulatorArm64()
@@ -61,18 +62,6 @@ kotlin {
             jsMain.get().dependsOn(singleThreadMain)
             wasmJsMain.get().dependsOn(singleThreadMain)
             wasmWasiMain.get().dependsOn(singleThreadMain)
-        }
-    }
-}
-
-dokka {
-    dokkaSourceSets.configureEach {
-        sourceLink {
-            localDirectory.set(projectDir.resolve("src"))
-            val sub = projectDir.relativeTo(rootDir).invariantSeparatorsPath
-            val prefix = if (sub.isEmpty()) "src" else "$sub/src"
-            remoteUrl("https://github.com/Eignex/${rootProject.name}/blob/main/$prefix")
-            remoteLineSuffix.set("#L")
         }
     }
 }

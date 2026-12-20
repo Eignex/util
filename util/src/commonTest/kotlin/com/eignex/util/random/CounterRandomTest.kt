@@ -45,7 +45,7 @@ class CounterRandomTest {
             val reference = CounterRandom(17L, mode)
             assertEquals(reference.childSeed(), random.childSeed())
 
-            repeat(32) { random.nextInt() }
+            repeat(32) { val _ = random.nextInt() }
             random.reset()
 
             assertEquals(reference.childSeed(), random.childSeed())
