@@ -56,6 +56,7 @@ object PackedBits {
 
     /** XOR [src] into [dst] word-by-word: `dst ^= src`. Both arrays must be the same length. */
     fun xorInto(dst: LongArray, src: LongArray) {
+        require(dst.size == src.size) { "Packed word arrays must have the same length" }
         for (i in dst.indices) dst[i] = dst[i] xor src[i]
     }
 

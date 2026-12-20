@@ -8,10 +8,34 @@ import com.eignex.util.collections.storage.wordCount
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class BitsTest {
+    @Test
+    fun `fixed bits reject indices in padding without changing the set`() {
+        val bits = Bits.full(65)
+        for (i in intArrayOf(65, 127, -1)) {
+            assertFailsWith<IndexOutOfBoundsException> { bits.set(i) }
+            assertFailsWith<IndexOutOfBoundsException> { bits[i] }
+            assertFailsWith<IndexOutOfBoundsException> { bits.clear(i) }
+        }
+        assertFailsWith<IndexOutOfBoundsException> { Bits.of(3, intArrayOf(3)) }
+        assertContentEquals(BooleanArray(65) { true }, bits.toBooleanArray())
+    }
+
+    @Test
+    fun `packed xor checks both lengths before writing`() {
+        val dst = longArrayOf(1L, 2L)
+        for (size in listOf(1, 3)) {
+            assertFailsWith<IllegalArgumentException> { PackedBits.xorInto(dst, LongArray(size) { -1L }) }
+            assertContentEquals(longArrayOf(1L, 2L), dst)
+        }
+        PackedBits.xorInto(dst, longArrayOf(3L, 1L))
+        assertContentEquals(longArrayOf(2L, 3L), dst)
+    }
+
     @Test
     fun `packed popcount includes every bit across empty and signed words`() {
         assertEquals(0, PackedBits.popcount(longArrayOf()))

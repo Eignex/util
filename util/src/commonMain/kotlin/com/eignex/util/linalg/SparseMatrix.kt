@@ -62,42 +62,55 @@ class SparseMatrix private constructor(
     }
 
     /** Start offset of [col] in [rowIndices] and [values]. */
-    fun columnStart(col: Int): Int = colPointers[col]
+    fun columnStart(col: Int): Int {
+        requireInBounds(col, cols)
+        return colPointers[col]
+    }
 
     /** Exclusive end offset of [col] in [rowIndices] and [values]. */
-    fun columnEnd(col: Int): Int = colPointers[col + 1]
+    fun columnEnd(col: Int): Int {
+        requireInBounds(col, cols)
+        return colPointers[col + 1]
+    }
 
     /** Row index at storage [position]. */
-    fun rowIndexAt(position: Int): Int = rowIndices[position]
+    fun rowIndexAt(position: Int): Int {
+        requireInBounds(position, nnz)
+        return rowIndices[position]
+    }
 
     /** Returns the dot product of stored entries in [col] against [dense]. */
     fun dotColumn(col: Int, dense: DoubleArray): Double {
         var sum = 0.0
-        for (k in colPointers[col] until colPointers[col + 1]) {
-            sum += values[k] * dense[rowIndices[k]]
-        }
+        forEachInColumn(col) { row, value -> sum += value * dense[row] }
         return sum
     }
 
     /** Adds `alpha * column(col)` into [destination]; zero [alpha] is a no-op. */
     fun axpyColumn(alpha: Double, col: Int, destination: DoubleArray) {
         if (alpha == 0.0) return
-        for (k in colPointers[col] until colPointers[col + 1]) {
-            destination[rowIndices[k]] += alpha * values[k]
-        }
+        writeColumn(col, destination) { row, value -> destination[row] += alpha * value }
     }
 
     /** Writes stored entries of [col] into [destination], leaving absent rows untouched. */
     fun scatterColumn(col: Int, destination: DoubleArray) {
-        for (k in colPointers[col] until colPointers[col + 1]) {
-            destination[rowIndices[k]] = values[k]
+        writeColumn(col, destination) { row, value -> destination[row] = value }
+    }
+
+    private inline fun writeColumn(col: Int, destination: DoubleArray, write: (Int, Double) -> Unit) {
+        if (destination !== values) {
+            forEachInColumn(col, write)
+        } else {
+            val start = columnStart(col)
+            val snapshot = values.copyOfRange(start, columnEnd(col))
+            for (i in snapshot.indices) write(rowIndices[start + i], snapshot[i])
         }
     }
 
     /** Returns a fresh transposed CSC matrix preserving stored zeros and ascending row order. */
     fun transpose(): SparseMatrix {
         val total = nnz
-        val tPointers = IntArray(rows + 1)
+        val tPointers = IntArray(pointerCount(rows))
         for (k in 0 until total) tPointers[rowIndices[k] + 1]++
         for (i in 0 until rows) tPointers[i + 1] += tPointers[i]
         val cursor = tPointers.copyOf()
@@ -149,17 +162,8 @@ class SparseMatrix private constructor(
             values: DoubleArray,
         ): SparseMatrix {
             validateHeader(rows, cols, colPointers, rowIndices, values)
-            for (j in 0 until cols) {
-                val start = colPointers[j]
-                val end = colPointers[j + 1]
-                require(end >= start) { "column pointers must be nondecreasing at column $j" }
-                var previous = -1
-                for (k in start until end) {
-                    val row = rowIndices[k]
-                    require(row in 0 until rows) { "row index $row outside [0, $rows) in column $j" }
-                    require(row > previous) { "row indices must be strictly ascending in column $j" }
-                    previous = row
-                }
+            require(isCanonicalColumns(rows, cols, colPointers, rowIndices)) {
+                "row indices must be strictly ascending in each column"
             }
             return SparseMatrix(rows, cols, colPointers, rowIndices, values)
         }
@@ -198,7 +202,7 @@ class SparseMatrix private constructor(
                 "triplet array lengths differ"
             }
             val count = values.size
-            val pointers = IntArray(cols + 1)
+            val pointers = IntArray(pointerCount(cols))
             for (k in 0 until count) {
                 val r = rowIndices[k]
                 val c = colIndices[k]
@@ -229,9 +233,13 @@ class SparseMatrix private constructor(
         ): SparseMatrix {
             requireNonNegativeShape(rows, cols)
             require(columns.size == cols) { "expected $cols columns, got ${columns.size}" }
+            val pointerSize = pointerCount(cols)
             var total = 0
-            for (column in columns) total += column.size
-            val colPointers = IntArray(cols + 1)
+            for (column in columns) {
+                require(column.size <= Int.MAX_VALUE - total) { "Too many entries for a single array" }
+                total += column.size
+            }
+            val colPointers = IntArray(pointerSize)
             val rowIndices = IntArray(total)
             val values = DoubleArray(total)
             var out = 0
@@ -267,6 +275,11 @@ class SparseMatrix private constructor(
             )
         }
 
+        private fun pointerCount(cols: Int): Int {
+            require(cols < Int.MAX_VALUE) { "Too many columns for a single pointer array" }
+            return cols + 1
+        }
+
         private fun validateHeader(
             rows: Int,
             cols: Int,
@@ -275,7 +288,7 @@ class SparseMatrix private constructor(
             values: DoubleArray,
         ): Int {
             requireNonNegativeShape(rows, cols)
-            require(colPointers.size == cols + 1) {
+            require(colPointers.size == pointerCount(cols)) {
                 "column pointers length ${colPointers.size} must equal cols + 1 (${cols + 1})"
             }
             require(colPointers[0] == 0) { "column pointers must start at 0, got ${colPointers[0]}" }
@@ -296,7 +309,7 @@ class SparseMatrix private constructor(
             for (j in 0 until cols) {
                 val start = colPointers[j]
                 val end = colPointers[j + 1]
-                require(end >= start) { "column pointers must be nondecreasing at column $j" }
+                require(end in start..colPointers[cols]) { "column pointers must be nondecreasing at column $j" }
                 var previous = -1
                 for (k in start until end) {
                     val row = rowIndices[k]
@@ -353,11 +366,8 @@ class SparseMatrix private constructor(
                 }
             }
             if (sorted) return
-            if (end - start <= INSERTION_SORT_LIMIT) {
-                insertionSort(rows, values, start, end)
-                return
-            }
-            quickSort(rows, values, start, end - 1)
+            val depthLimit = 2 * (Int.SIZE_BITS - (end - start).countLeadingZeroBits())
+            quickSort(rows, values, start, end - 1, depthLimit)
         }
 
         private fun insertionSort(rows: IntArray, values: DoubleArray, start: Int, end: Int) {
@@ -375,7 +385,10 @@ class SparseMatrix private constructor(
             }
         }
 
-        private fun quickSort(rows: IntArray, values: DoubleArray, lo: Int, hi: Int) {
+        private fun quickSort(rows: IntArray, values: DoubleArray, lo: Int, hi: Int, depth: Int) {
+            if (hi - lo < INSERTION_SORT_LIMIT) return insertionSort(rows, values, lo, hi + 1)
+            // Repeatedly unbalanced partitions can exhaust the stack. Finish in place in O(n log n).
+            if (depth == 0) return heapSort(rows, values, lo, hi + 1)
             var left = lo
             var right = hi
             val pivot = rows[(lo + hi) ushr 1]
@@ -383,24 +396,42 @@ class SparseMatrix private constructor(
                 while (rows[left] < pivot) left++
                 while (rows[right] > pivot) right--
                 if (left <= right) {
-                    val tr = rows[left]
-                    rows[left] = rows[right]
-                    rows[right] = tr
-                    val tv = values[left]
-                    values[left] = values[right]
-                    values[right] = tv
+                    swap(rows, values, left, right)
                     left++
                     right--
                 }
             }
-            if (lo < right) {
-                if (right - lo < INSERTION_SORT_LIMIT) insertionSort(rows, values, lo, right + 1)
-                else quickSort(rows, values, lo, right)
+            if (lo < right) quickSort(rows, values, lo, right, depth - 1)
+            if (left < hi) quickSort(rows, values, left, hi, depth - 1)
+        }
+
+        private fun heapSort(rows: IntArray, values: DoubleArray, start: Int, end: Int) {
+            fun siftDown(root: Int, size: Int) {
+                var parent = root
+                while (parent < size / 2) {
+                    var child = 2 * parent + 1
+                    if (child + 1 < size && rows[start + child] < rows[start + child + 1]) child++
+                    if (rows[start + parent] >= rows[start + child]) break
+                    swap(rows, values, start + parent, start + child)
+                    parent = child
+                }
             }
-            if (left < hi) {
-                if (hi - left < INSERTION_SORT_LIMIT) insertionSort(rows, values, left, hi + 1)
-                else quickSort(rows, values, left, hi)
+
+            val size = end - start
+            for (root in size / 2 - 1 downTo 0) siftDown(root, size)
+            for (last in size - 1 downTo 1) {
+                swap(rows, values, start, start + last)
+                siftDown(0, last)
             }
+        }
+
+        private fun swap(rows: IntArray, values: DoubleArray, i: Int, j: Int) {
+            val row = rows[i]
+            rows[i] = rows[j]
+            rows[j] = row
+            val value = values[i]
+            values[i] = values[j]
+            values[j] = value
         }
 
         private const val INSERTION_SORT_LIMIT = 24

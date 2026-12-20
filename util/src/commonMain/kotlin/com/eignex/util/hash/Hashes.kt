@@ -17,7 +17,7 @@ fun splitmix64(value: Long): Long {
 fun hash64(bytes: ByteArray): Long {
     var h = bytes.size.toLong()
     var i = 0
-    while (i + 8 <= bytes.size) {
+    while (i <= bytes.size - 8) {
         var chunk = 0L
         for (j in 0 until 8) {
             chunk = chunk or ((bytes[i + j].toLong() and 0xFF) shl (j * 8))

@@ -7,6 +7,67 @@ import kotlin.test.assertFailsWith
 
 class SparseMatrixTest {
     @Test
+    fun `oversized sparse storage is rejected before allocation`() {
+        val empty = SparseMatrix.ofColumns(Int.MAX_VALUE, 0, emptyList())
+        assertFailsWith<IllegalArgumentException> { empty.transpose() }
+        assertFailsWith<IllegalArgumentException> {
+            SparseMatrix.ofTriplets(0, Int.MAX_VALUE, IntArray(0), IntArray(0), DoubleArray(0))
+        }
+        val column = object : AbstractList<Pair<Int, Double>>() {
+            override val size = 1 shl 30
+            override fun get(index: Int) = index to 1.0
+        }
+        assertFailsWith<IllegalArgumentException> {
+            SparseMatrix.ofColumns(column.size, 2, listOf(column, column))
+        }
+    }
+
+    @Test
+    fun `sorting a column with repeatedly unbalanced partitions keeps rows paired with values`() {
+        val count = 16_000
+        val rows = IntArray(count) { it }
+        // Undo each partition swap in reverse order so the middle pivot is always the smallest row.
+        for (lo in rows.lastIndex downTo 0) {
+            val mid = (lo + rows.lastIndex) / 2
+            val tmp = rows[mid]
+            rows[mid] = rows[lo]
+            rows[lo] = tmp
+        }
+        val values = DoubleArray(count) { rows[it] + 0.25 }
+        val matrix = SparseMatrix.fromColumnEntries(count, 1, intArrayOf(0, count), rows, values)
+
+        assertContentEquals(IntArray(count) { it }, matrix.rowIndices)
+        assertContentEquals(DoubleArray(count) { it + 0.25 }, matrix.values)
+    }
+
+    @Test
+    fun `intermediate column pointers cannot extend past the final pointer`() {
+        val pointers = intArrayOf(0, 2, 1)
+        val rows = intArrayOf(0)
+        val values = doubleArrayOf(1.0)
+        assertFailsWith<IllegalArgumentException> { SparseMatrix.wrap(2, 2, pointers, rows, values) }
+        assertFailsWith<IllegalArgumentException> { SparseMatrix.fromColumnEntries(2, 2, pointers, rows, values) }
+    }
+
+    @Test
+    fun `storage accessors reject the column sentinel and unused entries`() {
+        val m = SparseMatrix.wrap(2, 1, intArrayOf(0, 1), intArrayOf(1, 99), doubleArrayOf(5.0))
+        assertFailsWith<IndexOutOfBoundsException> { m.columnStart(1) }
+        assertFailsWith<IndexOutOfBoundsException> { m.columnEnd(-1) }
+        assertFailsWith<IndexOutOfBoundsException> { m.rowIndexAt(1) }
+    }
+
+    @Test
+    fun `column writes read original coefficients when the destination shares storage`() {
+        val data = doubleArrayOf(1.0, 2.0, 3.0, 4.0)
+        val m = SparseMatrix.wrap(4, 2, intArrayOf(0, 1, 3), intArrayOf(0, 2, 3), data)
+        m.scatterColumn(1, data)
+        assertContentEquals(doubleArrayOf(1.0, 2.0, 2.0, 3.0), data)
+        m.axpyColumn(2.0, 1, data)
+        assertContentEquals(doubleArrayOf(1.0, 2.0, 6.0, 7.0), data)
+    }
+
+    @Test
     fun `wrap rejects nonmonotonic pointers and unsorted or out of range rows`() {
         assertFailsWith<IllegalArgumentException> {
             SparseMatrix.wrap(2, 1, intArrayOf(1, 1), IntArray(1), DoubleArray(1))
