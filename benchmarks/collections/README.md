@@ -27,6 +27,34 @@ benchmark sources, JVM and arguments for both JARs. Run them back to back, then 
 in reverse order with new output paths. Check the spread across forks before drawing
 conclusions about small differences.
 
+## Small integer lists
+
+`SmallIntStudy` compares a default `IntArrayList` with a benchmark-only prototype
+that stores two integers in the object. A third append moves the elements into
+an eight-slot array. Clearing either list retains any allocated array.
+
+```sh
+./gradlew -p benchmarks/collections benchmark -PutilJar="$jar" \
+  --args="bench.SmallIntStudy -f 2 -wi 3 -w 300ms -i 4 -r 300ms -prof gc -jvmArgs '-Xms384m -Xmx384m'"
+```
+
+Each score is per list. The `create` methods build and retain 4,096 fresh lists.
+The `reuse` methods clear, refill and read lists at their original sizes. Setup
+checks sizes and contents for both layouts before and after reuse.
+
+Use `-p shape=0,1,2,3,8,32` for fixed sizes or `-p shape=mix` for a deterministic
+sample from the peak sizes of 4,111,683 Klause lists created without a capacity
+reservation. The sample uses the lower endpoint of each size range from five
+onward. It approximates the size distribution before the Klause matching and
+difference propagation changes in [#5629](https://github.com/Eignex/klause/pull/5629).
+
+On Java 17 with util `515ea36`, the GC profiler reported 72 bytes per fresh
+one- or two-element list for `IntArrayList` and 32 for the prototype. Empty
+lists and lists that grew past two cost 8 extra bytes with the prototype.
+The mixed sample fell from 81.86 to 63.36 bytes per fresh list. Both layouts
+reused storage without further allocation. Timing varied with run order, so
+compare multiple forks before drawing a throughput conclusion.
+
 ## Primitive hash tables
 
 `LongHashBench` times a complete batch. Divide lookup times by `size` for hits and
