@@ -1,7 +1,7 @@
 package com.eignex.util.collections.cooperative
 
 import com.eignex.util.collections.MutableLongIntMap
-import com.eignex.util.collections.internals.mustStayDuringShift
+import com.eignex.util.collections.internals.walkBackwardShifts
 import com.eignex.util.hash.fibonacciHash
 
 /**
@@ -46,18 +46,9 @@ private fun MutableLongIntMap.removalDestination(start: Int, updated: Int, fund:
     val keys = keysInternal
     val used = usedInternal
     val mask = keys.size - 1
-    var hole = start
-    var cursor = start
     var destination = updated
-    while (true) {
-        // Fund the probe and its matching backward-shift publication before either mapping changes.
-        fund(16L)
-        cursor = (cursor + 1) and mask
-        if (!used[cursor]) return destination
-        val home = fibonacciHash(keys[cursor]) and mask
-        if (!mustStayDuringShift(home, hole, cursor)) {
-            if (cursor == updated) destination = hole
-            hole = cursor
-        }
+    walkBackwardShifts(used, mask, start, { fibonacciHash(keys[it]) and mask }, { fund(16L) }) { from, to ->
+        if (from == updated) destination = to
     }
+    return destination
 }

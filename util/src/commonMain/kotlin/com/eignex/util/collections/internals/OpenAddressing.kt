@@ -21,3 +21,25 @@ internal fun openAddressingCapacity(initialCapacity: Int): Int {
  */
 internal fun mustStayDuringShift(home: Int, i: Int, j: Int): Boolean =
     if (i <= j) home > i && home <= j else home > i || home <= j
+
+// Preparation and deletion must agree on every move, including clusters that wrap around.
+// Charge the terminating empty slot as well as each occupied slot during a funded traversal.
+internal inline fun walkBackwardShifts(
+    used: BooleanArray,
+    mask: Int,
+    start: Int,
+    home: (Int) -> Int,
+    beforeProbe: () -> Unit,
+    shift: (from: Int, to: Int) -> Unit,
+) {
+    var hole = start
+    var cursor = start
+    while (true) {
+        beforeProbe()
+        cursor = (cursor + 1) and mask
+        if (!used[cursor]) return
+        if (mustStayDuringShift(home(cursor), hole, cursor)) continue
+        shift(cursor, hole)
+        hole = cursor
+    }
+}

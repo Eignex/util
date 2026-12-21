@@ -34,21 +34,14 @@ internal inline fun deleteLongKeySlot(
     move: (Int, Int) -> Unit,
     clearValue: (Int) -> Unit,
 ) {
-    var hole = slot
-    used[hole] = false
-    clearValue(hole)
-    var cursor = hole
-    while (true) {
-        cursor = (cursor + 1) and mask
-        if (!used[cursor]) return
-        val home = fibonacciHash(keys[cursor]) and mask
-        if (mustStayDuringShift(home, hole, cursor)) continue
-        keys[hole] = keys[cursor]
-        move(cursor, hole)
-        used[hole] = true
-        hole = cursor
-        used[hole] = false
-        clearValue(hole)
+    used[slot] = false
+    clearValue(slot)
+    walkBackwardShifts(used, mask, slot, { fibonacciHash(keys[it]) and mask }, {}) { from, to ->
+        keys[to] = keys[from]
+        move(from, to)
+        used[to] = true
+        used[from] = false
+        clearValue(from)
     }
 }
 

@@ -1,6 +1,7 @@
 package com.eignex.util.collections
 
 import com.eignex.util.collections.cooperative.removeAndUpdate
+import com.eignex.util.hash.fibonacciHash
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -87,6 +88,40 @@ class MutableLongIntMapTest {
         for (k in 0L until 1000L) m.put(k * 7L, k.toInt())
         assertEquals(1000, m.size)
         for (k in 0L until 1000L) assertEquals(k.toInt(), m.getOrDefault(k * 7L, -1))
+    }
+
+    @Test
+    fun `funded removal tracks a key shifted from slot zero to the last slot`() {
+        val (first, second, third) = (0L..512L).filter { fibonacciHash(it) and 7 == 7 }.take(3)
+        val map = MutableLongIntMap(4)
+        map.put(first, 1)
+        map.put(second, 2)
+        map.put(third, 3)
+        val charges = listOf(1L, 4L, 1L, 4L, 4L, 16L, 16L, 16L, 4L)
+        for (stop in 0..charges.size) {
+            var step = 0
+            assertFailsWith<IllegalStateException> {
+                map.removeAndUpdate(first, second, 42, {
+                    assertEquals(charges[step], it)
+                    if (step++ == stop) error("cancelled")
+                }, {
+                    assertEquals(charges.size, step)
+                    step++
+                    error("cancelled")
+                })
+            }
+            assertEquals(stop + 1, step)
+            assertEquals(3, map.size)
+            assertEquals(1, map.getOrDefault(first, -1))
+            assertEquals(2, map.getOrDefault(second, -1))
+            assertEquals(3, map.getOrDefault(third, -1))
+        }
+
+        val paid = mutableListOf<Long>()
+        assertTrue(map.removeAndUpdate(first, second, 42, { paid.add(it) }, { assertEquals(charges, paid) }))
+        assertFalse(map.containsKey(first))
+        assertEquals(42, map.getOrDefault(second, -1))
+        assertEquals(3, map.getOrDefault(third, -1))
     }
 
     @Test
