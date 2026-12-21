@@ -1008,6 +1008,7 @@ final class com.eignex.util.numbers/BigFraction { // com.eignex.util.numbers/Big
     final fun signum(): kotlin/Int // com.eignex.util.numbers/BigFraction.signum|signum(){}[0]
     final fun times(com.eignex.util.numbers/BigFraction): com.eignex.util.numbers/BigFraction // com.eignex.util.numbers/BigFraction.times|times(com.eignex.util.numbers.BigFraction){}[0]
     final fun toDouble(): kotlin/Double // com.eignex.util.numbers/BigFraction.toDouble|toDouble(){}[0]
+    final fun toLongExactOrNull(): kotlin/Long? // com.eignex.util.numbers/BigFraction.toLongExactOrNull|toLongExactOrNull(){}[0]
     final fun toString(): kotlin/String // com.eignex.util.numbers/BigFraction.toString|toString(){}[0]
 
     final object Companion { // com.eignex.util.numbers/BigFraction.Companion|null[0]
