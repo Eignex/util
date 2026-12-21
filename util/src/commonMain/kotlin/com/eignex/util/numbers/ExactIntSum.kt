@@ -16,11 +16,7 @@ class ExactIntSum {
     private var big: BigInt = BIG_ZERO
 
     /** Reset to zero. */
-    fun clear() {
-        tier = TIER_LONG
-        narrow = 0L
-        big = BIG_ZERO
-    }
+    fun clear() = set(0L)
 
     /** Set this accumulator to [value]. */
     fun set(value: Long) {
@@ -38,12 +34,7 @@ class ExactIntSum {
     fun copyFrom(other: ExactIntSum) {
         if (this === other) return
         when (other.tier) {
-            TIER_LONG -> {
-                tier = TIER_LONG
-                narrow = other.narrow
-                big = BIG_ZERO
-            }
-
+            TIER_LONG -> set(other.narrow)
             TIER_INT128 -> {
                 ensureWide().copyFrom(checkNotNull(other.wide))
                 tier = TIER_INT128
@@ -144,52 +135,26 @@ class ExactIntSum {
     /** Add [value]. */
     fun add(value: Long) {
         if (value == 0L) return
-        when (tier) {
-            TIER_LONG -> {
-                narrow = checkedAdd(narrow, value) {
-                    val w = ensureWide()
-                    w.setLong(narrow)
-                    w.addLong(value)
-                    tier = TIER_INT128
-                    return
-                }
+        if (tier == TIER_LONG) {
+            narrow = checkedAdd(narrow, value) {
+                promoteLong().addLong(value)
+                return
             }
-
-            TIER_INT128 -> {
-                val w = checkNotNull(wide)
-                val savedHi = w.hi
-                val savedLo = w.lo
-                w.addLong(value)
-                finishWide(w, savedHi, savedLo) { rawInt128ToBigInt(savedHi, savedLo) + bigIntOf(value) }
-            }
-
-            else -> storeBig(big + bigIntOf(value))
+        } else {
+            updateWide({ it.addLong(value) }) { it + bigIntOf(value) }
         }
     }
 
     /** Subtract [value]. */
     fun subtract(value: Long) {
         if (value == 0L) return
-        when (tier) {
-            TIER_LONG -> {
-                narrow = checkedSub(narrow, value) {
-                    val w = ensureWide()
-                    w.setLong(narrow)
-                    w.subtractLong(value)
-                    tier = TIER_INT128
-                    return
-                }
+        if (tier == TIER_LONG) {
+            narrow = checkedSub(narrow, value) {
+                promoteLong().subtractLong(value)
+                return
             }
-
-            TIER_INT128 -> {
-                val w = checkNotNull(wide)
-                val savedHi = w.hi
-                val savedLo = w.lo
-                w.subtractLong(value)
-                finishWide(w, savedHi, savedLo) { rawInt128ToBigInt(savedHi, savedLo) - bigIntOf(value) }
-            }
-
-            else -> storeBig(big - bigIntOf(value))
+        } else {
+            updateWide({ it.subtractLong(value) }) { it - bigIntOf(value) }
         }
     }
 
@@ -217,70 +182,17 @@ class ExactIntSum {
     fun add(other: ExactIntSum) {
         when (other.tier) {
             TIER_LONG -> add(other.narrow)
-            TIER_INT128 -> {
-                val otherWide = checkNotNull(other.wide)
-                val oHi = otherWide.hi
-                val oLo = otherWide.lo
-                when (tier) {
-                    TIER_LONG -> {
-                        val w = ensureWide()
-                        w.setLong(narrow)
-                        w.add(otherWide)
-                        finishWide(w, narrow shr 63, narrow) { bigIntOf(narrow) + rawInt128ToBigInt(oHi, oLo) }
-                    }
-
-                    TIER_INT128 -> {
-                        val w = checkNotNull(wide)
-                        val savedHi = w.hi
-                        val savedLo = w.lo
-                        w.add(otherWide)
-                        finishWide(w, savedHi, savedLo) {
-                            rawInt128ToBigInt(savedHi, savedLo) + rawInt128ToBigInt(oHi, oLo)
-                        }
-                    }
-
-                    else -> storeBig(big + rawInt128ToBigInt(oHi, oLo))
-                }
-            }
-
+            TIER_INT128 -> updateWide({ it.add(checkNotNull(other.wide)) }) { it + other.toBigInt() }
             else -> storeBig(toBigInt() + other.big)
         }
     }
 
     /** Subtract the current value of [other]. */
     fun subtract(other: ExactIntSum) {
-        if (this === other) {
-            clear()
-            return
-        }
+        if (this === other) return clear()
         when (other.tier) {
             TIER_LONG -> subtract(other.narrow)
-            TIER_INT128 -> {
-                val otherWide = checkNotNull(other.wide)
-                val oHi = otherWide.hi
-                val oLo = otherWide.lo
-                when (tier) {
-                    TIER_LONG -> {
-                        val w = ensureWide()
-                        w.setLong(narrow)
-                        w.subtract(otherWide)
-                        finishWide(w, narrow shr 63, narrow) { bigIntOf(narrow) - rawInt128ToBigInt(oHi, oLo) }
-                    }
-
-                    TIER_INT128 -> {
-                        val w = checkNotNull(wide)
-                        val savedHi = w.hi
-                        val savedLo = w.lo
-                        w.subtract(otherWide)
-                        finishWide(w, savedHi, savedLo) {
-                            rawInt128ToBigInt(savedHi, savedLo) - rawInt128ToBigInt(oHi, oLo)
-                        }
-                    }
-
-                    else -> storeBig(big - rawInt128ToBigInt(oHi, oLo))
-                }
-            }
-
+            TIER_INT128 -> updateWide({ it.subtract(checkNotNull(other.wide)) }) { it - other.toBigInt() }
             else -> storeBig(toBigInt() - other.big)
         }
     }
@@ -288,58 +200,22 @@ class ExactIntSum {
     /** Add the exact product `a · b`. */
     fun addProduct(a: Long, b: Long) {
         if (a == 0L || b == 0L) return
-        when (tier) {
-            TIER_LONG -> {
-                val product = checkedMul(a, b) {
-                    promoteLongAndAddProduct(a, b)
-                    return
-                }
-                narrow = checkedAdd(narrow, product) {
-                    promoteLongAndAddProduct(a, b)
-                    return
-                }
-            }
-
-            TIER_INT128 -> {
-                val w = checkNotNull(wide)
-                val savedHi = w.hi
-                val savedLo = w.lo
-                w.addProduct(a, b)
-                finishWide(w, savedHi, savedLo) {
-                    rawInt128ToBigInt(savedHi, savedLo) + bigIntOf(a) * bigIntOf(b)
-                }
-            }
-
-            else -> storeBig(big + bigIntOf(a) * bigIntOf(b))
+        if (tier == TIER_LONG) {
+            val product = checkedMul(a, b) { return addWideProduct(a, b) }
+            add(product)
+        } else {
+            addWideProduct(a, b)
         }
     }
 
     /** Subtract the exact product `a · b`. */
     fun subtractProduct(a: Long, b: Long) {
         if (a == 0L || b == 0L) return
-        when (tier) {
-            TIER_LONG -> {
-                val product = checkedMul(a, b) {
-                    promoteLongAndSubtractProduct(a, b)
-                    return
-                }
-                narrow = checkedSub(narrow, product) {
-                    promoteLongAndSubtractProduct(a, b)
-                    return
-                }
-            }
-
-            TIER_INT128 -> {
-                val w = checkNotNull(wide)
-                val savedHi = w.hi
-                val savedLo = w.lo
-                w.subtractProduct(a, b)
-                finishWide(w, savedHi, savedLo) {
-                    rawInt128ToBigInt(savedHi, savedLo) - bigIntOf(a) * bigIntOf(b)
-                }
-            }
-
-            else -> storeBig(big - bigIntOf(a) * bigIntOf(b))
+        if (tier == TIER_LONG) {
+            val product = checkedMul(a, b) { return subtractWideProduct(a, b) }
+            subtract(product)
+        } else {
+            subtractWideProduct(a, b)
         }
     }
 
@@ -356,35 +232,14 @@ class ExactIntSum {
     /** Add `coefficient · (after − before)` exactly. */
     fun addDelta(coefficient: Long, before: Long, after: Long) {
         if (coefficient == 0L || before == after) return
-        when (tier) {
-            TIER_LONG -> {
-                val diff = checkedSub(after, before) {
-                    promoteLongAndAddDelta(coefficient, before, after)
-                    return
-                }
-                val term = checkedMul(coefficient, diff) {
-                    promoteLongAndAddDelta(coefficient, before, after)
-                    return
-                }
-                narrow = checkedAdd(narrow, term) {
-                    promoteLongAndAddDelta(coefficient, before, after)
-                    return
-                }
-            }
-
-            TIER_INT128 -> {
-                val w = checkNotNull(wide)
-                val savedHi = w.hi
-                val savedLo = w.lo
-                applyDeltaWide(w, coefficient, before, after)
-                finishWide(w, savedHi, savedLo) {
-                    rawInt128ToBigInt(savedHi, savedLo) +
-                        bigIntOf(coefficient) * (bigIntOf(after) - bigIntOf(before))
-                }
-            }
-
-            else -> storeBig(big + bigIntOf(coefficient) * (bigIntOf(after) - bigIntOf(before)))
+        val diff = checkedSub(after, before) {
+            updateWide({
+                it.addProduct(coefficient, after)
+                it.subtractProduct(coefficient, before)
+            }) { it + bigIntOf(coefficient) * (bigIntOf(after) - bigIntOf(before)) }
+            return
         }
+        addProduct(coefficient, diff)
     }
 
     /** Add `coefficient · (after − before)` exactly. */
@@ -397,63 +252,39 @@ class ExactIntSum {
         storeBig(toBigInt() + coefficient * (bigIntOf(after) - bigIntOf(before)))
     }
 
-    private fun promoteLongAndAddProduct(a: Long, b: Long) {
-        val saved = narrow
+    private fun addWideProduct(a: Long, b: Long) {
+        updateWide({ it.addProduct(a, b) }) { it + bigIntOf(a) * bigIntOf(b) }
+    }
+
+    private fun subtractWideProduct(a: Long, b: Long) {
+        updateWide({ it.subtractProduct(a, b) }) { it - bigIntOf(a) * bigIntOf(b) }
+    }
+
+    private fun promoteLong(): Int128 {
         val w = ensureWide()
-        w.setLong(saved)
-        w.addProduct(a, b)
-        finishWide(w, saved shr 63, saved) { bigIntOf(saved) + bigIntOf(a) * bigIntOf(b) }
+        w.setLong(narrow)
+        tier = TIER_INT128
+        return w
     }
 
-    private fun promoteLongAndSubtractProduct(a: Long, b: Long) {
-        val saved = narrow
-        val w = ensureWide()
-        w.setLong(saved)
-        w.subtractProduct(a, b)
-        finishWide(w, saved shr 63, saved) { bigIntOf(saved) - bigIntOf(a) * bigIntOf(b) }
-    }
-
-    private fun promoteLongAndAddDelta(coefficient: Long, before: Long, after: Long) {
-        val saved = narrow
-        val w = ensureWide()
-        w.setLong(saved)
-        applyDeltaWide(w, coefficient, before, after)
-        finishWide(w, saved shr 63, saved) {
-            bigIntOf(saved) + bigIntOf(coefficient) * (bigIntOf(after) - bigIntOf(before))
-        }
-    }
-
-    private fun applyDeltaWide(w: Int128, coefficient: Long, before: Long, after: Long) {
-        val diff = checkedSub(after, before) {
-            w.addProduct(coefficient, after)
-            w.subtractProduct(coefficient, before)
-            return
-        }
-        w.addProduct(coefficient, diff)
-    }
-
-    private inline fun finishWide(w: Int128, savedHi: Long, savedLo: Long, fallback: () -> BigInt) {
+    private inline fun updateWide(update: (Int128) -> Unit, fallback: (BigInt) -> BigInt) {
+        if (tier == TIER_BIG) return storeBig(fallback(big))
+        val w = if (tier == TIER_LONG) promoteLong() else checkNotNull(wide)
+        val savedHi = w.hi
+        val savedLo = w.lo
+        update(w)
         if (w.overflow) {
+            // Restore before reading either operand again: the caller may be adding this sum to itself.
             w.setRaw(savedHi, savedLo)
-            storeBig(fallback())
+            storeBig(fallback(w.toBigInt()))
         } else if (w.fitsLong()) {
-            narrow = w.lo
-            tier = TIER_LONG
-            big = BIG_ZERO
-        } else {
-            tier = TIER_INT128
-            big = BIG_ZERO
+            set(w.lo)
         }
     }
 
     private fun storeBig(value: BigInt) {
-        if (value.fitsLong()) {
-            narrow = value.toLong()
-            big = BIG_ZERO
-            tier = TIER_LONG
-            return
-        }
-        if (value.magnitudeBitLength() <= 127) {
+        if (value.fitsLong()) return set(value.toLong())
+        if (value.fitsInt128()) {
             val mag = value.abs()
             val uLo = mag.toLong().toULong()
             val uHi = (mag shr 64).toLong().toULong()
@@ -481,6 +312,12 @@ class ExactIntSum {
         const val TIER_INT128: Int = 1
         const val TIER_BIG: Int = 2
     }
+}
+
+// Only the negative endpoint has a 128-bit magnitude within the signed range.
+internal fun BigInt.fitsInt128(): Boolean {
+    val bits = magnitudeBitLength()
+    return bits <= 127 || (bits == 128 && signum() < 0 && this == -(BIG_ONE shl 127))
 }
 
 internal fun rawInt128ToBigInt(hi: Long, lo: Long): BigInt =
