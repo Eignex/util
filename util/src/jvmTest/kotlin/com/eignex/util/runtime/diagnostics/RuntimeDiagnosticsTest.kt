@@ -1,6 +1,7 @@
 package com.eignex.util.runtime.diagnostics
 
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -21,6 +22,23 @@ class RuntimeDiagnosticsTest {
         val sample = assertNotNull(sampleHeap())
 
         assertTrue(assertNotNull(sample.peakBytes) >= sample.retainedBytes)
+    }
+
+    @Test
+    fun `an interrupted sampler can restart without losing the recorded peak`() {
+        fun sampler() = Thread.getAllStackTraces().keys.single { it.name == "util-heap-peak" }
+        startHeapPeakSampler()
+        val previous = assertNotNull(assertNotNull(sampleHeap()).peakBytes)
+        val original = sampler()
+        original.interrupt()
+        original.join(5_000)
+        assertFalse(original.isAlive)
+
+        startHeapPeakSampler()
+        startHeapPeakSampler()
+        assertTrue(sampler().isAlive)
+        val sample = assertNotNull(sampleHeap())
+        assertTrue(assertNotNull(sample.peakBytes) >= maxOf(previous, sample.retainedBytes))
     }
 
     @Test

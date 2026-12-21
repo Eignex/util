@@ -18,7 +18,12 @@ class CounterRandom(private val seed: Long, mode: CellMode = SerialCells) : Rand
     // Resetting draws must not reuse the seed of an earlier child stream.
     private val copies = mode.newLong(0L)
 
-    override fun nextBits(bitCount: Int): Int = splitmix64(seed + draws.addAndGet(1L)).toInt().takeUpperBits(bitCount)
+    // Mix the counter before adding the seed so adjacent seeds cannot just offset the draw index.
+    override fun nextBits(bitCount: Int): Int {
+        // Start in the opposite half of the counter range from the child-seed ordinals.
+        val index = draws.addAndGet(1L) xor Long.MIN_VALUE
+        return splitmix64(seed + splitmix64(index)).toInt().takeUpperBits(bitCount)
+    }
 
     /** Restart the draw sequence without resetting the child-seed sequence. Requires exclusive access. */
     fun reset() = draws.store(0L)

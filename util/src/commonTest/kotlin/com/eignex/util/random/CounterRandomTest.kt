@@ -13,9 +13,32 @@ class CounterRandomTest {
         val random = CounterRandom(17L)
 
         assertContentEquals(
-            intArrayOf(-900074886, 1367665405, -1318073829, -737360537, -183547061, 846590545, 270817494, 68149051),
+            intArrayOf(
+                840341805, -680533473, -302157096, 1882052361,
+                1407862801, -1456470688, -947373707, 1738371913,
+            ),
             IntArray(8) { random.nextInt() },
         )
+    }
+
+    @Test
+    fun `nearby seeds do not replay shifted draw sequences`() {
+        for (seed in listOf(0L, 17L, Long.MAX_VALUE)) {
+            val first = CounterRandom(seed)
+            val second = CounterRandom(seed + 1)
+            val third = CounterRandom(seed + 2)
+            val _ = first.nextInt()
+            assertNotEquals(List(32) { first.nextInt() }, List(32) { second.nextInt() })
+            first.reset()
+            val _ = first.nextDouble()
+            assertNotEquals(List(32) { first.nextDouble() }, List(32) { third.nextDouble() })
+        }
+    }
+
+    @Test
+    fun `draws for a zero seed do not repeat child seed bits`() {
+        val random = CounterRandom(0L)
+        assertNotEquals(List(32) { random.nextInt() }, List(32) { random.childSeed().toInt() })
     }
 
     @Test

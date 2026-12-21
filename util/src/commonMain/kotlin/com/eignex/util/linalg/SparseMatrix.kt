@@ -1,5 +1,6 @@
 package com.eignex.util.linalg
 
+import com.eignex.util.arrays.argsortBy
 import com.eignex.util.arrays.binarySearchInt
 
 /**
@@ -175,8 +176,8 @@ class SparseMatrix private constructor(
         }
 
         /**
-         * Builds a canonical CSC matrix from pre-grouped column buckets, wrapping without copying when
-         * already canonical and sorting/summing duplicates in place otherwise.
+         * Wraps canonical column buckets without copying. For noncanonical buckets, sorts rows
+         * in place and sums duplicate coordinates in input order.
          */
         fun fromColumnEntries(
             rows: Int,
@@ -196,7 +197,7 @@ class SparseMatrix private constructor(
 
         /**
          * Builds a CSC matrix from parallel coordinate (triplet) arrays in any order, sorting rows
-         * per column and summing duplicate coordinates.
+         * per column and summing duplicate coordinates in input order.
          */
         fun ofTriplets(
             rows: Int,
@@ -237,7 +238,7 @@ class SparseMatrix private constructor(
 
         /**
          * Builds a CSC matrix from column-major `(row, value)` lists in any order, sorting rows
-         * per column and summing duplicate coordinates.
+         * per column and summing duplicate coordinates in input order.
          */
         fun ofColumns(
             rows: Int,
@@ -255,6 +256,7 @@ class SparseMatrix private constructor(
             val colPointers = IntArray(pointerSize)
             val rowIndices = IntArray(total)
             val values = DoubleArray(total)
+            val sorter = ColumnSorter()
             var out = 0
             for (j in 0 until cols) {
                 val entries = columns[j]
@@ -265,7 +267,7 @@ class SparseMatrix private constructor(
                     values[out] = value
                     out++
                 }
-                sortColumn(rowIndices, values, start, out)
+                sorter.sort(rowIndices, values, start, out)
                 var write = start
                 var read = start
                 while (read < out) {
@@ -344,11 +346,12 @@ class SparseMatrix private constructor(
             values: DoubleArray,
         ): SparseMatrix {
             val outPointers = IntArray(cols + 1)
+            val sorter = ColumnSorter()
             var out = 0
             for (j in 0 until cols) {
                 val start = colPointers[j]
                 val end = colPointers[j + 1]
-                sortColumn(rowIndices, values, start, end)
+                sorter.sort(rowIndices, values, start, end)
                 var k = start
                 while (k < end) {
                     val row = rowIndices[k]
@@ -369,18 +372,43 @@ class SparseMatrix private constructor(
             )
         }
 
-        private fun sortColumn(rows: IntArray, values: DoubleArray, start: Int, end: Int) {
-            if (end - start <= 1) return
-            var sorted = true
-            for (k in start + 1 until end) {
-                if (rows[k] < rows[k - 1]) {
-                    sorted = false
-                    break
+        // Reuse the two index buffers across columns. A stable permutation keeps the order
+        // of floating-point additions independent of other rows in the same column.
+        private class ColumnSorter {
+            private var order = IntArray(0)
+            private var scratch = IntArray(0)
+
+            fun sort(rows: IntArray, values: DoubleArray, start: Int, end: Int) {
+                val count = end - start
+                if (count <= 1) return
+                if (count <= INSERTION_SORT_LIMIT) return insertionSort(rows, values, start, end)
+                if ((start + 1 until end).all { rows[it - 1] <= rows[it] }) return
+                if (order.size < count) {
+                    val capacity = maxOf(count, order.size + order.size / 2)
+                    order = IntArray(capacity)
+                    scratch = IntArray(capacity)
+                }
+                val permutation = argsortBy(count, order, scratch) { a, b ->
+                    rows[start + a].compareTo(rows[start + b])
+                }
+                // Follow destination-to-source cycles, marking finished slots with the identity.
+                for (i in 0 until count) {
+                    if (permutation[i] == i) continue
+                    val row = rows[start + i]
+                    val value = values[start + i]
+                    var dest = i
+                    while (permutation[dest] != i) {
+                        val source = permutation[dest]
+                        rows[start + dest] = rows[start + source]
+                        values[start + dest] = values[start + source]
+                        permutation[dest] = dest
+                        dest = source
+                    }
+                    rows[start + dest] = row
+                    values[start + dest] = value
+                    permutation[dest] = dest
                 }
             }
-            if (sorted) return
-            val depthLimit = 2 * (Int.SIZE_BITS - (end - start).countLeadingZeroBits())
-            quickSort(rows, values, start, end - 1, depthLimit)
         }
 
         private fun insertionSort(rows: IntArray, values: DoubleArray, start: Int, end: Int) {
@@ -396,55 +424,6 @@ class SparseMatrix private constructor(
                 rows[j + 1] = r
                 values[j + 1] = v
             }
-        }
-
-        private fun quickSort(rows: IntArray, values: DoubleArray, lo: Int, hi: Int, depth: Int) {
-            if (hi - lo < INSERTION_SORT_LIMIT) return insertionSort(rows, values, lo, hi + 1)
-            // Repeatedly unbalanced partitions can exhaust the stack. Finish in place in O(n log n).
-            if (depth == 0) return heapSort(rows, values, lo, hi + 1)
-            var left = lo
-            var right = hi
-            val pivot = rows[(lo + hi) ushr 1]
-            while (left <= right) {
-                while (rows[left] < pivot) left++
-                while (rows[right] > pivot) right--
-                if (left <= right) {
-                    swap(rows, values, left, right)
-                    left++
-                    right--
-                }
-            }
-            if (lo < right) quickSort(rows, values, lo, right, depth - 1)
-            if (left < hi) quickSort(rows, values, left, hi, depth - 1)
-        }
-
-        private fun heapSort(rows: IntArray, values: DoubleArray, start: Int, end: Int) {
-            fun siftDown(root: Int, size: Int) {
-                var parent = root
-                while (parent < size / 2) {
-                    var child = 2 * parent + 1
-                    if (child + 1 < size && rows[start + child] < rows[start + child + 1]) child++
-                    if (rows[start + parent] >= rows[start + child]) break
-                    swap(rows, values, start + parent, start + child)
-                    parent = child
-                }
-            }
-
-            val size = end - start
-            for (root in size / 2 - 1 downTo 0) siftDown(root, size)
-            for (last in size - 1 downTo 1) {
-                swap(rows, values, start, start + last)
-                siftDown(0, last)
-            }
-        }
-
-        private fun swap(rows: IntArray, values: DoubleArray, i: Int, j: Int) {
-            val row = rows[i]
-            rows[i] = rows[j]
-            rows[j] = row
-            val value = values[i]
-            values[i] = values[j]
-            values[j] = value
         }
 
         private const val INSERTION_SORT_LIMIT = 24

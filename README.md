@@ -39,6 +39,7 @@ the job summary. Consumers should use that one pin for the root module and every
 - Collections are mutable and not thread-safe. Read-only views are not snapshots; swap removals reorder elements; map presence requires `containsKey`.
 - `IntHashSet` and `MutableIntDoubleMap` expose `clearToInitialCapacity()` for scratch tables that need to release enlarged storage between operations.
 - Storage access lives in `collections.storage`; budgeted/yielding operations live in `collections.cooperative`. Borrowed arrays remain container-owned; capacity accounting is not heap measurement.
+- `CounterRandom` mixes each draw index before adding the seed. Seeded draws differ from releases that used `seed + index` directly. Child seed derivation is unchanged.
 - Counters provide `add`/`load`; cells provide replacement and exact updates. Separate operations are not atomic.
 - Callers close `CharSource` and `ByteSource` resources. Hashes and random generators are noncryptographic; `hash64` output is stable.
 - Reference identity lives in `runtime`; heap and compiler diagnostics live in `runtime.diagnostics`. Detailed contracts live in KDoc.

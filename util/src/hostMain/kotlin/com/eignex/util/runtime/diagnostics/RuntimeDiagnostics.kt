@@ -1,7 +1,8 @@
 package com.eignex.util.runtime.diagnostics
 
 /**
- * Start process-lifetime peak-heap sampling on a daemon JVM thread. Repeated calls are a no-op.
+ * Start process-lifetime peak-heap sampling on a daemon JVM thread. Repeated calls reuse a live
+ * sampler or restart a stopped one, preserving the recorded peak.
  * Native targets have no comparable accounting and leave sampling disabled.
  */
 expect fun startHeapPeakSampler()
