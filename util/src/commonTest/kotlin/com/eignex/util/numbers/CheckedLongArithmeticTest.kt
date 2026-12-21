@@ -22,6 +22,7 @@ class CheckedLongArithmeticTest {
                 val actual = addExactOrNull(left, right)
 
                 assertEquals(expected, actual, "$left + $right")
+                assertEquals(exact.saturated(), saturatedAdd(left, right), "$left + $right")
             }
         }
     }
@@ -38,6 +39,7 @@ class CheckedLongArithmeticTest {
                 val actual = subExactOrNull(left, right)
 
                 assertEquals(expected, actual, "$left - $right")
+                assertEquals(exact.saturated(), saturatedSub(left, right), "$left - $right")
             }
         }
     }
@@ -53,7 +55,14 @@ class CheckedLongArithmeticTest {
                 val actual = mulExactOrNull(left, right)
 
                 assertEquals(expected, actual, "$left * $right")
+                assertEquals(exact.saturated(), saturatedMul(left, right), "$left * $right")
             }
         }
+    }
+
+    private fun Int128.saturated(): Long = when {
+        fitsLong() -> toLong()
+        signum() < 0 -> Long.MIN_VALUE
+        else -> Long.MAX_VALUE
     }
 }
