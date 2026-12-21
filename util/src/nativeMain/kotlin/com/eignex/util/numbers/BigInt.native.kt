@@ -50,6 +50,16 @@ internal fun signed(sign: Int, magnitude: ULong): BigInt = when {
     else -> BigInt(sign, magnitude)
 }
 
+internal fun signed(sign: Int, high: ULong, low: ULong): BigInt {
+    if (high == 0uL) return signed(sign, low)
+    val words = if (high <= WORD_MASK) {
+        intArrayOf(low.toInt(), (low shr WORD_BITS).toInt(), high.toInt())
+    } else {
+        intArrayOf(low.toInt(), (low shr WORD_BITS).toInt(), high.toInt(), (high shr WORD_BITS).toInt())
+    }
+    return BigInt(sign, low, words)
+}
+
 // Takes ownership. No operation may mutate a published word array.
 internal fun signed(sign: Int, words: IntArray): BigInt {
     var size = words.size
@@ -130,7 +140,14 @@ actual operator fun BigInt.times(other: BigInt): BigInt {
     if (resultSign == 0) return BIG_ZERO
     if (small && low == 1uL) return other.withSign(resultSign)
     if (other.small && other.low == 1uL) return withSign(resultSign)
-    if (small && other.small && low <= ULong.MAX_VALUE / other.low) return signed(resultSign, low * other.low)
+    if (small && other.small) {
+        val lo = low * other.low
+        if (low <= ULong.MAX_VALUE / other.low) return signed(resultSign, lo)
+        // Convert the signed high half to unsigned by restoring the sign-extension terms.
+        val hi = multiplyHigh(low.toLong(), other.low.toLong()).toULong() +
+            (if (low.toLong() < 0) other.low else 0uL) + (if (other.low.toLong() < 0) low else 0uL)
+        return signed(resultSign, hi, lo)
+    }
     val result = IntArray(size + other.size)
     for (i in 0 until size) {
         val digit = word(i)

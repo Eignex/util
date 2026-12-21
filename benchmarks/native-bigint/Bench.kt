@@ -73,6 +73,14 @@ fun main(args: Array<String>) {
         measure("div-$bits", ms) { dividend[it] / b[it] }
         measure("divrem-$bits", ms) { floorDiv(dividend[it], b[it]) }
         measure("gcd-$bits", ms) { a[it].gcd(b[it]) }
+        if (bits > 64) {
+            val short = Array(SIZE) { bigIntOf(ULong.MAX_VALUE - 2uL * it.toULong()) }
+            val multiple = Array(SIZE) { a[it] * bigIntOf(45) }
+            measure("gcd-mixed-$bits", ms) { a[it].gcd(short[it]) }
+            measure("gcd-multiple-$bits", ms) { a[it].gcd(multiple[it]) }
+            measure("gcd-equal-$bits", ms) { a[it].gcd(a[it]) }
+            measure("rem-64-$bits", ms) { a[it].remainderOf(short[it]) }
+        }
         measure("parse-$bits", ms) { parseBigInt(decimal[it]) }
         measure("format-$bits", ms) { a[it].toString() }
         if (bits == 512) continue
