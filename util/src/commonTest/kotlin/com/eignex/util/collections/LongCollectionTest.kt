@@ -9,20 +9,7 @@ import kotlin.test.assertTrue
 class LongCollectionTest {
     @Test
     fun `interface traversal preserves the elements in its snapshot`() {
-        val collections = listOf<LongCollection>(
-            LongArrayList().apply {
-                add(3)
-                add(1)
-                add(3)
-            },
-            LongHashSet().apply {
-                add(3)
-                add(1)
-                add(3)
-            },
-        )
-
-        for (collection in collections) {
+        for (collection in collections()) {
             val visited = LongArrayList()
             collection.forEach(LongConsumer { visited.add(it) })
 
@@ -33,20 +20,7 @@ class LongCollectionTest {
 
     @Test
     fun `sorted snapshots preserve membership and repeated values`() {
-        val collections = listOf<LongCollection>(
-            LongArrayList().apply {
-                add(3)
-                add(1)
-                add(3)
-            },
-            LongHashSet().apply {
-                add(3)
-                add(1)
-                add(3)
-            },
-        )
-
-        for (collection in collections) {
+        for (collection in collections()) {
             val expected = collection.toLongArray().also { it.sort() }
 
             val sorted = collection.toSortedLongArray()
@@ -72,4 +46,17 @@ class LongCollectionTest {
             assertFalse(collection.contains(2))
         }
     }
+
+    private fun collections() = listOf<LongCollection>(
+        LongArrayList().apply {
+            add(3)
+            add(1)
+            add(3)
+        },
+        LongHashSet().apply {
+            add(3)
+            add(1)
+            add(3)
+        },
+    )
 }

@@ -18,13 +18,26 @@ fun IntArray.lowerBoundInt(element: Int, fromIndex: Int = 0, toIndex: Int = size
     // Prefix and suffix boundaries are common in sorted sparse storage.
     if (fromIndex >= toIndex || this[fromIndex] >= element) return fromIndex
     if (this[toIndex - 1] < element) return toIndex
+    return lowerBound(fromIndex, toIndex) { this[it] < element }
+}
+
+/** [binarySearchInt] for a sorted [LongArray], with the same return contract. */
+fun LongArray.binarySearchLong(element: Long, fromIndex: Int = 0, toIndex: Int = size): Int {
+    val position = lowerBoundLong(element, fromIndex, toIndex)
+    return if (position < toIndex && this[position] == element) position else -(position + 1)
+}
+
+internal fun LongArray.lowerBoundLong(element: Long, fromIndex: Int, toIndex: Int): Int =
+    lowerBound(fromIndex, toIndex) { this[it] < element }
+
+private inline fun lowerBound(fromIndex: Int, toIndex: Int, lessThan: (Int) -> Boolean): Int {
     var lo = fromIndex
     var len = toIndex - fromIndex
     // Lower-bound invariant: elements below lo are < element; those at/above lo+len are >= element.
     while (len > LINEAR_SCAN_THRESHOLD) {
         val half = len shr 1
         val mid = lo + half
-        if (this[mid] < element) {
+        if (lessThan(mid)) {
             lo = mid + 1
             len -= half + 1
         } else {
@@ -32,27 +45,8 @@ fun IntArray.lowerBoundInt(element: Int, fromIndex: Int = 0, toIndex: Int = size
         }
     }
     val end = lo + len
-    while (lo < end && this[lo] < element) lo++
+    while (lo < end && lessThan(lo)) lo++
     return lo
-}
-
-/** [binarySearchInt] for a sorted [LongArray], with the same return contract. */
-fun LongArray.binarySearchLong(element: Long, fromIndex: Int = 0, toIndex: Int = size): Int {
-    var lo = fromIndex
-    var len = toIndex - fromIndex
-    while (len > LINEAR_SCAN_THRESHOLD) {
-        val half = len shr 1
-        val mid = lo + half
-        if (this[mid] < element) {
-            lo = mid + 1
-            len -= half + 1
-        } else {
-            len = half
-        }
-    }
-    val end = lo + len
-    while (lo < end && this[lo] < element) lo++
-    return if (lo < toIndex && this[lo] == element) lo else -(lo + 1)
 }
 
 private const val LINEAR_SCAN_THRESHOLD = 16
