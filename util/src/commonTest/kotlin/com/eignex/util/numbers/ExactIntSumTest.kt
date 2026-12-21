@@ -43,7 +43,7 @@ class ExactIntSumTest {
     }
 
     @Test
-    fun `opposing deltas cancel exactly even when difference exceeds Long and Int128`() {
+    fun `opposing deltas cancel exactly when the difference exceeds Long`() {
         val sum = ExactIntSum()
         sum.addDelta(Long.MAX_VALUE, Long.MIN_VALUE, Long.MAX_VALUE)
         assertFalse(sum.fitsLong())
@@ -56,7 +56,7 @@ class ExactIntSumTest {
     }
 
     @Test
-    fun `transient 128-bit overflow inside addDelta falls back without corrupting state`() {
+    fun `subtracting below the signed minimum promotes and recovers exactly`() {
         val sum = ExactIntSum()
         val far = 1L shl 62
         // Reach -2^127 (exact signed 128-bit minimum).
@@ -74,6 +74,61 @@ class ExactIntSumTest {
         sum.add(2L)
         assertEquals(min128 + BIG_ONE, sum.toBigInt())
         assertEquals((min128 + BIG_ONE).toDouble().toRawBits(), sum.toDouble().toRawBits())
+    }
+
+    @Test
+    fun `signed 128 bit bounds include only the negative power of two`() {
+        val limit = BIG_ONE shl 127
+        assertFalse((-limit - BIG_ONE).fitsInt128())
+        assertTrue((-limit).fitsInt128())
+        assertTrue((limit - BIG_ONE).fitsInt128())
+        assertFalse(limit.fitsInt128())
+
+        val sum = ExactIntSum()
+        sum.set(-limit)
+        assertEquals(-limit, sum.toBigInt())
+        sum.addDelta(1L, 1L, 0L)
+        assertEquals(-limit - BIG_ONE, sum.toBigInt())
+        sum.addDelta(1L, 0L, 1L)
+        assertEquals(-limit, sum.toBigInt())
+        sum.add(limit)
+        assertTrue(sum.isZero())
+    }
+
+    @Test
+    fun `delta with a wide difference retries overflowing products from the original sum`() {
+        val initial = (BIG_ONE shl 127) - BIG_ONE
+        val delta = bigIntOf(Long.MAX_VALUE) * (bigIntOf(Long.MAX_VALUE) - bigIntOf(Long.MIN_VALUE))
+        val sum = ExactIntSum().apply { set(initial) }
+        sum.addDelta(Long.MAX_VALUE, Long.MIN_VALUE, Long.MAX_VALUE)
+        assertEquals(initial + delta, sum.toBigInt())
+        sum.addDelta(Long.MAX_VALUE, Long.MAX_VALUE, Long.MIN_VALUE)
+        assertEquals(initial, sum.toBigInt())
+    }
+
+    @Test
+    fun `addition and subtraction match BigInt across widths and aliasing`() {
+        val limit = BIG_ONE shl 127
+        val values = listOf(-limit - BIG_ONE, -limit, bigIntOf(Long.MIN_VALUE), BIG_ONE, limit - BIG_ONE, limit)
+        for (a in values) {
+            val sum = ExactIntSum().apply { set(a) }
+            sum.add(sum)
+            assertEquals(a + a, sum.toBigInt())
+            sum.subtract(sum)
+            assertTrue(sum.isZero())
+            for (b in values) {
+                val other = ExactIntSum().apply { set(b) }
+                sum.set(a)
+                sum.add(other)
+                assertEquals(a + b, sum.toBigInt())
+                assertEquals((a + b).fitsLong(), sum.fitsLong())
+                sum.set(a)
+                sum.subtract(other)
+                assertEquals(a - b, sum.toBigInt())
+                assertEquals((a - b).fitsLong(), sum.fitsLong())
+                assertEquals(b, other.toBigInt())
+            }
+        }
     }
 
     @Test
