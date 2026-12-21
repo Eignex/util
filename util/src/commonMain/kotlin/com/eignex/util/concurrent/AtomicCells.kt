@@ -78,7 +78,7 @@ internal value class AtomicLong(val ref: KAtomicLong) : LongCell {
     }
 
     override fun add(delta: Long) {
-        ref.addAndFetch(delta)
+        val _ = ref.addAndFetch(delta)
     }
 
     override fun addAndGet(delta: Long): Long = ref.addAndFetch(delta)
@@ -93,7 +93,7 @@ internal value class AtomicLongCellArray(val ref: KAtomicLongArray) : LongCellAr
     override fun load(index: Int): Long = ref.loadAt(index)
     override fun store(index: Int, value: Long) = ref.storeAt(index, value)
     override fun add(index: Int, delta: Long) {
-        ref.addAndFetchAt(index, delta)
+        val _ = ref.addAndFetchAt(index, delta)
     }
     override fun addAndGet(index: Int, delta: Long): Long = ref.addAndFetchAt(index, delta)
     override fun compareAndSet(index: Int, expectedValue: Long, newValue: Long): Boolean =

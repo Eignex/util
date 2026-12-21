@@ -36,7 +36,7 @@ class SobolSequence(val dimensions: Int, val scrambleSeed: Long? = 0L, val dimen
         shifts = LongArray(dimensions)
         if (scrambleSeed != null) {
             val random = Random(scrambleSeed)
-            repeat(dimensionOffset * (SOBOL_BITS + 1)) { random.nextLong() }
+            repeat(dimensionOffset * (SOBOL_BITS + 1)) { val _ = random.nextLong() }
             for (coordinate in 0 until dimensions) {
                 val rows = LongArray(SOBOL_BITS) { row ->
                     val bit = SOBOL_BITS - 1 - row
