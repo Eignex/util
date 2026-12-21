@@ -8,6 +8,20 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class LongArrayListTest {
+    @Test
+    fun `lower bound returns the first qualifying live index`() {
+        val list = LongArrayList(8)
+        assertEquals(0, list.lowerBound(0))
+        val large = 1L shl 45
+        list.addAll(longArrayOf(Long.MIN_VALUE, large, large, Long.MAX_VALUE, -1))
+        list.truncateTo(4)
+        assertEquals(0, list.lowerBound(Long.MIN_VALUE))
+        assertEquals(1, list.lowerBound(large))
+        assertEquals(3, list.lowerBound(large + 1))
+        assertEquals(3, list.lowerBound(Long.MAX_VALUE))
+        list.truncateTo(3)
+        assertEquals(3, list.lowerBound(Long.MAX_VALUE))
+    }
 
     @Test
     fun `range and list appends copy only live values even across self growth`() {

@@ -9,29 +9,7 @@ import kotlin.test.assertTrue
 class IntCollectionTest {
     @Test
     fun `interface traversal preserves the elements in its snapshot`() {
-        val collections = listOf<IntCollection>(
-            IntArrayList().apply {
-                add(3)
-                add(1)
-                add(3)
-            },
-            IntHashSet().apply {
-                add(3)
-                add(1)
-                add(3)
-            },
-            IntArrayDeque().apply {
-                addLast(3)
-                addLast(1)
-                addLast(3)
-            },
-            IntSwapSet(4).apply {
-                add(3)
-                add(1)
-            },
-        )
-
-        for (collection in collections) {
+        for (collection in collections()) {
             val visited = IntArrayList()
             collection.forEach(IntConsumer { visited.add(it) })
 
@@ -42,29 +20,7 @@ class IntCollectionTest {
 
     @Test
     fun `sorted snapshots preserve membership and repeated values`() {
-        val collections = listOf<IntCollection>(
-            IntArrayList().apply {
-                add(3)
-                add(1)
-                add(3)
-            },
-            IntHashSet().apply {
-                add(3)
-                add(1)
-                add(3)
-            },
-            IntArrayDeque().apply {
-                addLast(3)
-                addLast(1)
-                addLast(3)
-            },
-            IntSwapSet(4).apply {
-                add(3)
-                add(1)
-            },
-        )
-
-        for (collection in collections) {
+        for (collection in collections()) {
             val expected = collection.toIntArray().also { it.sort() }
 
             val sorted = collection.toSortedIntArray()
@@ -90,4 +46,26 @@ class IntCollectionTest {
             assertFalse(collection.contains(2))
         }
     }
+
+    private fun collections() = listOf<IntCollection>(
+        IntArrayList().apply {
+            add(3)
+            add(1)
+            add(3)
+        },
+        IntHashSet().apply {
+            add(3)
+            add(1)
+            add(3)
+        },
+        IntArrayDeque().apply {
+            addLast(3)
+            addLast(1)
+            addLast(3)
+        },
+        IntSwapSet(4).apply {
+            add(3)
+            add(1)
+        },
+    )
 }

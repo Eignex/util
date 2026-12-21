@@ -67,6 +67,8 @@ class BinarySearchTest {
     fun `integer searches agree with a linear scan across range sizes`() {
         for (size in listOf(1, 2, 15, 16, 17, 31, 32, 33, 129)) {
             val values = IntArray(size) { it / 3 - 10 }
+            val offset = 1L shl 45
+            val wide = LongArray(size) { offset + values[it] }
             for (from in listOf(0, size / 2, size)) {
                 for (to in listOf(from, (from + size) / 2, size)) {
                     for (element in -11..(size / 3 - 9)) {
@@ -75,6 +77,7 @@ class BinarySearchTest {
                         assertEquals(expected, values.lowerBoundInt(element, from, to))
                         val search = if (expected < to && values[expected] == element) expected else -(expected + 1)
                         assertEquals(search, values.binarySearchInt(element, from, to))
+                        assertEquals(search, wide.binarySearchLong(offset + element, from, to))
                     }
                 }
             }

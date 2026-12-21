@@ -1,7 +1,7 @@
 package com.eignex.util.collections
 
-import com.eignex.util.arrays.binarySearchLong
 import com.eignex.util.arrays.emptyLongArray
+import com.eignex.util.arrays.lowerBoundLong
 import com.eignex.util.collections.internals.grownListCapacity
 
 /**
@@ -153,26 +153,13 @@ class LongArrayList(initialCapacity: Int = 0) : LongIndexedCollection {
     /** Sort the live elements in place; [descending] reverses the result. */
     fun sort(descending: Boolean = false) {
         data.sort(0, size)
-        if (descending) {
-            var lo = 0
-            var hi = size - 1
-            while (lo < hi) {
-                val t = data[lo]
-                data[lo] = data[hi]
-                data[hi] = t
-                lo++
-                hi--
-            }
-        }
+        if (descending) data.reverse(0, size)
     }
 
     /**
      * Index of the first element `>= element` in an ascending list, or [size] when none exists.
      */
-    fun lowerBound(element: Long): Int {
-        val idx = data.binarySearchLong(element, 0, size)
-        return if (idx >= 0) idx else -(idx + 1)
-    }
+    fun lowerBound(element: Long): Int = data.lowerBoundLong(element, 0, size)
 
     override fun forEach(action: LongConsumer) {
         forEach { action.accept(it) }
