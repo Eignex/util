@@ -32,6 +32,24 @@ class BigFraction private constructor(
     /** Whether this fraction is zero. */
     val isZero: Boolean get() = compact && smallNum == 0L
 
+    /** Whether this fraction is an integer (denominator equal to 1). */
+    val isInteger: Boolean get() = if (compact) smallDen == 1L else den.isOne
+
+    /** Returns the bit length of the reduced numerator's magnitude, or `0` for zero. */
+    fun numeratorBitLength(): Int = if (compact) longMagnitudeBitLength(smallNum) else num.magnitudeBitLength()
+
+    /** Returns the bit length of the reduced denominator. */
+    fun denominatorBitLength(): Int = if (compact) longMagnitudeBitLength(smallDen) else den.magnitudeBitLength()
+
+    /** Returns the larger of [numeratorBitLength] and [denominatorBitLength]. */
+    fun maxBitLength(): Int = maxOf(numeratorBitLength(), denominatorBitLength())
+
+    /** Returns the reduced numerator as a [Long], or `null` if it falls outside the [Long] range. */
+    fun numeratorLongOrNull(): Long? = if (compact) smallNum else if (num.fitsLong()) num.toLong() else null
+
+    /** Returns the reduced denominator as a [Long], or `null` if it falls outside the [Long] range. */
+    fun denominatorLongOrNull(): Long? = if (compact) smallDen else if (den.fitsLong()) den.toLong() else null
+
     /** Returns the exact integer value, or null for a non-integer or a value outside the Long range. */
     fun toLongExactOrNull(): Long? = if (smallDen == 1L) smallNum else null
 
@@ -258,12 +276,34 @@ class BigFraction private constructor(
             if (n == 0L) return ZERO
             if (d == 1L) return ofLong(n)
             val g = gcdMagnitude(n, d).toLong()
-            return BigFraction(n / g, d / g)
+            val nd = d / g
+            return if (nd == 1L) ofLong(n / g) else BigFraction(n / g, nd)
         }
 
         private fun reduced(n: BigInt, d: BigInt): BigFraction =
             if (n.fitsLong() && d.fitsLong()) BigFraction(n.toLong(), d.toLong())
             else BigFraction(n, d)
+
+        /** Returns the normalized fraction [num] / [den]. */
+        fun of(num: Long, den: Long): BigFraction {
+            require(den != 0L) { "zero denominator" }
+            if (num == 0L) return ZERO
+            if (den > 0L) return normalize(num, den)
+            if (den == Long.MIN_VALUE) {
+                if (num == Long.MIN_VALUE) return ONE
+                val g = gcdMagnitude(num, den)
+                if (g == 1uL) return BigFraction(bigIntOf(-num), BIG_ONE shl 63)
+                val d = (0x8000_0000_0000_0000uL / g).toLong()
+                return BigFraction(-(num / g.toLong()), d)
+            }
+            if (num == Long.MIN_VALUE) {
+                val d = -den
+                val g = gcdMagnitude(num, d)
+                if (g == 1uL) return BigFraction(BIG_ONE shl 63, if (d == 1L) BIG_ONE else bigIntOf(d))
+                return BigFraction((0x8000_0000_0000_0000uL / g).toLong(), (d.toULong() / g).toLong())
+            }
+            return normalize(-num, -den)
+        }
 
         /** Returns the normalized fraction [num] / [den]. */
         fun of(num: BigInt, den: BigInt): BigFraction {
@@ -306,6 +346,11 @@ class BigFraction private constructor(
             return BigFraction(bigIntOf(signed) shl e, BIG_ONE)
         }
     }
+}
+
+private fun longMagnitudeBitLength(value: Long): Int {
+    val magnitude = if (value < 0L) 0uL - value.toULong() else value.toULong()
+    return Long.SIZE_BITS - magnitude.countLeadingZeroBits()
 }
 
 // Both +1 and -1 have a one-bit magnitude.
