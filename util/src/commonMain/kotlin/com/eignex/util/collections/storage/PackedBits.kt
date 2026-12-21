@@ -60,22 +60,39 @@ object PackedBits {
         for (i in dst.indices) dst[i] = dst[i] xor src[i]
     }
 
-    /** Number of set bits across all words. */
-    fun popcount(bits: LongArray): Int = countSetBits(bits)
+    /**
+     * Number of set bits across all words.
+     * @throws ArithmeticException if the count exceeds [Int.MAX_VALUE].
+     */
+    fun popcount(bits: LongArray): Int {
+        if (bits.size <= Int.MAX_VALUE / Long.SIZE_BITS) return countSetBits(bits)
+        return checkedResult(bits.sumOf { it.countOneBits().toLong() })
+    }
 
-    /** Return the lowest set-bit index, or `-1` when [bits] is empty. */
+    /**
+     * Return the lowest set-bit index, or `-1` when no bits are set.
+     * @throws ArithmeticException if the index exceeds [Int.MAX_VALUE].
+     */
     fun firstSet(bits: LongArray): Int {
         for (w in bits.indices) {
-            if (bits[w] != 0L) return (w shl 6) + bits[w].countTrailingZeroBits()
+            if (bits[w] != 0L) return checkedResult((w.toLong() shl 6) + bits[w].countTrailingZeroBits())
         }
         return -1
     }
 
-    /** Return the highest set-bit index, or `-1` when [bits] is empty. */
+    /**
+     * Return the highest set-bit index, or `-1` when no bits are set.
+     * @throws ArithmeticException if the index exceeds [Int.MAX_VALUE].
+     */
     fun lastSet(bits: LongArray): Int {
         for (w in bits.indices.reversed()) {
-            if (bits[w] != 0L) return (w shl 6) + (63 - bits[w].countLeadingZeroBits())
+            if (bits[w] != 0L) return checkedResult((w.toLong() shl 6) + (63 - bits[w].countLeadingZeroBits()))
         }
         return -1
+    }
+
+    private fun checkedResult(value: Long): Int {
+        if (value > Int.MAX_VALUE) throw ArithmeticException("Packed bit result exceeds Int range: $value")
+        return value.toInt()
     }
 }

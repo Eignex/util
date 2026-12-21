@@ -7,6 +7,25 @@ import kotlin.test.assertFailsWith
 
 class SparseMatrixTest {
     @Test
+    fun `duplicate sums retain input order across column sizes and factories`() {
+        for (count in listOf(24, 25, 65)) {
+            val rows = IntArray(count) { if (it == 1 || it == 2 || it == 12) 0 else 1 }
+            val values = DoubleArray(count)
+            values[1] = -1e16
+            values[2] = 1e16
+            values[12] = 1.0
+            val column = rows.indices.map { rows[it] to values[it] }
+            val grouped = SparseMatrix.ofColumns(2, 2, listOf(column, column))
+            assertEquals(1.0, grouped[0, 0])
+            assertEquals(1.0, grouped[0, 1])
+            val triplets = SparseMatrix.ofTriplets(2, 1, rows, IntArray(count), values)
+            assertEquals(1.0, triplets[0, 0])
+            val buckets = SparseMatrix.fromColumnEntries(2, 1, intArrayOf(0, count), rows, values)
+            assertEquals(1.0, buckets[0, 0])
+        }
+    }
+
+    @Test
     fun `compacting duplicate rows preserves column boundaries when index arrays are shared`() {
         val indices = intArrayOf(0, 4, 4, 5, 5, 5)
         val matrix = SparseMatrix.fromColumnEntries(6, 5, indices, indices, doubleArrayOf(1.0, 2.0, 3.0, 4.0, 5.0))
