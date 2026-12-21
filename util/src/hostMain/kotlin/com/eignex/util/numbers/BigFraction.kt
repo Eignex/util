@@ -69,6 +69,11 @@ class BigFraction private constructor(
                 return smallNum.toDouble() / smallDen.toDouble()
             }
         }
+        return wideToDouble()
+    }
+
+    // Keep Native's division scratch space off the compact conversion path.
+    private fun wideToDouble(): Double {
         val num = num
         val den = den
         if (den.isOne) return num.toDouble()
