@@ -1084,6 +1084,52 @@ public final class com/eignex/util/numbers/CheckedLongOverflowExceptionKt {
 	public static final fun subExact (JJ)J
 }
 
+public final class com/eignex/util/numbers/CompensatedDoubleSum {
+	public fun <init> ()V
+	public final fun add (D)Z
+	public final fun clear ()V
+	public final fun copyFrom (Lcom/eignex/util/numbers/CompensatedDoubleSum;)V
+	public final fun getHi ()D
+	public final fun getLo ()D
+	public final fun getOverflowed ()Z
+	public final fun negatedResidual (D)D
+	public final fun residual (D)D
+	public final fun set (D)V
+	public final fun subtract (D)Z
+	public final fun value ()D
+}
+
+public final class com/eignex/util/numbers/ExactIntSum {
+	public fun <init> ()V
+	public final fun add (J)V
+	public final fun add (Lcom/eignex/util/numbers/ExactIntSum;)V
+	public final fun add (Ljava/math/BigInteger;)V
+	public final fun addDelta (JJJ)V
+	public final fun addDelta (Ljava/math/BigInteger;JJ)V
+	public final fun addProduct (JJ)V
+	public final fun addProduct (Ljava/math/BigInteger;J)V
+	public final fun clear ()V
+	public final fun compareTo (J)I
+	public final fun compareTo (Lcom/eignex/util/numbers/ExactIntSum;)I
+	public final fun compareTo (Ljava/math/BigInteger;)I
+	public final fun copyFrom (Lcom/eignex/util/numbers/ExactIntSum;)V
+	public final fun fitsLong ()Z
+	public final fun isZero ()Z
+	public final fun saturatedAbsLong ()J
+	public final fun set (J)V
+	public final fun set (Ljava/math/BigInteger;)V
+	public final fun signum ()I
+	public final fun subtract (J)V
+	public final fun subtract (Lcom/eignex/util/numbers/ExactIntSum;)V
+	public final fun subtract (Ljava/math/BigInteger;)V
+	public final fun subtractProduct (JJ)V
+	public final fun toBigInt ()Ljava/math/BigInteger;
+	public final fun toDouble ()D
+	public final fun toFraction ()Lcom/eignex/util/numbers/BigFraction;
+	public final fun toLong ()J
+	public final fun toLongSaturated ()J
+}
+
 public final class com/eignex/util/numbers/GreatestCommonDivisorKt {
 	public static final fun gcdMagnitude (JJ)J
 }
@@ -1096,6 +1142,7 @@ public final class com/eignex/util/numbers/Int128 {
 	public final fun ceilDivPow2 (I)Ljava/lang/Long;
 	public final fun clear ()V
 	public final fun copy ()Lcom/eignex/util/numbers/Int128;
+	public final fun copyFrom (Lcom/eignex/util/numbers/Int128;)V
 	public final fun divExactByLong (J)Ljava/lang/Long;
 	public final fun fitsLong ()Z
 	public final fun floorDivPositive (J)Ljava/lang/Long;
@@ -1103,8 +1150,14 @@ public final class com/eignex/util/numbers/Int128 {
 	public final fun getLo ()J
 	public final fun getOverflow ()Z
 	public final fun isNonNegative ()Z
+	public final fun setLong (J)V
 	public final fun shiftLeft (I)V
+	public final fun signum ()I
 	public final fun subtract (Lcom/eignex/util/numbers/Int128;)V
+	public final fun subtractLong (J)V
+	public final fun subtractProduct (JJ)V
+	public final fun toBigInt ()Ljava/math/BigInteger;
+	public final fun toDouble ()D
 	public final fun toLong ()J
 }
 

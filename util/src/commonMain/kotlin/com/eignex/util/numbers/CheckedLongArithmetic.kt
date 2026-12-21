@@ -21,6 +21,7 @@ internal inline fun checkedSub(a: Long, b: Long, overflow: () -> Nothing): Long 
 }
 
 internal inline fun checkedMul(a: Long, b: Long, overflow: () -> Nothing): Long {
+    if (((a xor (a shr 63)) or (b xor (b shr 63))) ushr 31 == 0L) return a * b
     if (a == 0L || b == 0L) return 0L
     val result = a * b
     return if (result / a != b || (a == -1L && b == Long.MIN_VALUE)) overflow() else result
