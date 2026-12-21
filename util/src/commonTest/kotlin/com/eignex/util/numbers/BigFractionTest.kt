@@ -256,6 +256,51 @@ class BigFractionTest {
         assertFailsWith<IllegalArgumentException> { BigFraction.of(1L, 0L) }
     }
 
+    @Test
+    fun `floor and ceil integer long and fraction helpers agree across compact and wide boundaries`() {
+        val cases = listOf(
+            BigFraction.ZERO,
+            BigFraction.ONE,
+            BigFraction.MINUS_ONE,
+            BigFraction.of(3L, 2L),
+            BigFraction.of(-3L, 2L),
+            BigFraction.of(4L, 2L),
+            BigFraction.of(-4L, 2L),
+            BigFraction.of(Long.MAX_VALUE, 1L),
+            BigFraction.of(Long.MIN_VALUE, 1L),
+            BigFraction.of(Long.MAX_VALUE, 2L),
+            BigFraction.of(Long.MIN_VALUE, 3L),
+            BigFraction.of(BIG_ONE, BIG_ONE shl 63),
+            BigFraction.of(-BIG_ONE, BIG_ONE shl 63),
+            BigFraction.of(BIG_ONE shl 63, bigIntOf(3)),
+            BigFraction.of(-(BIG_ONE shl 63) - BIG_ONE, BIG_ONE shl 63),
+            BigFraction.of((BIG_ONE shl 64) - BIG_ONE, BIG_TWO),
+            BigFraction.of(-(BIG_ONE shl 64) - BIG_ONE, BIG_TWO),
+            BigFraction.of((BIG_ONE shl 100) * (BIG_ONE shl 60) + BIG_ONE, BIG_ONE shl 60),
+            BigFraction.of(-((BIG_ONE shl 100) * (BIG_ONE shl 60) + BIG_ONE), BIG_ONE shl 60),
+        )
+        for (value in cases) {
+            val expectedFloor = floorDiv(value.num, value.den)
+            val expectedCeil = ceilDiv(value.num, value.den)
+
+            assertEquals(expectedFloor, value.floorInteger(), "$value floorInteger")
+            assertEquals(expectedCeil, value.ceilInteger(), "$value ceilInteger")
+            assertEquals(if (expectedFloor.fitsLong()) expectedFloor.toLong() else null, value.floorLongOrNull())
+            assertEquals(if (expectedCeil.fitsLong()) expectedCeil.toLong() else null, value.ceilLongOrNull())
+            assertEquals(BigFraction.of(expectedFloor, BIG_ONE), value.floor(), "$value floor")
+            assertEquals(BigFraction.of(expectedCeil, BIG_ONE), value.ceil(), "$value ceil")
+            assertEquals(value.floor().hashCode(), BigFraction.of(expectedFloor, BIG_ONE).hashCode())
+            assertEquals(value.ceil().hashCode(), BigFraction.of(expectedCeil, BIG_ONE).hashCode())
+        }
+        assertSame(BigFraction.ZERO, BigFraction.of(1L, 2L).floor())
+        assertSame(BigFraction.ONE, BigFraction.of(1L, 2L).ceil())
+        assertSame(BigFraction.MINUS_ONE, BigFraction.of(-1L, 2L).floor())
+        assertSame(BigFraction.ZERO, BigFraction.of(-1L, 2L).ceil())
+        val exactWide = BigFraction.of(BIG_ONE shl 80, BIG_ONE)
+        assertSame(exactWide, exactWide.floor())
+        assertSame(exactWide, exactWide.ceil())
+    }
+
     private val fractionSamples = listOf(
         BigFraction.ZERO, BigFraction.ONE, BigFraction.MINUS_ONE, q(-6, 1), q(1, 2), q(-3, 4), q(5, 12),
         q(7, 18), q(6, 35), q(-10, 21), q(1, 1024), checkNotNull(BigFraction.ofDouble(0.1)),
