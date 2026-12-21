@@ -24,15 +24,46 @@ class Int128 {
         overflow = false
     }
 
+    /** Set to the signed 64-bit [v] and clear [overflow]. */
+    fun setLong(v: Long) {
+        hi = v shr 63
+        lo = v
+        overflow = false
+    }
+
+    /** Copy the value and [overflow] latch of [other] into this accumulator. */
+    fun copyFrom(other: Int128) {
+        hi = other.hi
+        lo = other.lo
+        overflow = other.overflow
+    }
+
+    internal fun setRaw(high: Long, low: Long) {
+        hi = high
+        lo = low
+        overflow = false
+    }
+
     /** Add the signed 64-bit [v]. */
     fun addLong(v: Long) {
         add128(v shr 63, v)
+    }
+
+    /** Subtract the signed 64-bit [v]. */
+    fun subtractLong(v: Long) {
+        sub128(v shr 63, v)
     }
 
     /** Add the exact 128-bit product `a · b` of two signed 64-bit integers. */
     fun addProduct(a: Long, b: Long) {
         if (a == 0L || b == 0L) return
         add128(multiplyHigh(a, b), a * b)
+    }
+
+    /** Subtract the exact 128-bit product `a · b` of two signed 64-bit integers. */
+    fun subtractProduct(a: Long, b: Long) {
+        if (a == 0L || b == 0L) return
+        sub128(multiplyHigh(a, b), a * b)
     }
 
     private fun add128(bHi: Long, bLo: Long) {
@@ -45,6 +76,17 @@ class Int128 {
         hi = newHi
     }
 
+    // Subtract directly: the minimum signed value has no representable negation.
+    private fun sub128(bHi: Long, bLo: Long) {
+        val newLo = lo - bLo
+        val borrow = if (lo.toULong() < bLo.toULong()) 1L else 0L
+        val oldHi = hi
+        val newHi = oldHi - bHi - borrow
+        if (((oldHi xor bHi) and (oldHi xor newHi)) < 0L) overflow = true
+        lo = newLo
+        hi = newHi
+    }
+
     /** Add another 128-bit value (propagating its [overflow] latch). */
     fun add(other: Int128) {
         add128(other.hi, other.lo)
@@ -53,14 +95,7 @@ class Int128 {
 
     /** Subtract another 128-bit value (propagating its [overflow] latch). */
     fun subtract(other: Int128) {
-        // Subtract directly: the minimum signed value has no representable negation.
-        val newLo = lo - other.lo
-        val borrow = if (lo.toULong() < other.lo.toULong()) 1L else 0L
-        val oldHi = hi
-        val newHi = oldHi - other.hi - borrow
-        if (((oldHi xor other.hi) and (oldHi xor newHi)) < 0L) overflow = true
-        lo = newLo
-        hi = newHi
+        sub128(other.hi, other.lo)
         if (other.overflow) overflow = true
     }
 
@@ -92,6 +127,77 @@ class Int128 {
 
     /** The value as a `Long`; valid only when [fitsLong]. */
     fun toLong(): Long = lo
+
+    /** `-1`, `0`, or `1` as this value is negative, zero, or positive; valid only when [overflow] is false. */
+    fun signum(): Int = when {
+        hi < 0L -> -1
+        hi == 0L && lo == 0L -> 0
+        else -> 1
+    }
+
+    /**
+     * The exact value as a [BigInt].
+     *
+     * @throws ArithmeticException when [overflow] is true.
+     */
+    fun toBigInt(): BigInt {
+        if (overflow) throw ArithmeticException("Int128 overflow")
+        if (fitsLong()) return bigIntOf(lo)
+        return rawInt128ToBigInt(hi, lo)
+    }
+
+    /**
+     * The [Double] nearest to this value, ties to even, or [Double.NaN] when [overflow] is true.
+     */
+    fun toDouble(): Double {
+        if (overflow) return Double.NaN
+        if (fitsLong()) return lo.toDouble()
+        val negative = hi < 0L
+        val uHi: ULong
+        val uLo: ULong
+        if (negative) {
+            uLo = 0uL - lo.toULong()
+            val borrow = if (lo != 0L) 1uL else 0uL
+            uHi = hi.toULong().inv() + (1uL - borrow)
+        } else {
+            uLo = lo.toULong()
+            uHi = hi.toULong()
+        }
+        if (uHi == 0uL) {
+            val mag = uLo.toDouble()
+            return if (negative) -mag else mag
+        }
+        val bits = 128 - uHi.countLeadingZeroBits()
+        val shift = bits - 53
+        var significand: ULong
+        val roundBit: Boolean
+        val sticky: Boolean
+        if (shift >= 64) {
+            val k = shift - 64
+            significand = uHi shr k
+            roundBit = if (k == 0) (uLo shr 63) != 0uL else ((uHi shr (k - 1)) and 1uL) != 0uL
+            sticky = if (k == 0) {
+                (uLo shl 1) != 0uL
+            } else {
+                uLo != 0uL || (k > 1 && (uHi shl (65 - k)) != 0uL)
+            }
+        } else {
+            significand = (uHi shl (64 - shift)) or (uLo shr shift)
+            roundBit = ((uLo shr (shift - 1)) and 1uL) != 0uL
+            sticky = (uLo shl (65 - shift)) != 0uL
+        }
+        var exponent = bits - 1
+        if (roundBit && (sticky || (significand and 1uL) != 0uL)) {
+            significand++
+            if (significand == (1uL shl 53)) {
+                significand = significand shr 1
+                exponent++
+            }
+        }
+        val signBits = if (negative) Long.MIN_VALUE else 0L
+        val ieeeBits = ((exponent + 1023).toLong() shl 52) + (significand.toLong() - (1L shl 52))
+        return Double.fromBits(signBits or ieeeBits)
+    }
 
     /**
      * `⌈ value / 2^k ⌉` as a `Long`, or null when [overflow] is true or the quotient does not fit.
