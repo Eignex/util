@@ -2,10 +2,29 @@
 
 package com.eignex.util.numbers
 
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class Int128DivisionTest {
+    @Test
+    fun `both product words agree with arbitrary precision across signs and half word carries`() {
+        fun checkProduct(a: Long, b: Long) {
+            val product = Int128().apply { addProduct(a, b) }
+            val actual = (bigIntOf(product.hi) shl 64) + bigIntOf(product.lo.toULong())
+            assertEquals(bigIntOf(a) * bigIntOf(b), actual, "$a * $b")
+        }
+
+        val split = 1L shl 32
+        val limits = longArrayOf(
+            Long.MIN_VALUE, Long.MIN_VALUE + 1, -split - 1, -split, -1, 0, 1,
+            split - 1, split, split + 1, Long.MAX_VALUE,
+        )
+        for (a in limits) for (b in limits) checkProduct(a, b)
+        val random = Random(128)
+        repeat(1_000) { checkProduct(random.nextLong(), random.nextLong()) }
+    }
+
     @Test
     fun `division agrees with arbitrary precision across signs remainders and Long limits`() {
         val operands = longArrayOf(Long.MIN_VALUE, Long.MIN_VALUE + 1, -3, -1, 0, 1, 3, Long.MAX_VALUE)

@@ -9,6 +9,25 @@ import kotlin.test.assertNull
 
 class CompactBigFractionTest {
     @Test
+    fun `overflowing comparison preserves a one unit difference and signed limits`() {
+        fun fraction(n: Long, d: Long) = BigFraction.of(bigIntOf(n), bigIntOf(d))
+        fun assertLess(a: BigFraction, b: BigFraction) {
+            assertEquals(-1, a.compareTo(b))
+            assertEquals(1, b.compareTo(a))
+        }
+
+        // The two products differ by one even though both occupy 126 bits.
+        val m = Long.MAX_VALUE
+        val a = fraction(m - 2, m - 1)
+        val b = fraction(m - 1, m)
+        assertLess(a, b)
+        assertLess(b.negated(), a.negated())
+        assertLess(fraction(Long.MIN_VALUE, m), BigFraction.MINUS_ONE)
+        assertLess(fraction(Long.MIN_VALUE, 3), fraction(-1, 2))
+        assertLess(fraction(1, 2), fraction(m, 3))
+    }
+
+    @Test
     fun `exact Long projection accepts only normalized integers in range`() {
         for (n in listOf(Long.MIN_VALUE, -1L, 0L, 1L, Long.MAX_VALUE)) {
             assertEquals(n, BigFraction.ofLong(n).toLongExactOrNull())
