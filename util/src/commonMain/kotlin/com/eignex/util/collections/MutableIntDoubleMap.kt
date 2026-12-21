@@ -43,12 +43,7 @@ class MutableIntDoubleMap(initialCapacity: Int = 8) : IntKeyed {
             values[it] = value
             return
         }
-        checkTableInsertion(size)
-        used[slot] = true
-        keys[slot] = key
-        values[slot] = value
-        size++
-        if (size * 2 > keys.size) grow()
+        insert(slot, key, value)
     }
 
     /** Add [delta] to the value at [key] (treating an absent key as `0.0`) and return the new value. */
@@ -59,12 +54,7 @@ class MutableIntDoubleMap(initialCapacity: Int = 8) : IntKeyed {
             return updated
         }
         val updated = 0.0 + delta
-        checkTableInsertion(size)
-        used[slot] = true
-        keys[slot] = key
-        values[slot] = updated
-        size++
-        if (size * 2 > keys.size) grow()
+        insert(slot, key, updated)
         return updated
     }
 
@@ -120,6 +110,15 @@ class MutableIntDoubleMap(initialCapacity: Int = 8) : IntKeyed {
     @PublishedApi internal val valuesInternal: DoubleArray get() = values
 
     @PublishedApi internal val usedInternal: BooleanArray get() = used
+
+    private fun insert(slot: Int, key: Int, value: Double) {
+        checkTableInsertion(size)
+        used[slot] = true
+        keys[slot] = key
+        values[slot] = value
+        size++
+        if (size * 2 > keys.size) grow()
+    }
 
     private fun deleteSlot(start: Int) {
         deleteIntKeySlot(keys, used, mask, start, { from, to -> values[to] = values[from] }, {})

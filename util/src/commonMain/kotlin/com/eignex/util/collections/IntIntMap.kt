@@ -1,10 +1,9 @@
 package com.eignex.util.collections
 
-import com.eignex.util.arrays.emptyBooleanArray
 import com.eignex.util.arrays.emptyIntArray
-import com.eignex.util.collections.internals.findIntKey
-import com.eignex.util.collections.internals.intKeySlot
-import com.eignex.util.collections.internals.openAddressingCapacity
+import com.eignex.util.collections.internals.buildIntKeyMap
+import com.eignex.util.collections.internals.forEachImmutableIntKey
+import com.eignex.util.collections.internals.immutableIntKeySlot
 
 /**
  * Read-only primitive Int-to-Int map. [build] selects a dense offset array or sparse
@@ -20,32 +19,17 @@ class IntIntMap private constructor(
 ) : IntIntLookup {
     override fun containsKey(key: Int): Boolean = contains(key)
 
-    override fun forEachKey(action: IntConsumer) {
-        for (slot in present.indices) {
-            if (present[slot]) action.accept(if (keys.isEmpty()) minKey + slot else keys[slot])
-        }
-    }
+    override fun forEachKey(action: IntConsumer) = forEachImmutableIntKey(minKey, keys, present, action)
 
     /** Return the value for [key], or the configured absent value when missing. */
     operator fun get(key: Int): Int = getOrDefault(key, absent)
 
     /** Whether [key] is present, independently of the stored payload. */
-    fun contains(key: Int): Boolean {
-        if (keys.isEmpty()) {
-            val index = key.toLong() - minKey
-            return index >= 0L && index < present.size && present[index.toInt()]
-        }
-        findIntKey(keys, present, keys.size - 1, key) { return true }
-        return false
-    }
+    fun contains(key: Int): Boolean = immutableIntKeySlot(minKey, keys, present, key) >= 0
 
     override fun getOrDefault(key: Int, default: Int): Int {
-        if (keys.isEmpty()) {
-            val index = key.toLong() - minKey
-            return if (index >= 0L && index < values.size && present[index.toInt()]) values[index.toInt()] else default
-        }
-        findIntKey(keys, present, keys.size - 1, key) { return values[it] }
-        return default
+        val slot = immutableIntKeySlot(minKey, keys, present, key)
+        return if (slot >= 0) values[slot] else default
     }
 
     /** Factories for immutable primitive maps. */
@@ -56,45 +40,13 @@ class IntIntMap private constructor(
          */
         fun build(keys: IntArray, values: IntArray, absent: Int = 0, denseThreshold: Int = 4): IntIntMap {
             require(keys.size == values.size) { "keys/values length mismatch" }
-            if (keys.isEmpty()) return IntIntMap(0, emptyIntArray(), emptyIntArray(), emptyBooleanArray(), absent, 0)
-            var lo = keys[0]
-            var hi = keys[0]
-            for (k in keys) {
-                if (k < lo) lo = k
-                if (k > hi) hi = k
+            return buildIntKeyMap(
+                keys, denseThreshold,
+                allocate = { if (it == 0) emptyIntArray() else IntArray(it) },
+                store = { stored, slot, source -> stored[slot] = values[source] },
+            ) { minKey, storedKeys, storedValues, present, size ->
+                IntIntMap(minKey, storedKeys, storedValues, present, absent, size)
             }
-            // Widen before subtracting to avoid Int overflow across the full key range.
-            val range = hi.toLong() - lo.toLong() + 1
-            return if (range <= Int.MAX_VALUE && range <= denseThreshold.toLong() * keys.size) {
-                val arr = IntArray(range.toInt())
-                val present = BooleanArray(arr.size)
-                var size = keys.size
-                for (i in keys.indices) {
-                    val index = keys[i] - lo
-                    arr[index] = values[i]
-                    if (present[index]) size--
-                    present[index] = true
-                }
-                IntIntMap(lo, emptyIntArray(), arr, present, absent, size)
-            } else {
-                buildSparse(keys, values, absent)
-            }
-        }
-
-        private fun buildSparse(keys: IntArray, values: IntArray, absent: Int): IntIntMap {
-            val capacity = openAddressingCapacity(keys.size)
-            val storedKeys = IntArray(capacity)
-            val storedValues = IntArray(capacity)
-            val present = BooleanArray(capacity)
-            val mask = capacity - 1
-            var size = keys.size
-            for (i in keys.indices) {
-                val index = intKeySlot(storedKeys, present, mask, keys[i]) { size-- }
-                storedKeys[index] = keys[i]
-                storedValues[index] = values[i]
-                present[index] = true
-            }
-            return IntIntMap(0, storedKeys, storedValues, present, absent, size)
         }
     }
 }

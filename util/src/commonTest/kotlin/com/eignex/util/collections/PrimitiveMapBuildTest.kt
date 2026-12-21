@@ -6,6 +6,28 @@ import kotlin.test.assertEquals
 
 class PrimitiveMapBuildTest {
     @Test
+    fun `dense threshold and adjacent sparse ranges handle keys near both endpoints`() {
+        for (span in listOf(6, 7)) {
+            for (lo in listOf(Int.MIN_VALUE, Int.MAX_VALUE - (span - 1))) {
+                val hi = lo + (span - 1)
+                val keys = intArrayOf(hi, lo, hi)
+                val ints = IntIntMap.build(keys, intArrayOf(7, 3, 0), denseThreshold = 2)
+                val longs = IntLongMap.build(keys, longArrayOf(7L, Long.MIN_VALUE, 0L), denseThreshold = 2)
+                assertEquals(2, ints.size)
+                assertEquals(2, longs.size)
+                assertEquals(3, ints[lo])
+                assertEquals(Long.MIN_VALUE, longs[lo])
+                assertEquals(0, ints.getOrDefault(hi, -1))
+                assertEquals(0L, longs.getOrDefault(hi, -1L))
+                for (missing in intArrayOf(lo + 1, lo.inv())) {
+                    assertEquals(-1, ints.getOrDefault(missing, -1))
+                    assertEquals(-1L, longs.getOrDefault(missing, -1L))
+                }
+            }
+        }
+    }
+
+    @Test
     fun `sparse builds retain duplicate updates through a wrapped collision chain`() {
         // Six input entries select 16 slots; these keys all start in the final slot.
         val colliding = (0..512).filter { fibonacciHash(it) and 15 == 15 }.take(4)
