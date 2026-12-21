@@ -4,9 +4,12 @@ package com.eignex.util.numbers
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class BigFractionTest {
     @Test
@@ -179,6 +182,78 @@ class BigFractionTest {
         assertEquals(whole, below.ceilInteger())
         assertEquals(-whole, above.negated().ceilInteger())
         assertEquals(-whole + BIG_ONE, below.negated().ceilInteger())
+    }
+
+    @Test
+    fun `compact bit lengths and integer predicates should match big components across boundaries`() {
+        val cases = listOf(
+            BigFraction.ZERO,
+            BigFraction.ONE,
+            BigFraction.MINUS_ONE,
+            BigFraction.of(3L, 4L),
+            BigFraction.of(-4L, 5L),
+            BigFraction.of(Long.MAX_VALUE, 1L),
+            BigFraction.of(Long.MIN_VALUE, 1L),
+            BigFraction.of(Long.MIN_VALUE, 3L),
+            BigFraction.of(1L, Long.MAX_VALUE),
+            BigFraction.of(BIG_ONE shl 70, BIG_ONE),
+            BigFraction.of(-(BIG_ONE shl 70), bigIntOf(3)),
+            BigFraction.of(bigIntOf(3), BIG_ONE shl 70),
+            BigFraction.of(BIG_ONE shl 90, (BIG_ONE shl 70) + BIG_ONE),
+        )
+        for (value in cases) {
+            val expectedNumBits = value.num.magnitudeBitLength()
+            val expectedDenBits = value.den.magnitudeBitLength()
+
+            assertEquals(expectedNumBits, value.numeratorBitLength(), "$value num bits")
+            assertEquals(expectedDenBits, value.denominatorBitLength(), "$value den bits")
+            assertEquals(maxOf(expectedNumBits, expectedDenBits), value.maxBitLength(), "$value max bits")
+            assertEquals(value.den == BIG_ONE, value.isInteger, "$value isInteger")
+            val expectedNumLong = if (value.num.fitsLong()) value.num.toLong() else null
+            val expectedDenLong = if (value.den.fitsLong()) value.den.toLong() else null
+            assertEquals(expectedNumLong, value.numeratorLongOrNull(), "$value num long")
+            assertEquals(expectedDenLong, value.denominatorLongOrNull(), "$value den long")
+        }
+        assertTrue(BigFraction.of(BIG_ONE shl 70, BIG_ONE).isInteger)
+        assertFalse(BigFraction.of(BIG_ONE shl 70, bigIntOf(3)).isInteger)
+    }
+
+    @Test
+    fun `long pair factory should normalize signs common factors and Long min boundaries`() {
+        val pairs = listOf(
+            0L to 5L,
+            0L to Long.MIN_VALUE,
+            3L to 3L,
+            -3L to 3L,
+            21L to -33L,
+            -21L to -33L,
+            Long.MIN_VALUE to 1L,
+            Long.MIN_VALUE to 2L,
+            Long.MIN_VALUE to 3L,
+            Long.MIN_VALUE to -1L,
+            Long.MIN_VALUE to -2L,
+            Long.MIN_VALUE to -3L,
+            Long.MIN_VALUE to Long.MIN_VALUE,
+            Long.MIN_VALUE / 2L to Long.MIN_VALUE,
+            1L to Long.MIN_VALUE,
+            -1L to Long.MIN_VALUE,
+            2L to Long.MIN_VALUE,
+            -2L to Long.MIN_VALUE,
+            Long.MAX_VALUE to Long.MIN_VALUE,
+            -Long.MAX_VALUE to Long.MIN_VALUE,
+        )
+        for ((n, d) in pairs) {
+            val actual = BigFraction.of(n, d)
+            val expected = BigFraction.of(bigIntOf(n), bigIntOf(d))
+
+            assertEquals(expected, actual, "$n/$d")
+            assertEquals(expected.num, actual.num, "$n/$d num")
+            assertEquals(expected.den, actual.den, "$n/$d den")
+        }
+        assertSame(BigFraction.ONE, BigFraction.of(3L, 3L))
+        assertSame(BigFraction.MINUS_ONE, BigFraction.of(-3L, 3L))
+        assertSame(BigFraction.ONE, BigFraction.of(Long.MIN_VALUE, Long.MIN_VALUE))
+        assertFailsWith<IllegalArgumentException> { BigFraction.of(1L, 0L) }
     }
 
     private val fractionSamples = listOf(
