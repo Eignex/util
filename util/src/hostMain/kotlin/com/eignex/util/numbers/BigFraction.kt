@@ -69,6 +69,11 @@ class BigFraction private constructor(
                 return smallNum.toDouble() / smallDen.toDouble()
             }
         }
+        return wideToDouble()
+    }
+
+    // Keep Native's division scratch space off the compact conversion path.
+    private fun wideToDouble(): Double {
         val num = num
         val den = den
         if (den.isOne) return num.toDouble()
@@ -303,7 +308,7 @@ class BigFraction private constructor(
     }
 }
 
-// Native BigInt equality goes through a generic comparison, which costs more than the arithmetic it would skip.
+// Both +1 and -1 have a one-bit magnitude.
 private val BigInt.isUnit: Boolean get() = magnitudeBitLength() == 1
 
 private val BigInt.isOne: Boolean get() = signum() > 0 && magnitudeBitLength() == 1
