@@ -38,6 +38,9 @@ kotlin {
 
     applyDefaultHierarchyTemplate()
     sourceSets {
+        val nonJvmMain = create("nonJvmMain") { dependsOn(commonMain.get()) }
+        nativeMain.get().dependsOn(nonJvmMain)
+
         val hostMain = create("hostMain") { dependsOn(commonMain.get()) }
         jvmMain.get().dependsOn(hostMain)
         nativeMain.get().dependsOn(hostMain)
@@ -54,7 +57,7 @@ kotlin {
         linuxMain.get().dependsOn(posixMain)
         if (fullTargets) {
             appleMain.get().dependsOn(posixMain)
-            val singleThreadMain = create("singleThreadMain") { dependsOn(commonMain.get()) }
+            val singleThreadMain = create("singleThreadMain") { dependsOn(nonJvmMain) }
             jsMain.get().dependsOn(singleThreadMain)
             wasmJsMain.get().dependsOn(singleThreadMain)
             wasmWasiMain.get().dependsOn(singleThreadMain)

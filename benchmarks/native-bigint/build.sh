@@ -18,9 +18,17 @@ for arm in "$@"; do
     src=$(mktemp -d "$PWD/$arm.XXXXXXXX")
     revision=$(git -C "$root" rev-parse --verify "$ref^{commit}")
     ns=kotlin/com/eignex/util/numbers
-    git -C "$root" archive "$revision" util/src/{hostMain,nativeMain,commonMain}/"$ns" | tar -x -C "$src"
+    # Older revisions put the API in hostMain and the implementation in nativeMain.
+    git -C "$root" archive "$revision" util/src | tar -x -C "$src"
+    common=("$src"/util/src/commonMain/"$ns"/*.kt)
+    if [[ -d "$src/util/src/nonJvmMain/$ns" ]]; then
+        platform=("$src"/util/src/nonJvmMain/"$ns"/*.kt)
+    else
+        common+=("$src"/util/src/hostMain/"$ns"/*.kt)
+        platform=("$src"/util/src/nativeMain/"$ns"/*.kt)
+    fi
     extra=()
-    if grep -q '^import com\.ionspin\.' "$src"/util/src/nativeMain/"$ns"/*.kt; then
+    if grep -q '^import com\.ionspin\.' "${platform[@]}"; then
         klib=${IONSPIN_KLIB:-${ionspin[0]}}
         if [[ ! -f $klib ]]; then
             echo "Set IONSPIN_KLIB to the Linux x64 bignum 0.3.10 KLIB." >&2
@@ -28,10 +36,9 @@ for arm in "$@"; do
         fi
         extra=(-library "$klib")
     fi
-    common=("$src"/util/src/commonMain/"$ns"/*.kt "$src"/util/src/hostMain/"$ns"/*.kt)
     "$compiler" -opt -Xmulti-platform -Xexpect-actual-classes \
         "-Xcommon-sources=$(IFS=,; echo "${common[*]}")" "${extra[@]}" \
-        "${common[@]}" "$src"/util/src/nativeMain/"$ns"/*.kt "$here/Bench.kt" -o "$src/$arm"
+        "${common[@]}" "${platform[@]}" "$here/Bench.kt" -o "$src/$arm"
     mv "$src/$arm.kexe" "$arm.kexe"
     echo "$revision" > "$arm.ref"
 done
