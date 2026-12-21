@@ -7,6 +7,19 @@ import kotlin.test.assertFailsWith
 
 class SparseMatrixTest {
     @Test
+    fun `compaction preserves empty columns and stored zeros after earlier duplicates`() {
+        val rows = intArrayOf(2, 2, 1, 0, 1, 1)
+        val values = doubleArrayOf(3.0, -3.0, -1e16, -0.0, 1e16, 1.0)
+        val expected = SparseMatrix.wrap(
+            3, 3, intArrayOf(0, 1, 1, 3), intArrayOf(2, 0, 1), doubleArrayOf(0.0, -0.0, 1.0),
+        )
+        val entries = rows.indices.map { rows[it] to values[it] }
+        assertEquals(expected, SparseMatrix.ofColumns(3, 3, listOf(entries.take(2), emptyList(), entries.drop(2))))
+        assertEquals(expected, SparseMatrix.ofTriplets(3, 3, rows, intArrayOf(0, 0, 2, 2, 2, 2), values))
+        assertEquals(expected, SparseMatrix.fromColumnEntries(3, 3, intArrayOf(0, 2, 2, 6), rows, values))
+    }
+
+    @Test
     fun `duplicate sums retain input order across column sizes and factories`() {
         for (count in listOf(24, 25, 65)) {
             val rows = IntArray(count) { if (it == 1 || it == 2 || it == 12) 0 else 1 }

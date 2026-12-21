@@ -267,18 +267,7 @@ class SparseMatrix private constructor(
                     values[out] = value
                     out++
                 }
-                sorter.sort(rowIndices, values, start, out)
-                var write = start
-                var read = start
-                while (read < out) {
-                    val row = rowIndices[read]
-                    var sum = values[read++]
-                    while (read < out && rowIndices[read] == row) sum += values[read++]
-                    rowIndices[write] = row
-                    values[write] = sum
-                    write++
-                }
-                out = write
+                out = sorter.compact(rowIndices, values, start, out, start)
                 colPointers[j + 1] = out
             }
             return SparseMatrix(
@@ -351,16 +340,7 @@ class SparseMatrix private constructor(
             for (j in 0 until cols) {
                 val start = colPointers[j]
                 val end = colPointers[j + 1]
-                sorter.sort(rowIndices, values, start, end)
-                var k = start
-                while (k < end) {
-                    val row = rowIndices[k]
-                    var sum = values[k++]
-                    while (k < end && rowIndices[k] == row) sum += values[k++]
-                    rowIndices[out] = row
-                    values[out] = sum
-                    out++
-                }
+                out = sorter.compact(rowIndices, values, start, end, out)
                 outPointers[j + 1] = out
             }
             return SparseMatrix(
@@ -378,7 +358,23 @@ class SparseMatrix private constructor(
             private var order = IntArray(0)
             private var scratch = IntArray(0)
 
-            fun sort(rows: IntArray, values: DoubleArray, start: Int, end: Int) {
+            // Earlier columns may have shrunk, so the destination can precede this column.
+            fun compact(rows: IntArray, values: DoubleArray, start: Int, end: Int, destination: Int): Int {
+                sort(rows, values, start, end)
+                var read = start
+                var write = destination
+                while (read < end) {
+                    val row = rows[read]
+                    var sum = values[read++]
+                    while (read < end && rows[read] == row) sum += values[read++]
+                    rows[write] = row
+                    values[write] = sum
+                    write++
+                }
+                return write
+            }
+
+            private fun sort(rows: IntArray, values: DoubleArray, start: Int, end: Int) {
                 val count = end - start
                 if (count <= 1) return
                 if (count <= INSERTION_SORT_LIMIT) return insertionSort(rows, values, start, end)
