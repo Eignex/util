@@ -63,6 +63,21 @@ class BigFraction private constructor(
         return reduced(-num, den)
     }
 
+    /** Returns the greatest integer less than or equal to this fraction. */
+    fun floorInteger(): BigInt {
+        if (compact) {
+            if (smallDen == 1L) return num
+            val quotient = smallNum / smallDen
+            return bigIntOf(if (smallNum < 0) quotient - 1 else quotient)
+        }
+        val num = num
+        val den = den
+        if (den.isOne) return num
+        // A reduced fraction with denominator greater than one cannot divide evenly.
+        val quotient = num / den
+        return if (num.signum() < 0) quotient - BIG_ONE else quotient
+    }
+
     /** Returns the least integer greater than or equal to this fraction. */
     fun ceilInteger(): BigInt {
         if (compact) {
@@ -76,6 +91,48 @@ class BigFraction private constructor(
         // A reduced fraction with denominator greater than one cannot divide evenly.
         val quotient = num / den
         return if (num.signum() > 0) quotient + BIG_ONE else quotient
+    }
+
+    /** Returns the greatest integer less than or equal to this fraction as a [Long], or `null` if out of range. */
+    fun floorLongOrNull(): Long? {
+        if (compact) {
+            if (smallDen == 1L) return smallNum
+            val quotient = smallNum / smallDen
+            return if (smallNum < 0) quotient - 1 else quotient
+        }
+        val result = floorInteger()
+        return if (result.fitsLong()) result.toLong() else null
+    }
+
+    /** Returns the least integer greater than or equal to this fraction as a [Long], or `null` if out of range. */
+    fun ceilLongOrNull(): Long? {
+        if (compact) {
+            if (smallDen == 1L) return smallNum
+            val quotient = smallNum / smallDen
+            return if (smallNum > 0) quotient + 1 else quotient
+        }
+        val result = ceilInteger()
+        return if (result.fitsLong()) result.toLong() else null
+    }
+
+    /** Returns the greatest integer less than or equal to this fraction as a [BigFraction]. */
+    fun floor(): BigFraction {
+        if (isInteger) return this
+        if (compact) {
+            val quotient = smallNum / smallDen
+            return ofLong(if (smallNum < 0) quotient - 1 else quotient)
+        }
+        return ofInteger(floorInteger())
+    }
+
+    /** Returns the least integer greater than or equal to this fraction as a [BigFraction]. */
+    fun ceil(): BigFraction {
+        if (isInteger) return this
+        if (compact) {
+            val quotient = smallNum / smallDen
+            return ofLong(if (smallNum > 0) quotient + 1 else quotient)
+        }
+        return ofInteger(ceilInteger())
     }
 
     /** Returns the nearest [Double], rounding ties to even. */
@@ -279,6 +336,9 @@ class BigFraction private constructor(
             val nd = d / g
             return if (nd == 1L) ofLong(n / g) else BigFraction(n / g, nd)
         }
+
+        private fun ofInteger(value: BigInt): BigFraction =
+            if (value.fitsLong()) ofLong(value.toLong()) else BigFraction(value, BIG_ONE)
 
         private fun reduced(n: BigInt, d: BigInt): BigFraction =
             if (n.fitsLong() && d.fitsLong()) BigFraction(n.toLong(), d.toLong())

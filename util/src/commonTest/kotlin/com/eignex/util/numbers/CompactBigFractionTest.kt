@@ -92,7 +92,10 @@ class CompactBigFractionTest {
             assertReduced(left - right, denominator, a - b)
             assertReduced(a.num * b.num, denominator, a * b)
             assertEquals(left.compareTo(right).compareTo(0), a.compareTo(b).compareTo(0))
+            assertEquals(floorDiv(a.num, a.den), a.floorInteger())
             assertEquals(ceilDiv(a.num, a.den), a.ceilInteger())
+            assertEquals(BigFraction.of(floorDiv(a.num, a.den), BIG_ONE), a.floor())
+            assertEquals(BigFraction.of(ceilDiv(a.num, a.den), BIG_ONE), a.ceil())
             if (!a.isZero) assertEquals(a, a.reciprocal().reciprocal())
         }
     }

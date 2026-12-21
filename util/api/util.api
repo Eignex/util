@@ -1004,11 +1004,16 @@ public final class com/eignex/util/linalg/VectorKt {
 
 public final class com/eignex/util/numbers/BigFraction {
 	public static final field Companion Lcom/eignex/util/numbers/BigFraction$Companion;
+	public final fun ceil ()Lcom/eignex/util/numbers/BigFraction;
 	public final fun ceilInteger ()Ljava/math/BigInteger;
+	public final fun ceilLongOrNull ()Ljava/lang/Long;
 	public final fun compareTo (Lcom/eignex/util/numbers/BigFraction;)I
 	public final fun denominatorBitLength ()I
 	public final fun denominatorLongOrNull ()Ljava/lang/Long;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun floor ()Lcom/eignex/util/numbers/BigFraction;
+	public final fun floorInteger ()Ljava/math/BigInteger;
+	public final fun floorLongOrNull ()Ljava/lang/Long;
 	public final fun getDen ()Ljava/math/BigInteger;
 	public final fun getNum ()Ljava/math/BigInteger;
 	public fun hashCode ()I
