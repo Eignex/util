@@ -23,7 +23,6 @@ class LongArrayListTest {
         assertEquals(3, list.lowerBound(Long.MAX_VALUE))
     }
 
-
     @Test
     fun `range and list appends copy only live values even across self growth`() {
         val list = LongArrayList(2)
