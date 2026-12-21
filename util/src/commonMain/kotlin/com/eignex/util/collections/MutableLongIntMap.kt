@@ -50,12 +50,7 @@ class MutableLongIntMap(initialCapacity: Int = 8) : LongKeyed {
             values[it] = value
             return
         }
-        checkTableInsertion(size)
-        used[slot] = true
-        keys[slot] = key
-        values[slot] = value
-        size++
-        if (size * 2 > keys.size) grow()
+        insert(slot, key, value)
     }
 
     /**
@@ -67,12 +62,7 @@ class MutableLongIntMap(initialCapacity: Int = 8) : LongKeyed {
             values[it] = updated
             return updated
         }
-        checkTableInsertion(size)
-        used[slot] = true
-        keys[slot] = key
-        values[slot] = delta
-        size++
-        if (size * 2 > keys.size) grow()
+        insert(slot, key, delta)
         return delta
     }
 
@@ -130,6 +120,15 @@ class MutableLongIntMap(initialCapacity: Int = 8) : LongKeyed {
             size--
         }
         if (destination >= 0) values[destination] = value
+    }
+
+    private fun insert(slot: Int, key: Long, value: Int) {
+        checkTableInsertion(size)
+        used[slot] = true
+        keys[slot] = key
+        values[slot] = value
+        size++
+        if (size * 2 > keys.size) grow()
     }
 
     private fun deleteSlot(start: Int) {

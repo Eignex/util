@@ -50,12 +50,7 @@ class MutableIntIntMap(initialCapacity: Int = 8) : IntIntLookup {
             values[it] = value
             return
         }
-        checkTableInsertion(size)
-        used[slot] = true
-        keys[slot] = key
-        values[slot] = value
-        size++
-        if (size * 2 > keys.size) grow()
+        insert(slot, key, value)
     }
 
     /**
@@ -67,12 +62,7 @@ class MutableIntIntMap(initialCapacity: Int = 8) : IntIntLookup {
             values[it] = updated
             return updated
         }
-        checkTableInsertion(size)
-        used[slot] = true
-        keys[slot] = key
-        values[slot] = delta
-        size++
-        if (size * 2 > keys.size) grow()
+        insert(slot, key, delta)
         return delta
     }
 
@@ -112,6 +102,15 @@ class MutableIntIntMap(initialCapacity: Int = 8) : IntIntLookup {
     @PublishedApi internal val valuesInternal: IntArray get() = values
 
     @PublishedApi internal val usedInternal: BooleanArray get() = used
+
+    private fun insert(slot: Int, key: Int, value: Int) {
+        checkTableInsertion(size)
+        used[slot] = true
+        keys[slot] = key
+        values[slot] = value
+        size++
+        if (size * 2 > keys.size) grow()
+    }
 
     private fun deleteSlot(start: Int) {
         deleteIntKeySlot(keys, used, mask, start, { from, to -> values[to] = values[from] }, {})

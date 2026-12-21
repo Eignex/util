@@ -50,12 +50,7 @@ class MutableIntLongMap(initialCapacity: Int = 8) : IntLongLookup {
             values[it] = value
             return
         }
-        checkTableInsertion(size)
-        used[slot] = true
-        keys[slot] = key
-        values[slot] = value
-        size++
-        if (size * 2 > keys.size) grow()
+        insert(slot, key, value)
     }
 
     /** Add [delta] to the value at [key] (treating an absent key as `0`) and return the new value. */
@@ -65,12 +60,7 @@ class MutableIntLongMap(initialCapacity: Int = 8) : IntLongLookup {
             values[it] = updated
             return updated
         }
-        checkTableInsertion(size)
-        used[slot] = true
-        keys[slot] = key
-        values[slot] = delta
-        size++
-        if (size * 2 > keys.size) grow()
+        insert(slot, key, delta)
         return delta
     }
 
@@ -110,6 +100,15 @@ class MutableIntLongMap(initialCapacity: Int = 8) : IntLongLookup {
     @PublishedApi internal val valuesInternal: LongArray get() = values
 
     @PublishedApi internal val usedInternal: BooleanArray get() = used
+
+    private fun insert(slot: Int, key: Int, value: Long) {
+        checkTableInsertion(size)
+        used[slot] = true
+        keys[slot] = key
+        values[slot] = value
+        size++
+        if (size * 2 > keys.size) grow()
+    }
 
     private fun deleteSlot(start: Int) {
         deleteIntKeySlot(keys, used, mask, start, { from, to -> values[to] = values[from] }, {})
