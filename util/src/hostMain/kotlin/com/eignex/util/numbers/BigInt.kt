@@ -1,9 +1,8 @@
 package com.eignex.util.numbers
 
 /**
- * Arbitrary-precision signed integer backed by the platform's BigInteger type.
+ * Arbitrary-precision signed integer with a platform-specific representation.
  * Equality is by value and [toString] renders the plain decimal form (`-` sign, no leading zeros).
- * Use [remainderOf] for a truncating remainder; the Native type's `%` member has different sign rules.
  */
 expect class BigInt
 

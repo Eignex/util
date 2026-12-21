@@ -34,6 +34,7 @@ the job summary. Consumers should use that one pin for the root module and every
 
 ## API notes
 
+- `BigInt` uses `java.math.BigInteger` on JVM and util's signed-magnitude implementation on Native. Recompile Native consumers when upgrading from the former type alias. Use the factories and arithmetic extensions in `com.eignex.util.numbers`.
 - Packages follow responsibility; source sets determine availability. Host-only APIs include big numbers, runtime/process helpers and parallel execution; file input requires JVM or POSIX Native.
 - Collections are mutable and not thread-safe. Read-only views are not snapshots; swap removals reorder elements; map presence requires `containsKey`.
 - `IntHashSet` and `MutableIntDoubleMap` expose `clearToInitialCapacity()` for scratch tables that need to release enlarged storage between operations.
