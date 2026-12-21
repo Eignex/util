@@ -8,25 +8,6 @@ actual operator fun BigInt.rem(other: BigInt): BigInt = divide(other, false, tru
 internal actual inline fun <T> BigInt.withQuotientAndRemainder(other: BigInt, block: (BigInt, BigInt) -> T): T =
     divide(other, true, true, block)
 
-actual fun BigInt.gcd(other: BigInt): BigInt {
-    var a = this
-    var b = other
-    while (!b.small) {
-        val remainder = a % b
-        a = b
-        b = remainder
-    }
-    if (b.isZero()) return a.abs()
-    var x = if (a.small) a.low else (a % b).low
-    var y = b.low
-    while (y != 0uL) {
-        val remainder = x % y
-        x = y
-        y = remainder
-    }
-    return bigIntOf(x)
-}
-
 private inline fun <T> BigInt.divide(
     divisor: BigInt,
     needQuotient: Boolean,
@@ -44,14 +25,9 @@ private inline fun <T> BigInt.divide(
     val cmp = compareMagnitude(divisor)
     if (cmp < 0) return block(BIG_ZERO, this)
     if (cmp == 0) return block(signed(quotientSign, 1uL), BIG_ZERO)
-    if (divisor.size == 1) {
-        val quotient = if (needQuotient) IntArray(size) else null
-        var remainder = 0uL
-        for (i in size - 1 downTo 0) {
-            val digit = (remainder shl WORD_BITS) or word(i)
-            if (quotient != null) quotient[i] = (digit / divisor.low).toInt()
-            remainder = digit % divisor.low
-        }
+    if (divisor.small) {
+        val quotient = if (needQuotient) IntArray(size - divisor.size + 1) else null
+        val remainder = divideByULong(divisor.low, quotient)
         return block(
             if (quotient == null) BIG_ZERO else signed(quotientSign, quotient),
             if (needRemainder) signed(sign, remainder) else BIG_ZERO,
@@ -63,9 +39,13 @@ private inline fun <T> BigInt.divide(
     val shift = divisor.word(n - 1).toInt().countLeadingZeroBits()
     val v = divisor.normalized(shift, n)
     val u = normalized(shift, size + 1)
+    val high = v[n - 1].unsigned()
+    val second = v[n - 2].unsigned()
     val quotient = if (needQuotient) IntArray(size - n + 1) else null
     for (j in size - n downTo 0) {
-        var digit = estimateDigit(u, v, j)
+        val top = j + n
+        val pair = (u[top].unsigned() shl WORD_BITS) or u[top - 1].unsigned()
+        var digit = estimateDigit(pair, u[top - 2].unsigned(), high, second)
         if (subtractProduct(u, v, j, digit)) {
             digit--
             addBack(u, v, j)
@@ -94,15 +74,37 @@ private fun BigInt.normalized(shift: Int, length: Int): IntArray {
     return result
 }
 
-private fun estimateDigit(u: IntArray, v: IntArray, j: Int): ULong {
-    val top = j + v.size
-    val high = v.last().unsigned()
-    val pair = (u[top].unsigned() shl WORD_BITS) or u[top - 1].unsigned()
+// The dividend exceeds 64 bits and the divisor is nonzero. Stream the dividend a word at a time.
+internal fun BigInt.divideByULong(divisor: ULong, quotient: IntArray?): ULong {
+    var remainder = 0uL
+    if (divisor <= WORD_MASK) {
+        for (i in size - 1 downTo 0) {
+            val pair = (remainder shl WORD_BITS) or word(i)
+            if (quotient != null) quotient[i] = (pair / divisor).toInt()
+            remainder = pair % divisor
+        }
+        return remainder
+    }
+    val shift = divisor.countLeadingZeroBits()
+    val normalized = divisor shl shift
+    remainder = word(size - 1)
+    for (i in size - 2 downTo 0) {
+        val next = word(i)
+        val lower = next shl shift
+        val pair = (remainder shl shift) or (lower shr WORD_BITS)
+        val digit = estimateDigit(pair, lower and WORD_MASK, normalized shr WORD_BITS, normalized and WORD_MASK)
+        if (quotient != null) quotient[i] = digit.toInt()
+        // The estimate is exact for two words. The remainder fits in 64 bits, so the high terms cancel.
+        remainder = ((remainder shl WORD_BITS) or next) - digit * divisor
+    }
+    return remainder
+}
+
+private fun estimateDigit(pair: ULong, next: ULong, high: ULong, second: ULong): ULong {
     var digit = minOf(pair / high, WORD_MASK)
     var remainder = pair - digit * high
     // Use the second divisor word to bound the overestimate to at most one.
-    val second = v[v.lastIndex - 1].unsigned()
-    while (remainder <= WORD_MASK && digit * second > (remainder shl WORD_BITS) + u[top - 2].unsigned()) {
+    while (remainder <= WORD_MASK && digit * second > (remainder shl WORD_BITS) + next) {
         digit--
         remainder += high
     }

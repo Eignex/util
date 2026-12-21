@@ -9,6 +9,54 @@ import kotlin.test.assertTrue
 
 class WideBigIntTest {
     @Test
+    fun `gcd restores common powers of two across word boundaries`() {
+        for (shift in listOf(0, 1, 31, 32, 63, 64, 65, 95, 96, 123, 128, 192, 257)) {
+            val factor = bigIntOf(3) shl shift
+            val a = factor * bigIntOf(5)
+            val b = factor * bigIntOf(8)
+            assertEquals(factor, (-a).gcd(b))
+            assertEquals(factor, (-b).gcd(-a))
+            assertEquals(a, a.gcd(-a))
+            assertEquals(b, BIG_ZERO.gcd(-b))
+        }
+    }
+
+    @Test
+    fun `gcd handles long borrows and unequal widths without changing the operands`() {
+        for (width in listOf(65, 96, 127, 128, 129, 256, 511)) {
+            val factor = (BIG_ONE shl (width - 1)) + BIG_ONE
+            val product = factor * ((BIG_ONE shl 320) + bigIntOf(7))
+            assertEquals(factor, product.gcd(-factor))
+            assertEquals(factor, factor.gcd(product))
+            assertEquals(BIG_ONE, factor.gcd(factor + BIG_TWO))
+            assertEquals(factor, (factor * bigIntOf(5)).gcd(factor * bigIntOf(3)))
+            assertEquals((BIG_ONE shl (width - 1)) + BIG_ONE, factor)
+        }
+    }
+
+    @Test
+    fun `division by two words corrects quotient digits at both normalization extremes`() {
+        val quotient = (BIG_ONE shl 192) - BIG_ONE
+        for (d in listOf(0x100000000uL, 0x100000001uL, 0x1ffffffffuL, 0x80000000ffffffffuL, ULong.MAX_VALUE)) {
+            val divisor = bigIntOf(d)
+            val remainder = divisor - BIG_ONE
+            val dividend = quotient * divisor + remainder
+            assertEquals(quotient, dividend / divisor)
+            assertEquals(-remainder, (-dividend).remainderOf(divisor))
+            assertEquals(-quotient - BIG_ONE, floorDiv(dividend, -divisor))
+        }
+    }
+
+    @Test
+    fun `unsigned products preserve the high half when both sign bits are set`() {
+        val power = BIG_ONE shl 64
+        val left = bigIntOf(ULong.MAX_VALUE)
+        val right = bigIntOf((1uL shl 63) + 1uL)
+        assertEquals((right shl 64) - right, left * right)
+        assertEquals(-(power shl 64) + (power shl 1) - BIG_ONE, -left * left)
+    }
+
+    @Test
     fun `word boundaries promote and reduce without changing the value`() {
         for (width in listOf(31, 32, 63, 64, 65, 96, 128, 512)) {
             val power = BIG_ONE shl width
