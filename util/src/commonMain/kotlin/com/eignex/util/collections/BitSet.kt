@@ -1,5 +1,7 @@
 package com.eignex.util.collections
 
+import com.eignex.util.collections.internals.bitWordCount
+
 /**
  * Mutable indexed bits with an explicit logical [size], including trailing false bits.
  * Reads address `0 until size`. Implementations may support growing writes beyond that range.
@@ -69,32 +71,61 @@ interface BitSet {
 
     /** Copy [other]'s values into this bitset. Both must have the same [size]. */
     fun copyFrom(other: BitSet) {
-        require(size == other.size)
+        withPackedWords(other) { target, source, count ->
+            source.copyInto(target, endIndex = count)
+            return
+        }
         for (i in 0 until size) set(i, other[i])
     }
 
     /** Whether every set bit in [other] is set here. Both must have the same [size]. */
     fun containsAll(other: BitSet): Boolean {
-        require(size == other.size)
+        withPackedWords(other) { target, source, count ->
+            for (i in 0 until count) if ((target[i] and source[i]) != source[i]) return false
+            return true
+        }
         for (i in 0 until size) if (other[i] && !get(i)) return false
         return true
     }
 
     /** Intersect with [other] in place. Both must have the same [size]. */
     fun andInPlace(other: BitSet) {
-        require(size == other.size)
+        withPackedWords(other) { target, source, count ->
+            for (i in 0 until count) target[i] = target[i] and source[i]
+            return
+        }
         for (i in 0 until size) if (!other[i]) clear(i)
     }
 
     /** Remove [other]'s set bits in place. Both must have the same [size]. */
     fun andNotInPlace(other: BitSet) {
-        require(size == other.size)
+        withPackedWords(other) { target, source, count ->
+            for (i in 0 until count) target[i] = target[i] and source[i].inv()
+            return
+        }
         for (i in 0 until size) if (other[i]) clear(i)
     }
 
     /** Union with [other] in place. Both must have the same [size]. */
     fun orInPlace(other: BitSet) {
-        require(size == other.size)
+        withPackedWords(other) { target, source, count ->
+            for (i in 0 until count) target[i] = target[i] or source[i]
+            return
+        }
         for (i in 0 until size) if (other[i]) set(i)
     }
+}
+
+private fun BitSet.packedWords(): LongArray? = when (this) {
+    is Bits -> words
+    is DynamicBits -> words
+    else -> null
+}
+
+private inline fun BitSet.withPackedWords(other: BitSet, action: (LongArray, LongArray, Int) -> Unit) {
+    require(size == other.size)
+    val target = packedWords() ?: return
+    val source = other.packedWords() ?: return
+    // Both implementations keep padding clear, but DynamicBits may have spare words.
+    action(target, source, bitWordCount(size))
 }
