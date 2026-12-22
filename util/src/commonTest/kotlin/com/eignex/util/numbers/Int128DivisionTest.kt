@@ -26,6 +26,17 @@ class Int128DivisionTest {
     }
 
     @Test
+    fun `division handles unsigned low words and the high quotient overflow boundary`() {
+        val divisors = longArrayOf(1L, 3L, Long.MAX_VALUE, Long.MIN_VALUE)
+        for (high in longArrayOf(0L, 1L, 2L, 3L, Long.MAX_VALUE - 1, Long.MAX_VALUE)) {
+            for (low in longArrayOf(0L, Long.MIN_VALUE, -1L)) {
+                val value = Int128().apply { setRaw(high, low) }
+                checkDivision(value, (bigIntOf(high) shl 64) + bigIntOf(low.toULong()), divisors)
+            }
+        }
+    }
+
+    @Test
     fun `division agrees with arbitrary precision across signs remainders and Long limits`() {
         val operands = longArrayOf(Long.MIN_VALUE, Long.MIN_VALUE + 1, -3, -1, 0, 1, 3, Long.MAX_VALUE)
         val divisors = longArrayOf(Long.MIN_VALUE, -Long.MAX_VALUE, -3, -1, 1, 2, 3, Long.MAX_VALUE)

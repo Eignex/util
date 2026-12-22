@@ -88,12 +88,16 @@ expect fun BigInt.isZero(): Boolean
 /** The non-negative greatest common divisor of `|this|` and `|other|`; `gcd(0, 0) = 0`. */
 expect fun BigInt.gcd(other: BigInt): BigInt
 
-/** `this · 2^places` for a non-negative [places]. */
+/**
+ * `this · 2^places` for a non-negative [places].
+ * @throws IllegalArgumentException when [places] is negative.
+ */
 expect infix fun BigInt.shl(places: Int): BigInt
 
 /**
  * `|this| / 2^places` truncated, carrying the sign of `this`: the magnitude is shifted, so a negative
  * value rounds toward zero rather than toward negative infinity.
+ * @throws IllegalArgumentException when [places] is negative.
  */
 expect infix fun BigInt.shr(places: Int): BigInt
 

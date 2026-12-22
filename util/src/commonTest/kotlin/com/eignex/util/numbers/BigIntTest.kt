@@ -85,6 +85,14 @@ class BigIntTest {
     }
 
     @Test
+    fun `negative shift distances are rejected on every platform`() {
+        for (value in listOf(BIG_ZERO, BIG_ONE, -twoTo64)) {
+            assertFailsWith<IllegalArgumentException> { value shl -1 }
+            assertFailsWith<IllegalArgumentException> { value shr -1 }
+        }
+    }
+
+    @Test
     fun `magnitudeBitLength should count the bits of the absolute value`() {
         assertEquals(0, BIG_ZERO.magnitudeBitLength())
         assertEquals(1, bigIntOf(-1).magnitudeBitLength())

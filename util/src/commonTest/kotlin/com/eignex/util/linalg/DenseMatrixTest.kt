@@ -7,6 +7,17 @@ import kotlin.test.assertFailsWith
 
 class DenseMatrixTest {
     @Test
+    fun `copyFrom handles overlapping contiguous views in either direction`() {
+        val data = DoubleArray(8) { it.toDouble() }
+        val left = DenseMatrix.wrap(2, 3, data)
+        val right = DenseMatrix.wrap(2, 3, data, offset = 2)
+        right.copyFrom(left)
+        assertContentEquals(doubleArrayOf(0.0, 1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0), data)
+        left.copyFrom(right)
+        assertContentEquals(doubleArrayOf(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 4.0, 5.0), data)
+    }
+
+    @Test
     fun `copyFrom preserves unread sparse values in a shared padded buffer`() {
         val buffer = doubleArrayOf(7.0, 8.0, 9.0, 10.0, 11.0, 12.0)
         val source = SparseMatrix.wrap(2, 2, intArrayOf(0, 1, 3), intArrayOf(1, 0, 1), buffer)

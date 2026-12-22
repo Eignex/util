@@ -277,20 +277,20 @@ class Int128 {
             uLo = lo.toULong()
             uHi = hi.toULong()
         }
-        var qHi = 0uL
+        // A nonzero high quotient word cannot fit either signed result. Otherwise the
+        // high dividend word is already the remainder before dividing the low word.
+        if (uHi >= d) return null
+        if (uHi == 0uL) return result(uLo / d, uLo % d)
         var qLo = 0uL
-        var rem = 0uL
-        for (bit in 127 downTo 0) {
+        var rem = uHi
+        for (bit in 63 downTo 0) {
             // rem < d ≤ 2⁶³ (the magnitude of Long.MIN_VALUE), so the shift keeps rem below 2⁶⁴.
-            rem = rem shl 1
-            val nextBit = if (bit >= 64) (uHi shr (bit - 64)) and 1uL else (uLo shr bit) and 1uL
-            rem = rem or nextBit
+            rem = (rem shl 1) or ((uLo shr bit) and 1uL)
             if (rem >= d) {
                 rem -= d
-                if (bit >= 64) qHi = qHi or (1uL shl (bit - 64)) else qLo = qLo or (1uL shl bit)
+                qLo = qLo or (1uL shl bit)
             }
         }
-        if (qHi != 0uL) return null
         return result(qLo, rem)
     }
 }

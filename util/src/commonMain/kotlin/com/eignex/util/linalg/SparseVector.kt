@@ -113,9 +113,12 @@ class SparseVector internal constructor(
             require(indices.size == values.size) {
                 "indices/values length mismatch: ${indices.size} vs ${values.size}"
             }
+            var ordered = true
             for (k in indices.indices) {
                 require(indices[k] in 0 until size) { "indices[$k]=${indices[k]} outside [0,$size)" }
+                if (k > 0 && indices[k - 1] >= indices[k]) ordered = false
             }
+            if (ordered) return SparseVector(size, indices.copyOf(), values.copyOf())
             val order = LongArray(indices.size) { (indices[it].toLong() shl Int.SIZE_BITS) or it.toLong() }
             order.sort()
             val outIndices = IntArray(indices.size)

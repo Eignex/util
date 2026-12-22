@@ -30,7 +30,9 @@ class CharReader(private val source: CharSource) {
     fun advance() {
         if (pos >= buf.length && peek() < 0) return
         pos++
-        if (pos >= COMPACT_THRESHOLD) compact()
+        // A single chunk or a long lookahead can fill the buffer with an entire file.
+        // Move at most as many characters as we have consumed since the last compaction.
+        if (pos >= COMPACT_THRESHOLD && pos >= buf.length - pos) compact()
     }
 
     /** True once the cursor has reached end of input. */

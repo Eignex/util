@@ -7,6 +7,22 @@ import kotlin.test.assertFailsWith
 
 class SparseMatrixTest {
     @Test
+    fun `ofColumns traverses sequential lists without indexed lookups`() {
+        val entries = listOf(listOf(1 to 2.0), emptyList(), listOf(0 to 4.0))
+        var lookups = 0
+        val columns = object : List<List<Pair<Int, Double>>> by entries {
+            override fun get(index: Int): List<Pair<Int, Double>> {
+                lookups++
+                return entries[index]
+            }
+        }
+        val matrix = SparseMatrix.ofColumns(2, 3, columns)
+        assertEquals(0, lookups)
+        assertContentEquals(intArrayOf(0, 1, 1, 2), matrix.colPointers)
+        assertContentEquals(doubleArrayOf(2.0, 4.0), matrix.values)
+    }
+
+    @Test
     fun `compaction preserves empty columns and stored zeros after earlier duplicates`() {
         val rows = intArrayOf(2, 2, 1, 0, 1, 1)
         val values = doubleArrayOf(3.0, -3.0, -1e16, -0.0, 1e16, 1.0)

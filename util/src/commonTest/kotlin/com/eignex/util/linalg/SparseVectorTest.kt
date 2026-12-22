@@ -8,6 +8,18 @@ import kotlin.test.assertNotEquals
 
 class SparseVectorTest {
     @Test
+    fun `of copies ordered inputs and still combines adjacent duplicates`() {
+        val indices = intArrayOf(0, 2)
+        val values = doubleArrayOf(-0.0, 3.0)
+        val vector = SparseVector.of(3, indices, values)
+        indices[0] = 2
+        values[0] = 4.0
+        assertContentEquals(intArrayOf(0, 2), vector.indices)
+        assertContentEquals(doubleArrayOf(-0.0, 3.0), vector.values)
+        assertContentEquals(doubleArrayOf(7.0), SparseVector.of(3, indices, values).values)
+    }
+
+    @Test
     fun `of sorts indices and sums duplicate entries`() {
         val v = SparseVector.of(
             size = 5,

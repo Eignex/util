@@ -72,11 +72,16 @@ actual inline fun BigInt.isZero(): Boolean = signum() == 0
 
 actual inline fun BigInt.gcd(other: BigInt): BigInt = gcd(other)
 
-actual inline infix fun BigInt.shl(places: Int): BigInt = shiftLeft(places)
+actual inline infix fun BigInt.shl(places: Int): BigInt {
+    require(places >= 0)
+    return shiftLeft(places)
+}
 
 // shiftRight floors a negative value; the shared contract shifts the magnitude.
-actual inline infix fun BigInt.shr(places: Int): BigInt =
-    if (signum() < 0) negate().shiftRight(places).negate() else shiftRight(places)
+actual inline infix fun BigInt.shr(places: Int): BigInt {
+    require(places >= 0)
+    return if (signum() < 0) negate().shiftRight(places).negate() else shiftRight(places)
+}
 
 // bitLength counts a negative value's two's-complement bits, one short of the magnitude's at -2^k.
 actual inline fun BigInt.magnitudeBitLength(): Int {
