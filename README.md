@@ -21,7 +21,7 @@ Shared Kotlin Multiplatform primitives for Eignex libraries and applications.
 - Numeric primitives: checked and saturating Long arithmetic, a signed 128-bit accumulator, arbitrary-precision integers and exact rational numbers.
 - Hashing: a deterministic SplitMix64 variant and stable 64-bit byte/string hashes.
 - Random sampling: normal, Gamma, Beta and Poisson draws, counter-based streams and scrambled Sobol points.
-- File input: chunked character and byte sources, buffered character reading and compressed streams.
+- File and stream input: chunked character and byte sources, buffered character reading, streamed standard input and compressed streams.
 - Host concurrency: ordered parallel execution on JVM threads and Native workers.
 - Process support: properties/environment, standard output flushing, error output and process exit.
 - Runtime identity and diagnostics: reference identity hashing, JVM heap samples and cumulative JIT compilation time.
