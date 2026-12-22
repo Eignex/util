@@ -38,25 +38,21 @@ public class DequeDisjointBench {
         }
     }
 
+    private static IntArrayDeque wrappedDeque(int size) {
+        var deque = new IntArrayDeque(size);
+        for (int i = 0; i < size; i++) deque.addLast(i);
+        for (int i = 0; i < size / 2; i++) deque.addLast(deque.removeFirst());
+        return deque;
+    }
+
     @State(Scope.Thread)
     public static class Deque {
-        @Param({"1024", "65536"}) public int size;
-        @Param({"front", "middle", "back"}) public String position;
-        private IntArrayDeque deque;
-        private int index;
+        @Param({"8", "32", "1024", "65536"}) public int size;
+        IntArrayDeque deque;
 
         @Setup(Level.Trial)
         public void setup() {
-            deque = new IntArrayDeque(size);
-            for (int i = 0; i < size; i++) deque.addLast(i);
-            // Start with a wrapped full ring. Removal/restoration keeps every element live.
-            for (int i = 0; i < size / 2; i++) deque.addLast(deque.removeFirst());
-            index = switch (position) {
-                case "front" -> 0;
-                case "middle" -> size / 2;
-                case "back" -> size - 1;
-                default -> throw new IllegalArgumentException(position);
-            };
+            deque = wrappedDeque(size);
         }
 
         @TearDown(Level.Trial)
@@ -72,13 +68,28 @@ public class DequeDisjointBench {
     }
 
     @State(Scope.Thread)
+    public static class Removal extends Deque {
+        @Param({"front", "quarter", "middle", "back"}) public String position;
+        private int index;
+
+        @Setup(Level.Trial)
+        public void selectIndex() {
+            index = switch (position) {
+                case "front" -> 0;
+                case "quarter" -> size / 4;
+                case "middle" -> size / 2;
+                case "back" -> size - 1;
+                default -> throw new IllegalArgumentException(position);
+            };
+        }
+    }
+
+    @State(Scope.Thread)
     public static class Growth {
         @Param({"1024", "65536"}) public int size;
 
         IntArrayDeque build() {
-            var deque = new IntArrayDeque(size);
-            for (int i = 0; i < size; i++) deque.addLast(i);
-            for (int i = 0; i < size / 2; i++) deque.addLast(deque.removeFirst());
+            var deque = wrappedDeque(size);
             deque.addLast(size); // Grow a wrapped full ring.
             return deque;
         }
@@ -96,7 +107,9 @@ public class DequeDisjointBench {
 
     @Benchmark public List<int[]> groups(Groups state) { return state.sets.groups(); }
 
-    @Benchmark public int removeAt(Deque state) {
+    @Benchmark public int[] snapshot(Deque state) { return state.deque.toIntArray(); }
+
+    @Benchmark public int removeAt(Removal state) {
         int value = state.deque.removeAt(state.index);
         state.deque.addLast(value);
         return value;

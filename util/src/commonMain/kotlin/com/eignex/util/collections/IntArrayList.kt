@@ -81,9 +81,10 @@ class IntArrayList(initialCapacity: Int = 0) : IntIndexedCollection {
      */
     fun insertAt(index: Int, value: Int) {
         if (index < 0 || index > size) failIndex(index)
-        add(0)
-        for (i in size - 1 downTo index + 1) data[i] = data[i - 1]
+        if (size == data.size) grow(Int.MAX_VALUE)
+        if (index < size) data.copyInto(data, index + 1, index, size)
         data[index] = value
+        size++
     }
 
     /**

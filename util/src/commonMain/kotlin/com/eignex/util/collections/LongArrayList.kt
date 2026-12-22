@@ -79,9 +79,10 @@ class LongArrayList(initialCapacity: Int = 0) : LongIndexedCollection {
      */
     fun insertAt(index: Int, value: Long) {
         if (index < 0 || index > size) failIndex(index)
-        add(0L)
-        for (i in size - 1 downTo index + 1) data[i] = data[i - 1]
+        if (size == data.size) grow()
+        if (index < size) data.copyInto(data, index + 1, index, size)
         data[index] = value
+        size++
     }
 
     /**

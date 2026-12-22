@@ -68,40 +68,24 @@ class Bits(size: Int) : BitSet {
     /** Return an independent copy. */
     fun copy(): Bits {
         val out = Bits(size)
-        for (i in words.indices) out.words[i] = words[i]
+        words.copyInto(out.words)
         return out
     }
 
     /** Copy [other] into this in place. Both must have the same [size]. */
-    fun copyFrom(other: Bits) {
-        require(size == other.size)
-        for (i in words.indices) words[i] = other.words[i]
-    }
+    fun copyFrom(other: Bits) = super.copyFrom(other)
 
     /** True iff every set bit of [other] is also set in `this` (i.e. `other ⊆ this`). */
-    fun containsAll(other: Bits): Boolean {
-        require(size == other.size)
-        for (i in words.indices) if ((words[i] and other.words[i]) != other.words[i]) return false
-        return true
-    }
+    fun containsAll(other: Bits): Boolean = super.containsAll(other)
 
     /** Logical AND in place: `this &= other`. Both bitsets must have the same [size]. */
-    fun andInPlace(other: Bits) {
-        require(size == other.size)
-        for (i in words.indices) words[i] = words[i] and other.words[i]
-    }
+    fun andInPlace(other: Bits) = super.andInPlace(other)
 
     /** Logical AND-NOT in place: `this &= ~other`. Both bitsets must have the same [size]. */
-    fun andNotInPlace(other: Bits) {
-        require(size == other.size)
-        for (i in words.indices) words[i] = words[i] and other.words[i].inv()
-    }
+    fun andNotInPlace(other: Bits) = super.andNotInPlace(other)
 
     /** Logical OR in place: `this |= other`. Both bitsets must have the same [size]. */
-    fun orInPlace(other: Bits) {
-        require(size == other.size)
-        for (i in words.indices) words[i] = words[i] or other.words[i]
-    }
+    fun orInPlace(other: Bits) = super.orInPlace(other)
 
     override fun equals(other: Any?): Boolean {
         if (other !is Bits) return false

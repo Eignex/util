@@ -120,6 +120,27 @@ class BitSetTest {
     }
 
     @Test
+    fun `packed operations ignore spare capacity and handle aliased operands`() {
+        for (size in intArrayOf(0, 1, 63, 64, 65, 130)) {
+            val dynamic = DynamicBits(512).apply {
+                setRange(0, 512)
+                resize(size)
+            }
+            val fixed: BitSet = Bits(size)
+            fixed.copyFrom(dynamic)
+            assertEquals(size, fixed.cardinality())
+            assertTrue(dynamic.containsAll(fixed))
+            dynamic.andNotInPlace(dynamic)
+            assertEquals(0, dynamic.cardinality())
+            dynamic.orInPlace(fixed)
+            dynamic.andInPlace(fixed)
+            dynamic.copyFrom(dynamic)
+            dynamic.resize(512)
+            assertContentEquals(BooleanArray(512) { it < size }, dynamic.toBooleanArray())
+        }
+    }
+
+    @Test
     fun `combining bitsets rejects different logical sizes`() {
         for (bits in listOf<BitSet>(Bits(65), DynamicBits().apply { resize(65) })) {
             val other: BitSet = Bits(64)
@@ -155,5 +176,18 @@ class BitSetTest {
         assertContentEquals(BooleanArray(65) { it == 64 }, bits.toBooleanArray())
         bits.clear()
         assertContentEquals(BooleanArray(65), values)
+
+        val packed: BitSet = Bits.of(65, intArrayOf(0, 64))
+        bits.copyFrom(packed)
+        bits.clear(0)
+        assertTrue(packed.containsAll(bits))
+        assertFalse(bits.containsAll(packed))
+        packed.andNotInPlace(bits)
+        assertContentEquals(intArrayOf(0), packed.toIntArray())
+        bits.orInPlace(packed)
+        bits.andInPlace(packed)
+        assertContentEquals(intArrayOf(0), bits.toIntArray())
+        packed.copyFrom(bits)
+        assertContentEquals(intArrayOf(0), packed.toIntArray())
     }
 }

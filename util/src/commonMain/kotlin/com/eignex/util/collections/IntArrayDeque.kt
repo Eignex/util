@@ -32,13 +32,40 @@ class IntArrayDeque(initialCapacity: Int = 8) : IntIndexedCollection {
         val value = get(index)
         val mask = buf.size - 1
         if (index < count / 2) {
-            for (i in index downTo 1) buf[(head + i) and mask] = buf[(head + i - 1) and mask]
+            if (index < BULK_SHIFT) {
+                for (i in index downTo 1) buf[(head + i) and mask] = buf[(head + i - 1) and mask]
+            } else {
+                shiftPrefixRight((head + index) and mask)
+            }
             head = (head + 1) and mask
-        } else {
+        } else if (count - 1 - index < BULK_SHIFT) {
             for (i in index until count - 1) buf[(head + i) and mask] = buf[(head + i + 1) and mask]
+        } else {
+            shiftSuffixLeft((head + index) and mask, (head + count - 1) and mask)
         }
         count--
         return value
+    }
+
+    // Move the span nearest the gap first, then carry one element across the ring boundary.
+    private fun shiftPrefixRight(gap: Int) {
+        if (gap < head) {
+            buf.copyInto(buf, 1, 0, gap)
+            buf[0] = buf.last()
+            buf.copyInto(buf, head + 1, head, buf.lastIndex)
+        } else {
+            buf.copyInto(buf, head + 1, head, gap)
+        }
+    }
+
+    private fun shiftSuffixLeft(gap: Int, last: Int) {
+        if (gap > last) {
+            buf.copyInto(buf, gap, gap + 1, buf.size)
+            buf[buf.lastIndex] = buf[0]
+            buf.copyInto(buf, 0, 1, last + 1)
+        } else {
+            buf.copyInto(buf, gap, gap + 1, last + 1)
+        }
     }
 
     /** Append [value] to the back of the deque. */
@@ -87,18 +114,26 @@ class IntArrayDeque(initialCapacity: Int = 8) : IntIndexedCollection {
         count = 0
     }
 
+    override fun toIntArray(): IntArray = IntArray(count).also { copyElementsInto(it) }
+
+    private fun copyElementsInto(destination: IntArray) {
+        val first = minOf(count, buf.size - head)
+        buf.copyInto(destination, 0, head, head + first)
+        if (first < count) buf.copyInto(destination, first, 0, count - first)
+    }
+
     private fun grow() {
         check(buf.size < MAX_CAPACITY) { "Deque capacity exceeds the supported range" }
         val newCap = buf.size * 2
         val newBuf = IntArray(newCap)
-        val first = minOf(count, buf.size - head)
-        buf.copyInto(newBuf, 0, head, head + first)
-        buf.copyInto(newBuf, first, 0, count - first)
+        copyElementsInto(newBuf)
         buf = newBuf
         head = 0
     }
 
     private companion object {
+        // Avoid setting up one or two bulk copies for a handful of elements.
+        const val BULK_SHIFT = 8
         const val MAX_CAPACITY = 1 shl 30
 
         fun nextPow2(n: Int): Int {

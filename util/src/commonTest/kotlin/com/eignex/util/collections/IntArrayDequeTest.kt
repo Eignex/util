@@ -16,10 +16,11 @@ class IntArrayDequeTest {
 
     @Test
     fun `indexed removal should preserve order at every ring position`() {
-        for (size in 1..16) {
-            for (head in 0 until 16) {
+        val capacity = 32
+        for (size in 1..capacity) {
+            for (head in 0 until capacity) {
                 for (index in 0 until size) {
-                    val q = IntArrayDeque(16)
+                    val q = IntArrayDeque(capacity)
                     repeat(head) {
                         q.addLast(-1)
                         q.removeFirst()

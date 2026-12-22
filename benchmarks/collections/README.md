@@ -27,6 +27,24 @@ benchmark sources, JVM and arguments for both JARs. Run them back to back, then 
 in reverse order with new output paths. Check the spread across forks before drawing
 conclusions about small differences.
 
+## Bulk operations
+
+`BulkCollectionsBench` measures operations through the `BitSet` interface with a
+fixed `Bits` source and an equal-sized `DynamicBits` target with spare capacity.
+The source has about half its bits set. The target starts with the same contents
+so subset checks scan the entire input. List scores include a middle insertion
+and truncation back to the original size, with one spare slot to avoid growth.
+
+`DequeDisjointBench` starts with a wrapped ring. The removal benchmark appends
+the removed value to keep the size constant. Removing at the quarter position
+advances the head and exercises shifts across the ring boundary. The snapshot
+benchmark includes allocation of the returned array.
+
+```sh
+./gradlew -p benchmarks/collections benchmark -PutilJar="$jar" \
+  --args='bench.(BulkCollectionsBench|DequeDisjointBench.(removeAt|snapshot)) -f 2 -wi 3 -w 500ms -i 5 -r 500ms'
+```
+
 ## Small integer lists
 
 `SmallIntStudy` compares a default `IntArrayList` with a benchmark-only prototype

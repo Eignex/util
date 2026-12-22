@@ -3,6 +3,7 @@ package com.eignex.util.collections
 import com.eignex.util.hash.fibonacciHash
 import kotlin.random.Random
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -315,6 +316,7 @@ class CollectionModelTest {
                 }
                 assertEquals(expected.size, deque.size, context)
                 assertEquals(expected, List(deque.size) { deque[it] }, context)
+                assertContentEquals(expected.toIntArray(), deque.toIntArray(), context)
             }
         }
     }
