@@ -97,16 +97,9 @@ class DenseMatrix internal constructor(
         require(source.rows == rows && source.cols == cols) {
             "matrix shape mismatch: expected ${rows}x$cols, got ${source.rows}x${source.cols}"
         }
-        if (rows == 0 || cols == 0) return
+        if (source === this || rows == 0 || cols == 0) return
         when (source) {
-            is DenseMatrix -> {
-                if (source.values === values) {
-                    val snapshot = source.copy()
-                    copyDense(snapshot)
-                } else {
-                    copyDense(source)
-                }
-            }
+            is DenseMatrix -> copyDense(source)
 
             is SparseMatrix -> {
                 val coefficients = if (source.values === values) values.copyOf(source.nnz) else source.values
@@ -132,12 +125,15 @@ class DenseMatrix internal constructor(
     }
 
     private fun copyDense(source: DenseMatrix) {
-        if (leadingDimension == rows && source.leadingDimension == rows) {
+        // A single copyInto handles overlapping ranges. Separate column copies can
+        // overwrite later source columns, so stage shared buffers only in that case.
+        if (cols == 1 || (leadingDimension == rows && source.leadingDimension == rows)) {
             source.values.copyInto(values, offset, source.offset, source.offset + rows * cols)
         } else {
+            val input = if (source.values === values) source.copy() else source
             for (j in 0 until cols) {
-                val src = source.offset + j * source.leadingDimension
-                source.values.copyInto(values, offset + j * leadingDimension, src, src + rows)
+                val src = input.offset + j * input.leadingDimension
+                input.values.copyInto(values, offset + j * leadingDimension, src, src + rows)
             }
         }
     }

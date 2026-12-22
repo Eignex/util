@@ -258,8 +258,7 @@ class SparseMatrix private constructor(
             val values = DoubleArray(total)
             val sorter = ColumnSorter()
             var out = 0
-            for (j in 0 until cols) {
-                val entries = columns[j]
+            for ((j, entries) in columns.withIndex()) {
                 val start = out
                 for ((row, value) in entries) {
                     require(row in 0 until rows) { "row index $row outside [0, $rows) in column $j" }

@@ -88,6 +88,20 @@ class CharReaderTest {
     }
 
     @Test
+    fun `large lookahead stays aligned while consuming and refilling the buffer`() {
+        val chunk = "0123456789".repeat(10_000)
+        val reader = CharReader(ChunkedCharSource(listOf(chunk, chunk, chunk, "end")))
+        assertEquals('9'.code, reader.peek(3 * chunk.length - 1))
+        repeat(3) {
+            repeat(chunk.length - 1) { reader.advance() }
+            assertEquals('9'.code, reader.peek())
+            assertEquals('e'.code, reader.peek((2 - it) * chunk.length + 1))
+            reader.advance()
+        }
+        assertEquals("end", drain(reader))
+    }
+
+    @Test
     fun `advance without peeking should preserve the cursor through compaction`() {
         val n = (1 shl 16) * 2 + 3
         val reader = CharReader(StringCharSource("a".repeat(n) + "tail"))
