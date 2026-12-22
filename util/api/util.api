@@ -844,6 +844,10 @@ public final class com/eignex/util/io/CharSourceKt {
 	public static final fun useSource (Lcom/eignex/util/io/CharSource;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 }
 
+public final class com/eignex/util/io/StandardInput_jvmKt {
+	public static final fun openStandardInput ()Lcom/eignex/util/io/CharSource;
+}
+
 public final class com/eignex/util/io/StringCharSource : com/eignex/util/io/CharSource {
 	public fun <init> (Ljava/lang/String;)V
 	public fun close ()V

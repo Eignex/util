@@ -1183,6 +1183,9 @@ final fun com.eignex.util.runtime/identityHash(kotlin/Any): kotlin/Int // com.ei
 final fun com.eignex.util.io/openBinaryFile(kotlin/String): com.eignex.util.io/ByteSource // com.eignex.util.io/openBinaryFile|openBinaryFile(kotlin.String){}[0]
 
 // Targets: [apple, linux]
+final fun com.eignex.util.io/openStandardInput(): com.eignex.util.io/CharSource // com.eignex.util.io/openStandardInput|openStandardInput(){}[0]
+
+// Targets: [apple, linux]
 final fun com.eignex.util.io/openTextFile(kotlin/String): com.eignex.util.io/CharSource // com.eignex.util.io/openTextFile|openTextFile(kotlin.String){}[0]
 
 // Targets: [apple, linux]
