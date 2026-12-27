@@ -43,4 +43,49 @@ class CharSourceTest {
         val source = ChunkedCharSource(listOf("a\r", "\nx", "\r"))
         assertEquals(listOf("a", "x\r"), source.lineSequence().toList())
     }
+
+    @Test
+    fun `forEachLine should split lines that straddle chunk boundaries`() {
+        val src = ChunkedCharSource(listOf("one\ntw", "o\nthr", "ee"))
+        assertEquals(listOf("one", "two", "three"), collectForEachLine(src))
+    }
+
+    @Test
+    fun `forEachLine should strip carriage returns including a split crlf`() {
+        val src = ChunkedCharSource(listOf("a\r", "\nb\r\nc"))
+        assertEquals(listOf("a", "b", "c"), collectForEachLine(src))
+    }
+
+    @Test
+    fun `forEachLine should keep blank lines and empty sources`() {
+        assertEquals(emptyList(), collectForEachLine(StringCharSource("")))
+        assertEquals(listOf("a", "", "b"), collectForEachLine(StringCharSource("a\n\nb")))
+    }
+
+    @Test
+    fun `forEachLine should preserve a carriage return without a following newline`() {
+        assertEquals(listOf("x\r"), collectForEachLine(StringCharSource("x\r")))
+        assertEquals(listOf("\r"), collectForEachLine(StringCharSource("\r")))
+        val source = ChunkedCharSource(listOf("a\r", "\nx", "\r"))
+        assertEquals(listOf("a", "x\r"), collectForEachLine(source))
+    }
+
+    @Test
+    fun `forEachLine should allow early non-local return`() {
+        val seen = mutableListOf<String>()
+        fun readFirstTwo(source: CharSource) {
+            source.forEachLine { buf, start, end ->
+                seen.add(buf.substring(start, end))
+                if (seen.size == 2) return
+            }
+        }
+        readFirstTwo(ChunkedCharSource(listOf("one\ntwo\n", "three\n")))
+        assertEquals(listOf("one", "two"), seen)
+    }
+
+    private fun collectForEachLine(source: CharSource): List<String> {
+        val out = mutableListOf<String>()
+        source.forEachLine { buf, start, end -> out.add(buf.substring(start, end)) }
+        return out
+    }
 }
