@@ -1020,12 +1020,14 @@ public final class com/eignex/util/linalg/VectorKt {
 	public static final fun forEachStored (Lcom/eignex/util/linalg/Vector;Lkotlin/jvm/functions/Function2;)V
 }
 
-public final class com/eignex/util/numbers/BigFraction {
+public final class com/eignex/util/numbers/BigFraction : java/lang/Comparable {
 	public static final field Companion Lcom/eignex/util/numbers/BigFraction$Companion;
+	public final fun abs ()Lcom/eignex/util/numbers/BigFraction;
 	public final fun ceil ()Lcom/eignex/util/numbers/BigFraction;
 	public final fun ceilInteger ()Ljava/math/BigInteger;
 	public final fun ceilLongOrNull ()Ljava/lang/Long;
-	public final fun compareTo (Lcom/eignex/util/numbers/BigFraction;)I
+	public fun compareTo (Lcom/eignex/util/numbers/BigFraction;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
 	public final fun denominatorBitLength ()I
 	public final fun denominatorLongOrNull ()Ljava/lang/Long;
 	public fun equals (Ljava/lang/Object;)Z
@@ -1058,6 +1060,7 @@ public final class com/eignex/util/numbers/BigFraction$Companion {
 	public final fun of (JJ)Lcom/eignex/util/numbers/BigFraction;
 	public final fun of (Ljava/math/BigInteger;Ljava/math/BigInteger;)Lcom/eignex/util/numbers/BigFraction;
 	public final fun ofDouble (D)Lcom/eignex/util/numbers/BigFraction;
+	public final fun ofInteger (Ljava/math/BigInteger;)Lcom/eignex/util/numbers/BigFraction;
 	public final fun ofLong (J)Lcom/eignex/util/numbers/BigFraction;
 }
 

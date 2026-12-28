@@ -301,6 +301,34 @@ class BigFractionTest {
         assertSame(exactWide, exactWide.ceil())
     }
 
+    @Test
+    fun `absolute value should drop the sign and keep a non-negative fraction`() {
+        val wide = BigFraction.of(BIG_ONE shl 70, bigIntOf(3))
+        val positive = q(3, 4)
+
+        assertEquals(positive, q(-3, 4).abs())
+        assertSame(positive, positive.abs())
+        assertEquals(wide, wide.negated().abs())
+        assertEquals(BigFraction.ofInteger(BIG_ONE shl 63), BigFraction.ofLong(Long.MIN_VALUE).abs())
+    }
+
+    @Test
+    fun `integer fractions should equal the normalized fraction over one`() {
+        for (value in listOf(BIG_ONE, bigIntOf(Long.MIN_VALUE), BIG_ONE shl 63, -(BIG_ONE shl 80))) {
+            assertEquals(BigFraction.of(value, BIG_ONE), BigFraction.ofInteger(value))
+        }
+    }
+
+    @Test
+    fun `fractions should sort by numeric value`() {
+        val wide = BigFraction.of(BIG_ONE shl 70, bigIntOf(3))
+
+        assertEquals(
+            listOf(wide.negated(), q(-1, 2), BigFraction.ZERO, q(1, 3), wide),
+            listOf(q(1, 3), wide, BigFraction.ZERO, wide.negated(), q(-1, 2)).sorted(),
+        )
+    }
+
     private val fractionSamples = listOf(
         BigFraction.ZERO, BigFraction.ONE, BigFraction.MINUS_ONE, q(-6, 1), q(1, 2), q(-3, 4), q(5, 12),
         q(7, 18), q(6, 35), q(-10, 21), q(1, 1024), checkNotNull(BigFraction.ofDouble(0.1)),

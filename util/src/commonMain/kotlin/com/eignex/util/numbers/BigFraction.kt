@@ -6,7 +6,7 @@ import kotlin.concurrent.Volatile
 class BigFraction private constructor(
     private val smallNum: Long,
     private val smallDen: Long,
-) {
+) : Comparable<BigFraction> {
     // Every reduced pair that fits is stored as Longs. A zero denominator tags the wide representation.
     private val compact: Boolean get() = smallDen != 0L
 
@@ -55,6 +55,9 @@ class BigFraction private constructor(
 
     /** The sign of this fraction: `-1`, `0`, or `1`. */
     fun signum(): Int = if (compact) smallNum.compareTo(0L) else num.signum()
+
+    /** Returns the absolute value of this fraction. */
+    fun abs(): BigFraction = if (signum() < 0) negated() else this
 
     /** Returns the additive inverse of this fraction. */
     fun negated(): BigFraction {
@@ -255,7 +258,7 @@ class BigFraction private constructor(
     }
 
     /** Compares this fraction with [other]. */
-    operator fun compareTo(other: BigFraction): Int {
+    override operator fun compareTo(other: BigFraction): Int {
         val sign = signum()
         val otherSign = other.signum()
         if (sign != otherSign || sign == 0) return sign.compareTo(otherSign)
@@ -327,7 +330,8 @@ class BigFraction private constructor(
             return if (nd == 1L) ofLong(n / g) else BigFraction(n / g, nd)
         }
 
-        private fun ofInteger(value: BigInt): BigFraction =
+        /** Returns the integer fraction represented by [value]. */
+        fun ofInteger(value: BigInt): BigFraction =
             if (value.fitsLong()) ofLong(value.toLong()) else BigFraction(value, BIG_ONE)
 
         private fun reduced(n: BigInt, d: BigInt): BigFraction =
