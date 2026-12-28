@@ -730,6 +730,7 @@ final class com.eignex.util.linalg/SparseMatrix : com.eignex.util.linalg/Matrix 
         final fun <get-values>(): kotlin/DoubleArray // com.eignex.util.linalg/SparseMatrix.values.<get-values>|<get-values>(){}[0]
 
     final fun axpyColumn(kotlin/Double, kotlin/Int, kotlin/DoubleArray) // com.eignex.util.linalg/SparseMatrix.axpyColumn|axpyColumn(kotlin.Double;kotlin.Int;kotlin.DoubleArray){}[0]
+    final fun axpyColumnWithMagnitude(kotlin/Double, kotlin/Int, kotlin/DoubleArray, kotlin/DoubleArray) // com.eignex.util.linalg/SparseMatrix.axpyColumnWithMagnitude|axpyColumnWithMagnitude(kotlin.Double;kotlin.Int;kotlin.DoubleArray;kotlin.DoubleArray){}[0]
     final fun columnEnd(kotlin/Int): kotlin/Int // com.eignex.util.linalg/SparseMatrix.columnEnd|columnEnd(kotlin.Int){}[0]
     final fun columnStart(kotlin/Int): kotlin/Int // com.eignex.util.linalg/SparseMatrix.columnStart|columnStart(kotlin.Int){}[0]
     final fun copy(): com.eignex.util.linalg/SparseMatrix // com.eignex.util.linalg/SparseMatrix.copy|copy(){}[0]
@@ -744,6 +745,7 @@ final class com.eignex.util.linalg/SparseMatrix : com.eignex.util.linalg/Matrix 
     final fun toArray(): kotlin/Array<kotlin/DoubleArray> // com.eignex.util.linalg/SparseMatrix.toArray|toArray(){}[0]
     final fun toString(): kotlin/String // com.eignex.util.linalg/SparseMatrix.toString|toString(){}[0]
     final fun transpose(): com.eignex.util.linalg/SparseMatrix // com.eignex.util.linalg/SparseMatrix.transpose|transpose(){}[0]
+    final inline fun dotColumnWithMagnitude(kotlin/Int, kotlin/DoubleArray, kotlin/Function2<kotlin/Double, kotlin/Double, kotlin/Unit>) // com.eignex.util.linalg/SparseMatrix.dotColumnWithMagnitude|dotColumnWithMagnitude(kotlin.Int;kotlin.DoubleArray;kotlin.Function2<kotlin.Double,kotlin.Double,kotlin.Unit>){}[0]
     final inline fun forEachInColumn(kotlin/Int, kotlin/Function2<kotlin/Int, kotlin/Double, kotlin/Unit>) // com.eignex.util.linalg/SparseMatrix.forEachInColumn|forEachInColumn(kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Double,kotlin.Unit>){}[0]
 
     final object Companion { // com.eignex.util.linalg/SparseMatrix.Companion|null[0]

@@ -287,4 +287,64 @@ class SparseMatrixTest {
         assertEquals(1.0, copied[0, 0])
         assertEquals(3.0, copied[2, 0])
     }
+
+    @Test
+    fun `dotColumnWithMagnitude returns both signed dot product and absolute term sum`() {
+        val matrix = SparseMatrix.ofColumns(
+            rows = 4,
+            cols = 2,
+            columns = listOf(listOf(0 to 3.0, 2 to -3.0, 3 to 1.5), emptyList()),
+        )
+        val dense = doubleArrayOf(2.0, 9.0, 2.0, -4.0)
+        var dot = Double.NaN
+        var magnitude = Double.NaN
+
+        matrix.dotColumnWithMagnitude(0, dense) { d, m ->
+            dot = d
+            magnitude = m
+        }
+
+        assertEquals(-6.0, dot)
+        assertEquals(18.0, magnitude)
+
+        matrix.dotColumnWithMagnitude(1, dense) { d, m ->
+            dot = d
+            magnitude = m
+        }
+        assertEquals(0.0, dot)
+        assertEquals(0.0, magnitude)
+    }
+
+    @Test
+    fun `axpyColumnWithMagnitude accumulates signed and absolute updates and handles aliasing`() {
+        val matrix = SparseMatrix.ofColumns(
+            rows = 4,
+            cols = 2,
+            columns = listOf(listOf(1 to 2.0, 3 to -4.0), listOf(0 to 5.0, 2 to -1.5)),
+        )
+        val destination = doubleArrayOf(1.0, 2.0, 3.0, 4.0)
+        val magnitude = doubleArrayOf(1.0, 2.0, 3.0, 4.0)
+
+        matrix.axpyColumnWithMagnitude(-2.0, 1, destination, magnitude)
+        matrix.axpyColumnWithMagnitude(0.0, 0, destination, magnitude)
+
+        assertContentEquals(doubleArrayOf(-9.0, 2.0, 6.0, 4.0), destination)
+        assertContentEquals(doubleArrayOf(11.0, 2.0, 6.0, 4.0), magnitude)
+
+        val shared = doubleArrayOf(1.0, 2.0, -3.0, 4.0)
+        val aliased = SparseMatrix.wrap(4, 2, intArrayOf(0, 1, 3), intArrayOf(0, 2, 3), shared)
+        val aliasedMag = DoubleArray(4)
+        aliased.axpyColumnWithMagnitude(2.0, 1, shared, aliasedMag)
+
+        assertContentEquals(doubleArrayOf(1.0, 2.0, 1.0, -2.0), shared)
+        assertContentEquals(doubleArrayOf(0.0, 0.0, 4.0, 6.0), aliasedMag)
+
+        val sharedMag = doubleArrayOf(1.0, 2.0, -3.0, 4.0)
+        val aliasedForMag = SparseMatrix.wrap(4, 2, intArrayOf(0, 1, 3), intArrayOf(0, 2, 3), sharedMag)
+        val aliasedDest = DoubleArray(4)
+        aliasedForMag.axpyColumnWithMagnitude(-2.0, 1, aliasedDest, sharedMag)
+
+        assertContentEquals(doubleArrayOf(0.0, 0.0, -4.0, 6.0), aliasedDest)
+        assertContentEquals(doubleArrayOf(1.0, 2.0, 1.0, 10.0), sharedMag)
+    }
 }
