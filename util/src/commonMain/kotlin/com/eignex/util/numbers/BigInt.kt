@@ -125,6 +125,13 @@ expect fun BigInt.toLong(): Long
  */
 expect fun BigInt.toLongExact(): Long
 
+/** This value as a [Long], or the nearest [Long] when it does not fit. */
+fun BigInt.toLongSaturated(): Long = when {
+    fitsLong() -> toLongExact()
+    signum() < 0 -> Long.MIN_VALUE
+    else -> Long.MAX_VALUE
+}
+
 /** The [Double] nearest to `this`, ties to even, and an infinity past the finite range. */
 expect fun BigInt.toDouble(): Double
 
