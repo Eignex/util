@@ -189,6 +189,15 @@ class BigIntTest {
     }
 
     @Test
+    fun `lcm should be non-negative and zero when an operand is zero`() {
+        assertEquals(bigIntOf(36), bigIntOf(-12).lcm(bigIntOf(18)))
+        assertEquals(bigIntOf(5), BIG_ONE.lcm(bigIntOf(-5)))
+        assertEquals(bigIntOf(5), bigIntOf(-5).lcm(BIG_ONE))
+        assertEquals(BIG_ZERO, BIG_ZERO.lcm(bigIntOf(5)))
+        assertEquals(BIG_ZERO, bigIntOf(5).lcm(BIG_ZERO))
+    }
+
+    @Test
     fun `equality and hashing should be by value`() {
         val built = twoTo64 * BIG_TEN
         val parsed = parseBigInt("184467440737095516160")

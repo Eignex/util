@@ -88,6 +88,14 @@ expect fun BigInt.isZero(): Boolean
 /** The non-negative greatest common divisor of `|this|` and `|other|`; `gcd(0, 0) = 0`. */
 expect fun BigInt.gcd(other: BigInt): BigInt
 
+/** The non-negative least common multiple of `|this|` and `|other|`, or 0 when either is 0. */
+fun BigInt.lcm(other: BigInt): BigInt = when {
+    this == other || other == BIG_ONE -> abs()
+    this == BIG_ONE -> other.abs()
+    isZero() || other.isZero() -> BIG_ZERO
+    else -> (this / gcd(other) * other).abs()
+}
+
 /**
  * `this · 2^places` for a non-negative [places].
  * @throws IllegalArgumentException when [places] is negative.
