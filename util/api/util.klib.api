@@ -1077,6 +1077,7 @@ final fun (com.eignex.util.numbers/BigInt).com.eignex.util.numbers/times(com.eig
 final fun (com.eignex.util.numbers/BigInt).com.eignex.util.numbers/toDouble(): kotlin/Double // com.eignex.util.numbers/toDouble|toDouble@com.eignex.util.numbers.BigInt(){}[0]
 final fun (com.eignex.util.numbers/BigInt).com.eignex.util.numbers/toLong(): kotlin/Long // com.eignex.util.numbers/toLong|toLong@com.eignex.util.numbers.BigInt(){}[0]
 final fun (com.eignex.util.numbers/BigInt).com.eignex.util.numbers/toLongExact(): kotlin/Long // com.eignex.util.numbers/toLongExact|toLongExact@com.eignex.util.numbers.BigInt(){}[0]
+final fun (com.eignex.util.numbers/BigInt).com.eignex.util.numbers/toLongSaturated(): kotlin/Long // com.eignex.util.numbers/toLongSaturated|toLongSaturated@com.eignex.util.numbers.BigInt(){}[0]
 final fun (com.eignex.util.numbers/BigInt).com.eignex.util.numbers/unaryMinus(): com.eignex.util.numbers/BigInt // com.eignex.util.numbers/unaryMinus|unaryMinus@com.eignex.util.numbers.BigInt(){}[0]
 final fun (kotlin.random/Random).com.eignex.util.random/nextBeta(kotlin/Double, kotlin/Double): kotlin/Double // com.eignex.util.random/nextBeta|nextBeta@kotlin.random.Random(kotlin.Double;kotlin.Double){}[0]
 final fun (kotlin.random/Random).com.eignex.util.random/nextGamma(kotlin/Double): kotlin/Double // com.eignex.util.random/nextGamma|nextGamma@kotlin.random.Random(kotlin.Double){}[0]

@@ -117,6 +117,13 @@ class BigIntTest {
     }
 
     @Test
+    fun `toLongSaturated should clamp to the nearest Long`() {
+        assertEquals(-7L, bigIntOf(-7).toLongSaturated())
+        assertEquals(Long.MAX_VALUE, (BIG_ONE shl 63).toLongSaturated())
+        assertEquals(Long.MIN_VALUE, (bigIntOf(Long.MIN_VALUE) - BIG_ONE).toLongSaturated())
+    }
+
+    @Test
     fun `fitsLong should accept exactly the Long range`() {
         assertTrue(bigIntOf(Long.MIN_VALUE).fitsLong())
         assertTrue(bigIntOf(Long.MAX_VALUE).fitsLong())

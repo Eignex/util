@@ -1099,6 +1099,7 @@ public final class com/eignex/util/numbers/BigInt_jvmKt {
 	public static final fun toDouble (Ljava/math/BigInteger;)D
 	public static final fun toLong (Ljava/math/BigInteger;)J
 	public static final fun toLongExact (Ljava/math/BigInteger;)J
+	public static final fun toLongSaturated (Ljava/math/BigInteger;)J
 	public static final fun unaryMinus (Ljava/math/BigInteger;)Ljava/math/BigInteger;
 }
 
