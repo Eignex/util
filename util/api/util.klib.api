@@ -781,7 +781,7 @@ final class com.eignex.util.linalg/SparseVector : com.eignex.util.linalg/Vector 
     }
 }
 
-final class com.eignex.util.numbers/BigFraction { // com.eignex.util.numbers/BigFraction|null[0]
+final class com.eignex.util.numbers/BigFraction : kotlin/Comparable<com.eignex.util.numbers/BigFraction> { // com.eignex.util.numbers/BigFraction|null[0]
     final val den // com.eignex.util.numbers/BigFraction.den|{}den[0]
         final fun <get-den>(): com.eignex.util.numbers/BigInt // com.eignex.util.numbers/BigFraction.den.<get-den>|<get-den>(){}[0]
     final val isInteger // com.eignex.util.numbers/BigFraction.isInteger|{}isInteger[0]
@@ -791,6 +791,7 @@ final class com.eignex.util.numbers/BigFraction { // com.eignex.util.numbers/Big
     final val num // com.eignex.util.numbers/BigFraction.num|{}num[0]
         final fun <get-num>(): com.eignex.util.numbers/BigInt // com.eignex.util.numbers/BigFraction.num.<get-num>|<get-num>(){}[0]
 
+    final fun abs(): com.eignex.util.numbers/BigFraction // com.eignex.util.numbers/BigFraction.abs|abs(){}[0]
     final fun ceil(): com.eignex.util.numbers/BigFraction // com.eignex.util.numbers/BigFraction.ceil|ceil(){}[0]
     final fun ceilInteger(): com.eignex.util.numbers/BigInt // com.eignex.util.numbers/BigFraction.ceilInteger|ceilInteger(){}[0]
     final fun ceilLongOrNull(): kotlin/Long? // com.eignex.util.numbers/BigFraction.ceilLongOrNull|ceilLongOrNull(){}[0]
@@ -826,6 +827,7 @@ final class com.eignex.util.numbers/BigFraction { // com.eignex.util.numbers/Big
         final fun of(com.eignex.util.numbers/BigInt, com.eignex.util.numbers/BigInt): com.eignex.util.numbers/BigFraction // com.eignex.util.numbers/BigFraction.Companion.of|of(com.eignex.util.numbers.BigInt;com.eignex.util.numbers.BigInt){}[0]
         final fun of(kotlin/Long, kotlin/Long): com.eignex.util.numbers/BigFraction // com.eignex.util.numbers/BigFraction.Companion.of|of(kotlin.Long;kotlin.Long){}[0]
         final fun ofDouble(kotlin/Double): com.eignex.util.numbers/BigFraction? // com.eignex.util.numbers/BigFraction.Companion.ofDouble|ofDouble(kotlin.Double){}[0]
+        final fun ofInteger(com.eignex.util.numbers/BigInt): com.eignex.util.numbers/BigFraction // com.eignex.util.numbers/BigFraction.Companion.ofInteger|ofInteger(com.eignex.util.numbers.BigInt){}[0]
         final fun ofLong(kotlin/Long): com.eignex.util.numbers/BigFraction // com.eignex.util.numbers/BigFraction.Companion.ofLong|ofLong(kotlin.Long){}[0]
     }
 }
