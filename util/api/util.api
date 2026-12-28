@@ -751,6 +751,17 @@ public abstract interface class com/eignex/util/concurrent/DoubleCounter {
 	public abstract fun load ()D
 }
 
+public final class com/eignex/util/concurrent/ExecutionScope {
+	public final fun cancel ()V
+	public final fun forkJoin (ILkotlin/jvm/functions/Function1;)V
+	public final fun getParallelism ()I
+	public final fun isCancelled ()Z
+}
+
+public final class com/eignex/util/concurrent/ExecutionScopeKt {
+	public static final fun executionScope (ILkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
 public abstract interface class com/eignex/util/concurrent/LongCell : com/eignex/util/concurrent/LongCounter {
 	public abstract fun addAndGet (J)J
 	public abstract fun compareAndSet (JJ)Z
