@@ -1142,6 +1142,17 @@ final inline fun com.eignex.util.arrays/argsortIndices(kotlin/Int, kotlin/IntArr
 final inline fun com.eignex.util.collections.internals/forEachSetBit(kotlin/LongArray, kotlin/Int, kotlin/Function1<kotlin/Int, kotlin/Unit>) // com.eignex.util.collections.internals/forEachSetBit|forEachSetBit(kotlin.LongArray;kotlin.Int;kotlin.Function1<kotlin.Int,kotlin.Unit>){}[0]
 
 // Targets: [native]
+final class com.eignex.util.concurrent/ExecutionScope { // com.eignex.util.concurrent/ExecutionScope|null[0]
+    final val isCancelled // com.eignex.util.concurrent/ExecutionScope.isCancelled|{}isCancelled[0]
+        final fun <get-isCancelled>(): kotlin/Boolean // com.eignex.util.concurrent/ExecutionScope.isCancelled.<get-isCancelled>|<get-isCancelled>(){}[0]
+    final val parallelism // com.eignex.util.concurrent/ExecutionScope.parallelism|{}parallelism[0]
+        final fun <get-parallelism>(): kotlin/Int // com.eignex.util.concurrent/ExecutionScope.parallelism.<get-parallelism>|<get-parallelism>(){}[0]
+
+    final fun cancel() // com.eignex.util.concurrent/ExecutionScope.cancel|cancel(){}[0]
+    final fun forkJoin(kotlin/Int, kotlin/Function1<kotlin/Int, kotlin/Unit>) // com.eignex.util.concurrent/ExecutionScope.forkJoin|forkJoin(kotlin.Int;kotlin.Function1<kotlin.Int,kotlin.Unit>){}[0]
+}
+
+// Targets: [native]
 final class com.eignex.util.runtime.diagnostics/HeapSample { // com.eignex.util.runtime.diagnostics/HeapSample|null[0]
     constructor <init>(kotlin/Long, kotlin/Long, kotlin/Long?) // com.eignex.util.runtime.diagnostics/HeapSample.<init>|<init>(kotlin.Long;kotlin.Long;kotlin.Long?){}[0]
 
@@ -1152,6 +1163,9 @@ final class com.eignex.util.runtime.diagnostics/HeapSample { // com.eignex.util.
     final val retainedBytes // com.eignex.util.runtime.diagnostics/HeapSample.retainedBytes|{}retainedBytes[0]
         final fun <get-retainedBytes>(): kotlin/Long // com.eignex.util.runtime.diagnostics/HeapSample.retainedBytes.<get-retainedBytes>|<get-retainedBytes>(){}[0]
 }
+
+// Targets: [native]
+final fun <#A: kotlin/Any?> com.eignex.util.concurrent/executionScope(kotlin/Int, kotlin/Function1<com.eignex.util.concurrent/ExecutionScope, #A>): #A // com.eignex.util.concurrent/executionScope|executionScope(kotlin.Int;kotlin.Function1<com.eignex.util.concurrent.ExecutionScope,0:0>){0§<kotlin.Any?>}[0]
 
 // Targets: [native]
 final fun <#A: kotlin/Any?> com.eignex.util.concurrent/parallelRun(kotlin.collections/List<kotlin/Function0<#A>>): kotlin.collections/List<#A> // com.eignex.util.concurrent/parallelRun|parallelRun(kotlin.collections.List<kotlin.Function0<0:0>>){0§<kotlin.Any?>}[0]
