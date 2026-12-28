@@ -2,6 +2,7 @@ package com.eignex.util.linalg
 
 import com.eignex.util.arrays.argsortBy
 import com.eignex.util.arrays.binarySearchInt
+import kotlin.math.abs
 
 /**
  * Validated zero-based compressed sparse column (CSC) matrix with strictly ascending row indices
@@ -87,10 +88,53 @@ class SparseMatrix private constructor(
         return sum
     }
 
+    /**
+     * Computes both the dot product of stored entries in [col] against [dense] and the sum of
+     * absolute term products in one pass, delivering `(dot, magnitude)` to [action] without allocation.
+     */
+    inline fun dotColumnWithMagnitude(
+        col: Int,
+        dense: DoubleArray,
+        action: (dot: Double, magnitude: Double) -> Unit,
+    ) {
+        var sum = 0.0
+        var magnitude = 0.0
+        forEachInColumn(col) { row, value ->
+            val term = value * dense[row]
+            sum += term
+            magnitude += abs(term)
+        }
+        action(sum, magnitude)
+    }
+
     /** Adds `alpha * column(col)` into [destination]; zero [alpha] is a no-op. */
     fun axpyColumn(alpha: Double, col: Int, destination: DoubleArray) {
         if (alpha == 0.0) return
         writeColumn(col, destination) { row, value -> destination[row] += alpha * value }
+    }
+
+    /**
+     * Adds `alpha * column(col)` into [destination] and `|alpha| * |column(col)|` into [magnitude]
+     * in one pass; zero [alpha] is a no-op.
+     */
+    fun axpyColumnWithMagnitude(alpha: Double, col: Int, destination: DoubleArray, magnitude: DoubleArray) {
+        if (alpha == 0.0) return
+        val absAlpha = abs(alpha)
+        if (destination !== values && magnitude !== values) {
+            forEachInColumn(col) { row, value ->
+                destination[row] += alpha * value
+                magnitude[row] += absAlpha * abs(value)
+            }
+        } else {
+            val start = columnStart(col)
+            val snapshot = values.copyOfRange(start, columnEnd(col))
+            for (i in snapshot.indices) {
+                val row = rowIndices[start + i]
+                val value = snapshot[i]
+                destination[row] += alpha * value
+                magnitude[row] += absAlpha * abs(value)
+            }
+        }
     }
 
     /** Writes stored entries of [col] into [destination], leaving absent rows untouched. */

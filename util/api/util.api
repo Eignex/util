@@ -951,12 +951,14 @@ public final class com/eignex/util/linalg/MatrixKt {
 public final class com/eignex/util/linalg/SparseMatrix : com/eignex/util/linalg/Matrix {
 	public static final field Companion Lcom/eignex/util/linalg/SparseMatrix$Companion;
 	public final fun axpyColumn (DI[D)V
+	public final fun axpyColumnWithMagnitude (DI[D[D)V
 	public final fun columnEnd (I)I
 	public final fun columnStart (I)I
 	public final fun copy ()Lcom/eignex/util/linalg/SparseMatrix;
 	public final fun copyColumnPointers ()[I
 	public final fun copyRowIndices ()[I
 	public final fun dotColumn (I[D)D
+	public final fun dotColumnWithMagnitude (I[DLkotlin/jvm/functions/Function2;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun forEachInColumn (ILkotlin/jvm/functions/Function2;)V
 	public fun get (II)D
