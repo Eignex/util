@@ -18,17 +18,30 @@ class ExecutionScope internal constructor(
     /** Maximum simultaneous lanes, including the caller. */
     val parallelism: Int,
 ) {
-    private class Batch(val size: Int, val action: (Int) -> Unit) {
-        var next = 0
-        var active = 0
+    private class Lane {
+        var current: Batch? = null
+    }
+
+    private class Batch(val size: Int, val action: (Int) -> Unit, val parent: Batch?) {
+        // Index zero belongs to the submitter before helpers can see this batch.
+        var next = 1
+        var active = 1
+
+        fun descendsFrom(ancestor: Batch): Boolean {
+            var cursor = parent
+            while (cursor != null) {
+                if (cursor === ancestor) return true
+                cursor = cursor.parent
+            }
+            return false
+        }
     }
 
     private val lock = Mutex(parallelism > 1)
     private val ready = ArrayDeque<Batch>()
-    private val lanes = mutableSetOf(currentLane())
+    private val lanes = mutableMapOf(currentLane() to Lane())
     private val failure = AtomicCells.newReference<Throwable?>(null)
     private var closed = false
-    private var outermost: Batch? = null
 
     /** True after cancellation or the first failure, including while siblings are joining. */
     val isCancelled: Boolean get() = failure.load() != null
@@ -45,39 +58,38 @@ class ExecutionScope internal constructor(
      */
     fun forkJoin(count: Int, action: (Int) -> Unit) {
         require(count >= 0)
-        val batch = Batch(count, action)
-        lock.guarded {
-            check(!closed && currentLane() in lanes) { "Only active scope lanes may submit work" }
-            if (outermost == null) outermost = batch
-            if (count > 0) {
-                batch.next = 1
-                batch.active = 1
-                if (count > 1) ready.addLast(batch)
-            }
+        val lane = lock.guarded {
+            checkNotNull(lanes[currentLane()]) { "Only active scope lanes may submit work" }
         }
-        if (count > 0) execute(batch, 0)
+        if (count > 0) {
+            val batch = Batch(count, action, lane.current)
+            if (count > 1) lock.guarded { ready.addLast(batch) }
+            execute(lane, batch, 0)
+            join(lane, batch)
+        }
+        failure.load()?.let { throw it }
+    }
+
+    private fun join(lane: Lane, batch: Batch) {
         while (true) {
             var selected = batch
             val index = lock.guarded {
                 when {
-                    !isCancelled && batch.next < count -> claim(batch)
+                    !isCancelled && batch.next < batch.size -> claim(batch)
                     batch.active == 0 -> {
-                        if (batch.next < count) ready.remove(batch)
-                        if (outermost === batch) outermost = null
-                        break
+                        if (batch.next < batch.size) ready.remove(batch)
+                        return
                     }
-                    // If the caller finishes its own lane first, it can now help any
-                    // descendant. Inner joins never recurse into pending parents or siblings.
-                    !isCancelled && outermost === batch && ready.isNotEmpty() -> {
-                        selected = ready.last()
+                    isCancelled -> -1
+                    else -> {
+                        // Entering an ancestor or an unrelated sibling here can invert a dependency.
+                        selected = ready.lastOrNull { it.descendsFrom(batch) } ?: return@guarded -1
                         claim(selected)
                     }
-                    else -> -1
                 }
             }
-            if (index >= 0) execute(selected, index) else idleLane()
+            if (index >= 0) execute(lane, selected, index) else idleLane()
         }
-        failure.load()?.let { throw it }
     }
 
     private fun claim(batch: Batch): Int {
@@ -88,7 +100,11 @@ class ExecutionScope internal constructor(
     }
 
     private fun help() {
-        lock.guarded { lanes.add(currentLane()) }
+        val lane = Lane()
+        lock.guarded {
+            if (closed) return
+            lanes[currentLane()] = lane
+        }
         while (true) {
             val batch: Batch?
             val index: Int
@@ -100,17 +116,20 @@ class ExecutionScope internal constructor(
             } finally {
                 lock.exit()
             }
-            if (batch == null) idleLane() else execute(batch, index)
+            if (batch == null) idleLane() else execute(lane, batch, index)
         }
     }
 
     @Suppress("TooGenericExceptionCaught")
-    private fun execute(batch: Batch, index: Int) {
+    private fun execute(lane: Lane, batch: Batch, index: Int) {
+        val previous = lane.current
+        lane.current = batch
         try {
             if (!isCancelled) batch.action(index)
         } catch (caught: Throwable) {
             failure.compareAndSet(null, caught)
         } finally {
+            lane.current = previous
             lock.guarded { batch.active-- }
         }
     }

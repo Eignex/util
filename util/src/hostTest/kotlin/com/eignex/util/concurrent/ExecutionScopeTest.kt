@@ -41,21 +41,28 @@ class ExecutionScopeTest {
 
     @Test
     fun `a caller waiting for the last parent helps its nested children`() {
+        executionScope(2) { scope -> checkDescendantHelp(scope) }
+    }
+
+    @Test
+    fun `a nested join helps its descendants`() {
+        executionScope(2) { scope -> scope.forkJoin(1) { checkDescendantHelp(scope) } }
+    }
+
+    private fun checkDescendantHelp(scope: ExecutionScope) {
         val started = AtomicCells.newLong()
         val helped = AtomicCells.newLong()
         val start = TimeSource.Monotonic.markNow()
-        executionScope(2) { scope ->
-            scope.forkJoin(2) { parent ->
-                if (parent == 0) {
-                    while (started.load() == 0L) check(start.elapsedNow() < 5.seconds)
-                } else {
-                    started.store(1)
-                    scope.forkJoin(2) { child ->
-                        if (child == 0) {
-                            while (helped.load() == 0L) check(start.elapsedNow() < 5.seconds)
-                        } else {
-                            helped.store(1)
-                        }
+        scope.forkJoin(2) { parent ->
+            if (parent == 0) {
+                while (started.load() == 0L) check(start.elapsedNow() < 5.seconds)
+            } else {
+                started.store(1)
+                scope.forkJoin(2) { child ->
+                    if (child == 0) {
+                        while (helped.load() == 0L) check(start.elapsedNow() < 5.seconds)
+                    } else {
+                        helped.store(1)
                     }
                 }
             }
@@ -65,7 +72,7 @@ class ExecutionScopeTest {
 
     @Test
     fun `nested failure cancels siblings and joins their cleanup before escaping`() {
-        val failure = IllegalArgumentException()
+        val failure = IllegalArgumentException("nested child failed")
         val entered = AtomicCells.newLong()
         val cleaned = AtomicCells.newLong()
         val start = TimeSource.Monotonic.markNow()

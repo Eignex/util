@@ -7,12 +7,11 @@ import kotlin.native.concurrent.Worker
 
 internal actual class ScopeLane actual constructor(action: () -> Unit) {
     private val worker = Worker.start()
-    private val future = try {
+    private val future = runCatching {
         worker.execute(TransferMode.SAFE, { action }, ::runLane)
-    } catch (failure: Throwable) {
-        worker.requestTermination().result
-        throw failure
-    }
+    }.onFailure { failure ->
+        runCatching { worker.requestTermination().result }.onFailure(failure::addSuppressed)
+    }.getOrThrow()
 
     actual fun join() {
         try {
