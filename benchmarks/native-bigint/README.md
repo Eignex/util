@@ -8,7 +8,9 @@ same benchmark source, deterministic inputs and `-opt`.
 For an eignex-lab profile use build task `nativeBigIntAgainst_<baseline commit>` with the full
 40-character commit ID and script `benchmarks/native-bigint/compare.sh` on Linux x86-64.
 Preparation builds the baseline and HEAD together. The script runs both binaries and keeps
-the revision IDs, samples and summaries in `OUT` (default `benchmarks/native-bigint/results`).
+the revision IDs and raw samples in `OUT` (default `benchmarks/native-bigint/results`).
+Execution workers need no jq. Check the retained pairs and generate the summary locally with
+`jq -Rn --argjson rounds 8 -f benchmarks/native-bigint/summary.jq samples.tsv > summary.json`.
 
 ```sh
 benchmarks/native-bigint/build.sh

@@ -7,5 +7,5 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 
 cp "$here"/../../build/native-bigint/{baseline,candidate}.{kexe,ref} "$work/"
-OUT="$work" "$here/run.sh"
-cp "$work"/{baseline.ref,candidate.ref,samples.tsv,summary.json,summary.tsv} "$report/"
+OUT="$work" "$here/run.sh" --samples-only
+cp "$work"/{baseline.ref,candidate.ref,samples.tsv} "$report/"
