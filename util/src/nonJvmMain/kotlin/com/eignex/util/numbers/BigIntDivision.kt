@@ -5,7 +5,7 @@ package com.eignex.util.numbers
 actual operator fun BigInt.div(other: BigInt): BigInt = divide(other, true, false) { q, _ -> q }
 actual operator fun BigInt.rem(other: BigInt): BigInt = divide(other, false, true) { _, r -> r }
 
-internal actual inline fun <T> BigInt.withQuotientAndRemainder(other: BigInt, block: (BigInt, BigInt) -> T): T =
+actual fun <T> BigInt.withQuotientAndRemainder(other: BigInt, block: (BigInt, BigInt) -> T): T =
     divide(other, true, true, block)
 
 private inline fun <T> BigInt.divide(

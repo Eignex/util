@@ -111,6 +111,11 @@ internal class CommonConsumer {
     fun normalizedRemainder(dividend: Long, divisor: Long): Long =
         bigIntOf(dividend).remainderOf(bigIntOf(divisor)).toLongExact()
 
+    fun divideWithRemainder(dividend: Long, divisor: Long): Pair<Long, Long> =
+        bigIntOf(dividend).withQuotientAndRemainder(bigIntOf(divisor)) { quotient, remainder ->
+            quotient.toLongExact() to remainder.toLongExact()
+        }
+
     fun shiftedNegative(): String = (bigIntOf(-5) shr 1).toString()
 
     fun arbitraryPrecisionIdentity(): Boolean {
