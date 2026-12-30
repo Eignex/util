@@ -6,6 +6,6 @@ mkdir -p "$report"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 
-BASE=${1:?Supply the baseline revision} CANDIDATE=HEAD OUT="$work" "$here/build.sh"
+cp "$here"/../../build/native-bigint/{baseline,candidate}.{kexe,ref} "$work/"
 OUT="$work" "$here/run.sh"
 cp "$work"/{baseline.ref,candidate.ref,samples.tsv,summary.json,summary.tsv} "$report/"

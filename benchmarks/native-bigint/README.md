@@ -5,12 +5,10 @@ The default baseline is the last util revision with ionspin and the signed high-
 optimization, `919ddba`. The candidate defaults to the current commit. Both binaries use the
 same benchmark source, deterministic inputs and `-opt`.
 
-For a paired run against a specific baseline, use `benchmarks/native-bigint/compare.sh BASE_REVISION`.
-It builds both revisions, compares the baseline against HEAD and keeps only the revision IDs,
-samples and summaries in `OUT` (default `benchmarks/native-bigint/results`). In an eignex-lab
-profile, use this script with the baseline commit as its argument and
-`:util:compileKotlinLinuxX64` as the build task to provision the Linux x64 toolchain.
-To keep the binaries or run them repeatedly, use the separate steps below.
+For an eignex-lab profile use build task `nativeBigIntAgainst_<baseline commit>` with the full
+40-character commit ID and script `benchmarks/native-bigint/compare.sh` on Linux x86-64.
+Preparation builds the baseline and HEAD together. The script runs both binaries and keeps
+the revision IDs, samples and summaries in `OUT` (default `benchmarks/native-bigint/results`).
 
 ```sh
 benchmarks/native-bigint/build.sh
