@@ -3,10 +3,13 @@
 package com.eignex.util.concurrent
 
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 class ExecutionScopeJvmTest {
     @Test
@@ -46,5 +49,61 @@ class ExecutionScopeJvmTest {
         }
         assertTrue(callers.size <= 3)
         assertEquals(emptyList(), callers.filter { it !== Thread.currentThread() && it.isAlive })
+    }
+
+    @Test
+    fun `idle helpers park in waiting state until new work arrives`() {
+        val start = TimeSource.Monotonic.markNow()
+        val helper = AtomicReference<Thread?>(null)
+        val woke = AtomicCells.newLong()
+        executionScope(2) { scope ->
+            scope.forkJoin(2) { index ->
+                if (index == 0) {
+                    while (helper.get() == null) check(start.elapsedNow() < 5.seconds)
+                } else {
+                    helper.set(Thread.currentThread())
+                }
+            }
+            val worker = checkNotNull(helper.get())
+            while (worker.state != Thread.State.WAITING) {
+                check(start.elapsedNow() < 5.seconds) { "expected WAITING, was ${worker.state}" }
+                Thread.yield()
+            }
+            scope.forkJoin(2) { index ->
+                if (index == 0) {
+                    while (woke.load() == 0L) check(start.elapsedNow() < 5.seconds)
+                } else {
+                    assertTrue(Thread.currentThread() === worker)
+                    woke.store(1)
+                }
+            }
+        }
+        assertEquals(1L, woke.load())
+    }
+
+    @Test
+    fun `interrupted caller joins running children and preserves its interrupt flag`() {
+        val caller = Thread.currentThread()
+        val start = TimeSource.Monotonic.markNow()
+        val started = AtomicCells.newLong()
+        val finished = AtomicCells.newLong()
+        executionScope(2) { scope ->
+            scope.forkJoin(2) { index ->
+                if (index == 0) {
+                    while (started.load() == 0L) check(start.elapsedNow() < 5.seconds)
+                } else {
+                    started.store(1)
+                    while (caller.state != Thread.State.WAITING) {
+                        check(start.elapsedNow() < 5.seconds) { "expected WAITING, was ${caller.state}" }
+                        Thread.yield()
+                    }
+                    caller.interrupt()
+                    finished.store(1)
+                }
+            }
+            val wasInterrupted = Thread.interrupted()
+            assertEquals(1L, finished.load())
+            assertTrue(wasInterrupted)
+        }
     }
 }

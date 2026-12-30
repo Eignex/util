@@ -112,4 +112,30 @@ class ExecutionScopeTest {
         }
         assertEquals(listOf(0), visits)
     }
+
+    @Test
+    fun `repeated batches wake idle helpers without losing work`() {
+        val rounds = 64
+        val width = 6
+        val counts = AtomicCells.newLongArray(rounds * width)
+        executionScope(3) { scope ->
+            repeat(rounds) { round ->
+                scope.forkJoin(width) { index -> counts.add(round * width + index, 1) }
+            }
+        }
+        assertTrue((0 until counts.size).all { counts.load(it) == 1L })
+    }
+
+    @Test
+    fun `cancellation wakes idle helpers and post-exit cancel is safe`() {
+        var retained: ExecutionScope? = null
+        assertFailsWith<CancellationException> {
+            executionScope(3) { scope ->
+                retained = scope
+                scope.forkJoin(3) { }
+                scope.cancel()
+            }
+        }
+        checkNotNull(retained).cancel()
+    }
 }
