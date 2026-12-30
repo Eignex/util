@@ -24,8 +24,4 @@ internal actual class ScopeLane actual constructor(action: () -> Unit) {
 
 internal actual fun currentLane(): Any = Worker.current.id
 
-internal actual fun idleLane() {
-    Worker.current.park(100L, process = false)
-}
-
 private fun runLane(action: () -> Unit): Result<Unit> = runCatching(action)

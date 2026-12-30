@@ -1,7 +1,5 @@
 package com.eignex.util.concurrent
 
-import java.util.concurrent.locks.LockSupport
-
 internal actual class ScopeLane actual constructor(action: () -> Unit) {
     private val thread = Thread(action).apply {
         isDaemon = true
@@ -25,5 +23,3 @@ internal actual class ScopeLane actual constructor(action: () -> Unit) {
 }
 
 internal actual fun currentLane(): Any = Thread.currentThread()
-
-internal actual fun idleLane() = LockSupport.parkNanos(100_000L)

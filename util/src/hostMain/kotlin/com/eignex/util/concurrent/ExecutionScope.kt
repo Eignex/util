@@ -37,18 +37,21 @@ class ExecutionScope internal constructor(
         }
     }
 
-    private val lock = Mutex(parallelism > 1)
+    private val monitor = if (parallelism > 1) ScopeMonitor() else null
     private val ready = ArrayDeque<Batch>()
     private val lanes = mutableMapOf(currentLane() to Lane())
     private val failure = AtomicCells.newReference<Throwable?>(null)
     private var closed = false
+    private var waiters = 0
 
     /** True after cancellation or the first failure, including while siblings are joining. */
     val isCancelled: Boolean get() = failure.load() != null
 
     /** Skip pending work and propagate cancellation after running children finish. */
     fun cancel() {
-        failure.compareAndSet(null, CancellationException("Execution scope cancelled"))
+        if (failure.compareAndSet(null, CancellationException("Execution scope cancelled"))) {
+            guarded { wakeAll() }
+        }
     }
 
     /**
@@ -58,12 +61,17 @@ class ExecutionScope internal constructor(
      */
     fun forkJoin(count: Int, action: (Int) -> Unit) {
         require(count >= 0)
-        val lane = lock.guarded {
+        val lane = guarded {
             checkNotNull(lanes[currentLane()]) { "Only active scope lanes may submit work" }
         }
         if (count > 0) {
             val batch = Batch(count, action, lane.current)
-            if (count > 1) lock.guarded { ready.addLast(batch) }
+            if (count > 1) {
+                guarded {
+                    ready.addLast(batch)
+                    wakeAll()
+                }
+            }
             execute(lane, batch, 0)
             join(lane, batch)
         }
@@ -73,22 +81,33 @@ class ExecutionScope internal constructor(
     private fun join(lane: Lane, batch: Batch) {
         while (true) {
             var selected = batch
-            val index = lock.guarded {
-                when {
-                    !isCancelled && batch.next < batch.size -> claim(batch)
-                    batch.active == 0 -> {
-                        if (batch.next < batch.size) ready.remove(batch)
-                        return
+            val index = guarded {
+                claimForJoin(batch) { selected = it }
+            }
+            if (index < 0) return
+            execute(lane, selected, index)
+        }
+    }
+
+    private inline fun claimForJoin(batch: Batch, select: (Batch) -> Unit): Int {
+        while (true) {
+            when {
+                !isCancelled && batch.next < batch.size -> return claim(batch)
+                batch.active == 0 -> {
+                    if (batch.next < batch.size) ready.remove(batch)
+                    return -1
+                }
+                isCancelled -> await()
+                else -> {
+                    // Entering an ancestor or an unrelated sibling here can invert a dependency.
+                    val descendant = ready.lastOrNull { it.descendsFrom(batch) }
+                    if (descendant != null) {
+                        select(descendant)
+                        return claim(descendant)
                     }
-                    isCancelled -> -1
-                    else -> {
-                        // Entering an ancestor or an unrelated sibling here can invert a dependency.
-                        selected = ready.lastOrNull { it.descendsFrom(batch) } ?: return@guarded -1
-                        claim(selected)
-                    }
+                    await()
                 }
             }
-            if (index >= 0) execute(lane, selected, index) else idleLane()
         }
     }
 
@@ -101,22 +120,32 @@ class ExecutionScope internal constructor(
 
     private fun help() {
         val lane = Lane()
-        lock.guarded {
-            if (closed) return
-            lanes[currentLane()] = lane
-        }
+        if (!registerLane(lane)) return
         while (true) {
-            val batch: Batch?
-            val index: Int
-            lock.enter()
-            try {
-                if (closed || isCancelled) return
-                batch = ready.firstOrNull()
-                index = if (batch == null) -1 else claim(batch)
-            } finally {
-                lock.exit()
+            var batch: Batch? = null
+            val index = guarded {
+                claimForHelp { batch = it }
             }
-            if (batch == null) idleLane() else execute(lane, batch, index)
+            if (index < 0) return
+            execute(lane, checkNotNull(batch), index)
+        }
+    }
+
+    private fun registerLane(lane: Lane): Boolean = guarded {
+        if (closed || isCancelled) return@guarded false
+        lanes[currentLane()] = lane
+        true
+    }
+
+    private inline fun claimForHelp(select: (Batch) -> Unit): Int {
+        while (true) {
+            if (closed || isCancelled) return -1
+            val next = ready.firstOrNull()
+            if (next != null) {
+                select(next)
+                return claim(next)
+            }
+            await()
         }
     }
 
@@ -124,13 +153,17 @@ class ExecutionScope internal constructor(
     private fun execute(lane: Lane, batch: Batch, index: Int) {
         val previous = lane.current
         lane.current = batch
+        var failed = false
         try {
             if (!isCancelled) batch.action(index)
         } catch (caught: Throwable) {
-            failure.compareAndSet(null, caught)
+            failed = failure.compareAndSet(null, caught)
         } finally {
             lane.current = previous
-            lock.guarded { batch.active-- }
+            guarded {
+                batch.active--
+                if (batch.active == 0 || failed) wakeAll()
+            }
         }
     }
 
@@ -141,9 +174,10 @@ class ExecutionScope internal constructor(
             body(this)
         }
         result.exceptionOrNull()?.let { failure.compareAndSet(null, it) }
-        lock.guarded {
+        guarded {
             closed = true
             lanes.clear()
+            wakeAll()
         }
         for (helper in helpers) {
             runCatching { helper.join() }.onFailure { failure.compareAndSet(null, it) }
@@ -151,12 +185,41 @@ class ExecutionScope internal constructor(
         failure.load()?.let { throw it }
         return result.getOrThrow()
     }
+
+    private inline fun <R> guarded(block: () -> R): R {
+        val lock = monitor ?: return block()
+        lock.enter()
+        try {
+            return block()
+        } finally {
+            lock.exit()
+        }
+    }
+
+    private fun await() {
+        val lock = checkNotNull(monitor)
+        waiters++
+        try {
+            lock.await()
+        } finally {
+            waiters--
+        }
+    }
+
+    private fun wakeAll() {
+        if (waiters > 0) monitor?.signalAll()
+    }
 }
 
 internal expect class ScopeLane(action: () -> Unit) {
     fun join()
 }
 
-internal expect fun currentLane(): Any
+internal expect class ScopeMonitor() {
+    fun enter()
+    fun exit()
+    fun await()
+    fun signalAll()
+}
 
-internal expect fun idleLane()
+internal expect fun currentLane(): Any
