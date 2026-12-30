@@ -35,6 +35,11 @@ class CommonConsumerTest {
     }
 
     @Test
+    fun `combined division returns the callback result outside its defining module`() {
+        assertEquals(-3L to -1L, CommonConsumer().divideWithRemainder(-7, 2))
+    }
+
+    @Test
     fun `big integer remainder retains the dividend sign outside its defining module`() {
         val consumer = CommonConsumer()
 

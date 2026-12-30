@@ -20,6 +20,7 @@ for ((i=1; i<=rounds; ++i)); do
     done
     echo "Completed pair $i of $rounds"
 done
+if [[ ${1:-} == --samples-only ]]; then exit 0; fi
 jq -Rn --argjson rounds "$rounds" -f "$here/summary.jq" samples.tsv > summary.json
 diff -u <(cut -f1 candidate.values | LC_ALL=C sort -u) <(jq -r '.[].operation' summary.json | LC_ALL=C sort)
 jq -r '(["operation","baseline_cpu_ns","candidate_cpu_ns","cpu_speedup","cpu_wins","wall_speedup"],
