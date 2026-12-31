@@ -1,9 +1,13 @@
 package com.eignex.util.collections.storage
 
 import com.eignex.util.collections.Bits
+import com.eignex.util.collections.DynamicBits
 
 /** Number of packed 64-bit words, including a partial final word. */
 val Bits.wordCount: Int get() = words.size
+
+/** Number of allocated 64-bit backing words. */
+val DynamicBits.wordCount: Int get() = words.size
 
 /** Packed word at [index], which must lie in `0 until wordCount`. */
 fun Bits.getWord(index: Int): Long = words[index]

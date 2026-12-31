@@ -12,11 +12,13 @@ import com.eignex.util.collections.MutableIntIntMap
 import com.eignex.util.collections.MutableIntObjectMap
 import com.eignex.util.collections.cooperative.prepareIntSwapSet
 import com.eignex.util.collections.sortedKeys
+import com.eignex.util.collections.storage.PackedBits
 import com.eignex.util.collections.storage.borrowBackingArray
 import com.eignex.util.collections.storage.forEachSlot
 import com.eignex.util.collections.storage.forEachValueSlot
 import com.eignex.util.collections.storage.primitiveCapacityBytes
 import com.eignex.util.collections.storage.referenceCapacity
+import com.eignex.util.collections.storage.wordCount
 import com.eignex.util.collections.toSortedIntArray
 import com.eignex.util.concurrent.AdderCounters
 import com.eignex.util.concurrent.AtomicCells
@@ -87,8 +89,16 @@ internal class CommonConsumer {
     }
 
     fun firstDynamicFlag(): Int {
-        val bits = DynamicBits().apply { set(64) }
+        val bits = DynamicBits().apply {
+            ensureCapacity(130)
+            set(64)
+        }
+        check(!bits.getOrFalse(200))
+        check(bits.wordCount == 3)
+        val raw = LongArray(4)
+        check(PackedBits.fillRangeCount(raw, 10, 140) == 130)
         bits.forEachSet { return it }
+        bits.release()
         return -1
     }
 
