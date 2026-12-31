@@ -50,6 +50,7 @@ import com.eignex.util.graph.foldGraph
 import com.eignex.util.graph.foldTree
 import com.eignex.util.graph.graphsEqual
 import com.eignex.util.graph.labelStrongComponents
+import com.eignex.util.graph.walkStrongComponents
 import com.eignex.util.hash.Sha256
 import com.eignex.util.io.CharReader
 import com.eignex.util.io.CharSource
@@ -165,7 +166,13 @@ internal class CommonConsumer {
         adj[0].add(1)
         adj[1].add(0)
         val scc = IntArray(2)
-        val sccCount = labelStrongComponents(adj, 2, StrongComponentScratch(2), scc) { it }
+        val scratch = StrongComponentScratch(2)
+        val sccCount = labelStrongComponents(adj, 2, scratch, scc) { it }
+        var walked = 0
+        walkStrongComponents(2, scratch, first = { -1 }, next = { _, _ -> -1 }, target = { _, _ -> -1 }) { _, _, _, _ ->
+            walked++
+        }
+        check(walked == 2)
         val assign = MinCostAssignment(1, 1).apply { addOption(0, 0, 5L) }.solve()
         val leaf = listOf("a")
         val folded = foldGraph(leaf, {}, { emptyList() }) { _, _ -> 1 }

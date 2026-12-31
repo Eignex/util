@@ -85,9 +85,15 @@ class StrongComponentScratch(
         activeTotal = -1
     }
 
+    /** Record [member] into [nodes] when supplied and advance [memberCount]. */
+    fun appendMember(nodes: IntArray?, member: Int) {
+        if (nodes != null) nodes[memberCount] = member
+        memberCount++
+    }
+
     /** Save explicit DFS cursors before pausing a resumable traversal. */
     @Suppress("LongParameterList")
-    fun save(start: Int, depth: Int, stackTop: Int, nextIndex: Int, nextScc: Int, memberCount: Int) {
+    fun save(start: Int, depth: Int, stackTop: Int, nextIndex: Int, nextScc: Int, memberCount: Int = this.memberCount) {
         this.start = start
         this.depth = depth
         this.stackTop = stackTop
@@ -161,7 +167,7 @@ inline fun labelStrongComponents(
  * Returns the component count on completion (with each vertex's component written to [sccId], and
  * optionally grouped vertex lists in [sccNodes] delimited by [sccEnd]), or `-1` when paused.
  */
-@Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList", "NestedBlockDepth", "ReturnCount")
+@Suppress("LongParameterList")
 inline fun resumeStrongComponents(
     total: Int,
     scratch: StrongComponentScratch,
@@ -178,6 +184,43 @@ inline fun resumeStrongComponents(
     require(sccId.size >= total) { "sccId size (${sccId.size}) must be at least total ($total)" }
     if (sccNodes != null) require(sccNodes.size >= total) { "sccNodes size must be at least $total" }
     if (sccEnd != null) require(sccEnd.size >= total) { "sccEnd size must be at least $total" }
+    return walkStrongComponents(
+        total,
+        scratch,
+        stop = stop,
+        root = root,
+        first = first,
+        next = next,
+        target = target,
+    ) { member, componentRoot, order, _ ->
+        sccId[member] = order
+        scratch.appendMember(sccNodes, member)
+        if (member == componentRoot && sccEnd != null) sccEnd[order] = scratch.memberCount
+    }
+}
+
+/**
+ * Continue an iterative Tarjan strongly-connected-components walk over [total] candidate roots
+ * enumerated by [nodeAt], invoking [pop] for each popped component member in stack order (with the
+ * component root last and `firstMember` true on the first popped member of each component).
+ *
+ * For sparse walks over a subset of vertices, seed `scratch.index` to `-1` for active vertices and
+ * call [StrongComponentScratch.beginSparse] before invoking this function. Returns the component
+ * count on completion, or `-1` when paused by [stop].
+ */
+@Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList", "NestedBlockDepth", "ReturnCount")
+inline fun walkStrongComponents(
+    total: Int,
+    scratch: StrongComponentScratch,
+    stop: () -> Boolean = { false },
+    root: () -> Unit = {},
+    first: (Int) -> Int,
+    next: (Int, Int) -> Int,
+    target: (Int, Int) -> Int,
+    nodeAt: (Int) -> Int = { it },
+    pop: (member: Int, componentRoot: Int, order: Int, firstMember: Boolean) -> Unit,
+): Int {
+    require(total in 0..scratch.capacity) { "total ($total) must be in 0..${scratch.capacity}" }
     if (scratch.activeTotal != total) scratch.reset(total)
     val index = scratch.index
     val lowlink = scratch.lowlink
@@ -189,21 +232,20 @@ inline fun resumeStrongComponents(
     var stackTop = scratch.stackTop
     var nextIndex = scratch.nextIndex
     var nextScc = scratch.nextScc
-    var memberCount = scratch.memberCount
     var entered = -1
     while (true) {
         if (depth < 0) {
-            while (start < total && index[start] != -1) start++
+            while (start < total && index[nodeAt(start)] != -1) start++
             if (start >= total) {
                 scratch.clear()
                 return nextScc
             }
             if (stop()) {
-                scratch.save(start, depth, stackTop, nextIndex, nextScc, memberCount)
+                scratch.save(start, depth, stackTop, nextIndex, nextScc)
                 return -1
             }
             root()
-            entered = start
+            entered = nodeAt(start)
             start++
         }
         while (true) {
@@ -223,7 +265,7 @@ inline fun resumeStrongComponents(
             while (w < 0 && cursor >= 0) {
                 if (stop()) {
                     iterStack[depth] = cursor
-                    scratch.save(start, depth, stackTop, nextIndex, nextScc, memberCount)
+                    scratch.save(start, depth, stackTop, nextIndex, nextScc)
                     return -1
                 }
                 w = target(v, cursor)
@@ -238,15 +280,13 @@ inline fun resumeStrongComponents(
                 }
             } else {
                 if (lowlink[v] == index[v]) {
+                    val top = stackTop
                     while (true) {
                         val member = tarjanStack[--stackTop]
                         index[member] = index.size
-                        sccId[member] = nextScc
-                        if (sccNodes != null) sccNodes[memberCount] = member
-                        memberCount++
+                        pop(member, v, nextScc, stackTop == top - 1)
                         if (member == v) break
                     }
-                    if (sccEnd != null) sccEnd[nextScc] = memberCount
                     nextScc++
                 }
                 depth--

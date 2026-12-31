@@ -1051,6 +1051,7 @@ public final class com/eignex/util/graph/PostOrderKt {
 
 public final class com/eignex/util/graph/StrongComponentScratch {
 	public fun <init> (I)V
+	public final fun appendMember ([II)V
 	public final fun beginSparse (I)V
 	public final fun clear ()V
 	public final fun getActiveTotal ()I
@@ -1068,6 +1069,7 @@ public final class com/eignex/util/graph/StrongComponentScratch {
 	public final fun getTarjanStack ()[I
 	public final fun reset (I)V
 	public final fun save (IIIIII)V
+	public static synthetic fun save$default (Lcom/eignex/util/graph/StrongComponentScratch;IIIIIIILjava/lang/Object;)V
 }
 
 public final class com/eignex/util/graph/StrongComponentScratchKt {
@@ -1077,6 +1079,8 @@ public final class com/eignex/util/graph/StrongComponentScratchKt {
 	public static synthetic fun labelStrongComponents$default ([Lcom/eignex/util/collections/IntArrayList;ILcom/eignex/util/graph/StrongComponentScratch;[ILkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)I
 	public static final fun resumeStrongComponents (ILcom/eignex/util/graph/StrongComponentScratch;[I[I[ILkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)I
 	public static synthetic fun resumeStrongComponents$default (ILcom/eignex/util/graph/StrongComponentScratch;[I[I[ILkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)I
+	public static final fun walkStrongComponents (ILcom/eignex/util/graph/StrongComponentScratch;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;)I
+	public static synthetic fun walkStrongComponents$default (ILcom/eignex/util/graph/StrongComponentScratch;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;ILjava/lang/Object;)I
 }
 
 public final class com/eignex/util/hash/HashesKt {
