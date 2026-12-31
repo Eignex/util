@@ -54,6 +54,26 @@ class MutableLongIntMap(initialCapacity: Int = 8) : LongKeyed {
     }
 
     /**
+     * Return the existing value for [key], or insert and return [value] in one table walk.
+     * [onInserted] runs exactly once after a successful insertion, including any growth.
+     * It never runs for an existing key, even if its value equals [value].
+     */
+    inline fun putIfAbsent(key: Long, value: Int, onInserted: () -> Unit): Int {
+        val existing = insertOrFindSlot(key, value)
+        if (existing >= 0) return valuesInternal[existing]
+        onInserted()
+        return value
+    }
+
+    // Only a hit has a stable slot. Inserting a new entry may rehash the table.
+    @PublishedApi
+    internal fun insertOrFindSlot(key: Long, value: Int): Int {
+        val slot = longKeySlot(keys, used, mask, key) { return it }
+        insert(slot, key, value)
+        return -1
+    }
+
+    /**
      * Add [delta] to the value at [key] (treating an absent key as `0`) and return the new value.
      */
     fun addTo(key: Long, delta: Int): Int {

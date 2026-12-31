@@ -10,6 +10,7 @@ import com.eignex.util.collections.IntIntLookup
 import com.eignex.util.collections.IntIntMap
 import com.eignex.util.collections.MutableIntIntMap
 import com.eignex.util.collections.MutableIntObjectMap
+import com.eignex.util.collections.MutableLongIntMap
 import com.eignex.util.collections.cooperative.prepareIntSwapSet
 import com.eignex.util.collections.sortedKeys
 import com.eignex.util.collections.storage.borrowBackingArray
@@ -62,6 +63,10 @@ internal class CommonConsumer {
         val prepared = checkNotNull(prepareIntSwapSet(4, 2).last())
         check(prepared.add(3))
         return list.primitiveCapacityBytes + map.primitiveCapacityBytes
+    }
+
+    fun insertSignature(map: MutableLongIntMap, key: Long, id: Int): Int {
+        return map.putIfAbsent(key, id) { return -1 }
     }
 
     fun sortedElements(): IntArray {

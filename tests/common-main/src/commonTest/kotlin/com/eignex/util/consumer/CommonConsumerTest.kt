@@ -1,5 +1,6 @@
 package com.eignex.util.consumer
 
+import com.eignex.util.collections.MutableLongIntMap
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -12,6 +13,15 @@ class CommonConsumerTest {
         val consumer = CommonConsumer()
         assertEquals(42, consumer.firstStoredKey())
         assertEquals(44L, consumer.inspectStorage())
+    }
+
+    @Test
+    fun `single probe insertion can return early after committing across modules`() {
+        val consumer = CommonConsumer()
+        val map = MutableLongIntMap()
+        assertEquals(-1, consumer.insertSignature(map, 42L, 7))
+        assertEquals(7, consumer.insertSignature(map, 42L, 7))
+        assertEquals(7, consumer.insertSignature(map, 42L, 8))
     }
 
     @Test

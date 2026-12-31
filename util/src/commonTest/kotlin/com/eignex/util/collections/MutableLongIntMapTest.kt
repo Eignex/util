@@ -11,6 +11,44 @@ import kotlin.test.assertTrue
 class MutableLongIntMapTest {
 
     @Test
+    fun `putIfAbsent distinguishes equal values and preserves every Int on a hit`() {
+        val map = MutableLongIntMap()
+        var insertions = 0
+        for ((key, value) in listOf(Long.MIN_VALUE to Int.MIN_VALUE, 0L to 0, Long.MAX_VALUE to Int.MAX_VALUE)) {
+            assertEquals(value, map.putIfAbsent(key, value) { insertions++ })
+            assertEquals(value, map.putIfAbsent(key, value) { error("equal value counted as insertion") })
+            assertEquals(value, map.putIfAbsent(key, value.inv()) { error("overwrote an existing value") })
+            assertEquals(value, map.getOrDefault(key, value.inv()))
+        }
+        assertEquals(3, insertions)
+        assertEquals(3, map.size)
+    }
+
+    @Test
+    fun `putIfAbsent handles wrapped clusters backward shifts and growth before notifying`() {
+        val keys = (0L..512L).filter { fibonacciHash(it) and 7 == 7 }.take(6)
+        val map = MutableLongIntMap(4)
+        repeat(4) { map.put(keys[it], it) }
+        val original = map.keysInternal
+        assertEquals(3, map.putIfAbsent(keys[3], 90) { error("duplicate") })
+        assertTrue(original === map.keysInternal)
+        assertTrue(map.remove(keys[0]))
+        assertEquals(3, map.putIfAbsent(keys[3], 91) { error("shifted key lost") })
+        var insertions = 0
+        for (i in 4..5) {
+            assertEquals(i, map.putIfAbsent(keys[i], i) {
+                insertions++
+                assertEquals(i, map.size)
+                assertEquals(i, map.getOrDefault(keys[i], -1))
+            })
+        }
+        assertEquals(2, insertions)
+        assertTrue(original !== map.keysInternal)
+        for (i in 1..5) assertEquals(i, map.getOrDefault(keys[i], -1))
+        assertFalse(map.containsKey(keys[0]))
+    }
+
+    @Test
     fun `put should overwrite an existing key without growing size`() {
         val m = MutableLongIntMap()
         m.put(5L, 1)

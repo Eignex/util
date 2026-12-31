@@ -566,9 +566,11 @@ public final class com/eignex/util/collections/MutableLongIntMap : com/eignex/ut
 	public fun getSize ()I
 	public final fun getUsedInternal ()[Z
 	public final fun getValuesInternal ()[I
+	public final fun insertOrFindSlot (JI)I
 	public final fun isEmpty ()Z
 	public fun keysToLongArray ()[J
 	public final fun put (JI)V
+	public final fun putIfAbsent (JILkotlin/jvm/functions/Function0;)I
 	public final fun remove (J)Z
 	public final fun removeAndGet (JI)I
 }
