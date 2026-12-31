@@ -1147,6 +1147,9 @@ final inline fun com.eignex.util.arrays/argsortBy(kotlin/Int, kotlin/IntArray, k
 final inline fun com.eignex.util.arrays/argsortByIntKey(kotlin/Int, kotlin/Function1<kotlin/Int, kotlin/Int>): kotlin/IntArray // com.eignex.util.arrays/argsortByIntKey|argsortByIntKey(kotlin.Int;kotlin.Function1<kotlin.Int,kotlin.Int>){}[0]
 final inline fun com.eignex.util.arrays/argsortIndices(kotlin/Int, kotlin/IntArray, kotlin/IntArray?, kotlin/Function2<kotlin/Int, kotlin/Int, kotlin/Int>): kotlin/IntArray // com.eignex.util.arrays/argsortIndices|argsortIndices(kotlin.Int;kotlin.IntArray;kotlin.IntArray?;kotlin.Function2<kotlin.Int,kotlin.Int,kotlin.Int>){}[0]
 final inline fun com.eignex.util.collections.internals/forEachSetBit(kotlin/LongArray, kotlin/Int, kotlin/Function1<kotlin/Int, kotlin/Unit>) // com.eignex.util.collections.internals/forEachSetBit|forEachSetBit(kotlin.LongArray;kotlin.Int;kotlin.Function1<kotlin.Int,kotlin.Unit>){}[0]
+final inline fun com.eignex.util.numbers/checkedAdd(kotlin/Long, kotlin/Long, kotlin/Function0<kotlin/Long>): kotlin/Long // com.eignex.util.numbers/checkedAdd|checkedAdd(kotlin.Long;kotlin.Long;kotlin.Function0<kotlin.Long>){}[0]
+final inline fun com.eignex.util.numbers/checkedMul(kotlin/Long, kotlin/Long, kotlin/Function0<kotlin/Long>): kotlin/Long // com.eignex.util.numbers/checkedMul|checkedMul(kotlin.Long;kotlin.Long;kotlin.Function0<kotlin.Long>){}[0]
+final inline fun com.eignex.util.numbers/checkedSub(kotlin/Long, kotlin/Long, kotlin/Function0<kotlin/Long>): kotlin/Long // com.eignex.util.numbers/checkedSub|checkedSub(kotlin.Long;kotlin.Long;kotlin.Function0<kotlin.Long>){}[0]
 
 // Targets: [native]
 final class com.eignex.util.concurrent/ExecutionScope { // com.eignex.util.concurrent/ExecutionScope|null[0]

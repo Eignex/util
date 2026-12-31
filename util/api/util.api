@@ -1106,6 +1106,9 @@ public final class com/eignex/util/numbers/BigInt_jvmKt {
 
 public final class com/eignex/util/numbers/CheckedLongArithmeticKt {
 	public static final fun addExactOrNull (JJ)Ljava/lang/Long;
+	public static final fun checkedAdd (JJLkotlin/jvm/functions/Function0;)J
+	public static final fun checkedMul (JJLkotlin/jvm/functions/Function0;)J
+	public static final fun checkedSub (JJLkotlin/jvm/functions/Function0;)J
 	public static final fun mulExactOrNull (JJ)Ljava/lang/Long;
 	public static final fun subExactOrNull (JJ)Ljava/lang/Long;
 }

@@ -35,6 +35,15 @@ class CommonConsumerTest {
     }
 
     @Test
+    fun `checked arithmetic can return early or supply a fallback across modules`() {
+        val consumer = CommonConsumer()
+        assertEquals(15L, consumer.checkedExpression(4, 1))
+        assertEquals(11L, consumer.checkedExpression(Long.MAX_VALUE, 1))
+        assertEquals(12L, consumer.checkedExpression(Long.MIN_VALUE, 1))
+        assertEquals(13L, consumer.checkedExpression(Long.MAX_VALUE, 0))
+    }
+
+    @Test
     fun `combined division returns the callback result outside its defining module`() {
         assertEquals(-3L to -1L, CommonConsumer().divideWithRemainder(-7, 2))
     }

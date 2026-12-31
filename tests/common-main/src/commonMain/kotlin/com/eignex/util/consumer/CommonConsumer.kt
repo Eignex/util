@@ -108,6 +108,12 @@ internal class CommonConsumer {
 
     fun elect(value: Any): Boolean = first.compareAndSet(null, value)
 
+    fun checkedExpression(a: Long, b: Long): Long {
+        val sum = checkedAdd(a, b) { return 11L }
+        val difference = checkedSub(a, b) { return 12L }
+        return checkedMul(sum, difference) { 13L }
+    }
+
     fun normalizedRemainder(dividend: Long, divisor: Long): Long =
         bigIntOf(dividend).remainderOf(bigIntOf(divisor)).toLongExact()
 
