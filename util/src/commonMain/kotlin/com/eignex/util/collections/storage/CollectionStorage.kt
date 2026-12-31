@@ -1,6 +1,8 @@
 package com.eignex.util.collections.storage
 
 import com.eignex.util.collections.*
+import com.eignex.util.collections.cooperative.MutableIntObjectIndex
+import com.eignex.util.collections.cooperative.MutableLongIntIndex
 import com.eignex.util.collections.internals.openAddressingCapacity
 
 /** Primitive backing payload capacity in bytes, excluding headers, references and shared empty storage. */
@@ -44,6 +46,18 @@ val Bits.primitiveCapacityBytes: Long get() = words.size.toLong() * Long.SIZE_BY
 
 /** Primitive backing payload capacity in bytes, including unused capacity and the partial final word. */
 val DynamicBits.primitiveCapacityBytes: Long get() = words.size.toLong() * Long.SIZE_BYTES
+
+/** Primitive payload capacity in bytes owned by the index's trie nodes. */
+val <V : Any> MutableIntObjectIndex<V>.primitiveCapacityBytes: Long get() = primitiveCapacityBytesInternal
+
+/** Reference slot capacity owned by the index's trie nodes. */
+val <V : Any> MutableIntObjectIndex<V>.referenceCapacity: Long get() = referenceCapacityInternal
+
+/** Primitive payload capacity in bytes owned by the index's tree nodes. */
+val MutableLongIntIndex.primitiveCapacityBytes: Long get() = primitiveCapacityBytesInternal
+
+/** Reference slot capacity owned by the index's tree nodes. */
+val MutableLongIntIndex.referenceCapacity: Long get() = referenceCapacityInternal
 
 /** Number of reference slots, including unused slots; multiply by the runtime's reference width separately. */
 val <V> MutableIntObjectMap<V>.referenceCapacity: Int get() = valuesInternal.size

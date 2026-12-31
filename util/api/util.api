@@ -100,11 +100,69 @@ public final class com/eignex/util/collections/Bits$Companion {
 	public final fun of (I[I)Lcom/eignex/util/collections/Bits;
 }
 
+public final class com/eignex/util/collections/BlockedIntSpanMap {
+	public fun <init> ()V
+	public final fun get (I)I
+	public final fun getHasOverwrites ()Z
+	public final fun put (II)V
+	public final fun putRange (III)V
+	public final fun reserveRange (II)V
+}
+
 public final class com/eignex/util/collections/CollectionExtrasKt {
 	public static final fun sortedKeys (Lcom/eignex/util/collections/IntKeyed;)[I
 	public static final fun sortedKeys (Lcom/eignex/util/collections/LongKeyed;)[J
 	public static final fun toSortedIntArray (Lcom/eignex/util/collections/IntCollection;)[I
 	public static final fun toSortedLongArray (Lcom/eignex/util/collections/LongCollection;)[J
+}
+
+public final class com/eignex/util/collections/CompactIntList : kotlin/collections/AbstractList, java/util/RandomAccess {
+	public static final field Companion Lcom/eignex/util/collections/CompactIntList$Companion;
+	public fun <init> (II[IZ)V
+	public synthetic fun <init> (II[IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun allInRange (I)Z
+	public fun contains (I)Z
+	public final fun contains (Ljava/lang/Object;)Z
+	public final fun containsValue (I)Z
+	public final fun forEachValue (Lkotlin/jvm/functions/Function1;)V
+	public fun get (I)Ljava/lang/Integer;
+	public synthetic fun get (I)Ljava/lang/Object;
+	public final fun getBackingValuesInternal ()[I
+	public final fun getRangeEndExclusive ()I
+	public final fun getRangeStart ()I
+	public fun getSize ()I
+	public fun indexOf (I)I
+	public final fun indexOf (Ljava/lang/Object;)I
+	public final fun isContiguous ()Z
+	public fun lastIndexOf (I)I
+	public final fun lastIndexOf (Ljava/lang/Object;)I
+	public final fun valueAt (I)I
+}
+
+public final class com/eignex/util/collections/CompactIntList$Companion {
+	public final fun getEMPTY ()Lcom/eignex/util/collections/CompactIntList;
+	public final fun range (I)Lcom/eignex/util/collections/CompactIntList;
+	public final fun range (II)Lcom/eignex/util/collections/CompactIntList;
+	public final fun select (ILkotlin/jvm/functions/Function1;)Lcom/eignex/util/collections/CompactIntList;
+	public final fun snapshot (Ljava/util/List;)Lcom/eignex/util/collections/CompactIntList;
+	public final fun snapshot ([I)Lcom/eignex/util/collections/CompactIntList;
+}
+
+public final class com/eignex/util/collections/ContiguousColumnPromotion {
+	public fun <init> (ILkotlin/jvm/functions/Function1;)V
+	public final fun admit (II)Z
+	public final fun supports (II)Z
+}
+
+public final class com/eignex/util/collections/CountBuckets {
+	public fun <init> (II)V
+	public synthetic fun <init> (IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun first (I)I
+	public final fun isActive (I)Z
+	public final fun move (II)V
+	public final fun next (I)I
+	public final fun remove (I)V
+	public final fun reset ()V
 }
 
 public final class com/eignex/util/collections/DynamicBits : com/eignex/util/collections/BitSet {
@@ -138,6 +196,15 @@ public final class com/eignex/util/collections/DynamicBits : com/eignex/util/col
 	public fun setRange (II)V
 	public fun toBooleanArray ()[Z
 	public fun toIntArray ()[I
+}
+
+public final class com/eignex/util/collections/GenerationMarks {
+	public fun <init> (I)V
+	public final fun add (I)Z
+	public final fun clear ()V
+	public final fun contains (I)Z
+	public final fun ensureCapacity (I)V
+	public final fun remove (I)V
 }
 
 public final class com/eignex/util/collections/IndexedMaxHeap {
@@ -357,6 +424,19 @@ public final class com/eignex/util/collections/IntSwapSet : com/eignex/util/coll
 
 public final class com/eignex/util/collections/IntSwapSet$Companion {
 	public final fun compact (I)Lcom/eignex/util/collections/IntSwapSet;
+}
+
+public final class com/eignex/util/collections/IntervalUnion {
+	public fun <init> (Lcom/eignex/util/collections/LongArrayList;Lcom/eignex/util/collections/LongArrayList;)V
+	public final fun covers (JJ)Z
+	public final fun getHi ()Lcom/eignex/util/collections/LongArrayList;
+	public final fun getLo ()Lcom/eignex/util/collections/LongArrayList;
+	public final fun getSize ()I
+}
+
+public final class com/eignex/util/collections/IntervalUnionKt {
+	public static final fun mergeIntervals (Lcom/eignex/util/collections/LongArrayList;Lcom/eignex/util/collections/LongArrayList;Lkotlin/jvm/functions/Function0;)Lcom/eignex/util/collections/IntervalUnion;
+	public static synthetic fun mergeIntervals$default (Lcom/eignex/util/collections/LongArrayList;Lcom/eignex/util/collections/LongArrayList;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Lcom/eignex/util/collections/IntervalUnion;
 }
 
 public final class com/eignex/util/collections/LongArrayList : com/eignex/util/collections/LongIndexedCollection {
@@ -610,6 +690,39 @@ public final class com/eignex/util/collections/MutableLongSet$DefaultImpls {
 	public static fun toLongArray (Lcom/eignex/util/collections/MutableLongSet;)[J
 }
 
+public final class com/eignex/util/collections/PagedByteColumn {
+	public static final field Companion Lcom/eignex/util/collections/PagedByteColumn$Companion;
+	public fun <init> (ILcom/eignex/util/collections/ContiguousColumnPromotion;)V
+	public synthetic fun <init> (ILcom/eignex/util/collections/ContiguousColumnPromotion;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun borrowContiguous ()[B
+	public final fun copyFullyAllocatedPages (I)[B
+	public final fun get (I)B
+	public final fun getSize ()I
+	public final fun grow (I)V
+	public final fun set (IB)V
+}
+
+public final class com/eignex/util/collections/PagedByteColumn$Companion {
+	public final fun dense ([B)Lcom/eignex/util/collections/PagedByteColumn;
+}
+
+public final class com/eignex/util/collections/PagedIntColumn {
+	public fun <init> (IILcom/eignex/util/collections/ContiguousColumnPromotion;)V
+	public synthetic fun <init> (IILcom/eignex/util/collections/ContiguousColumnPromotion;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun endsPage (I)Z
+	public final fun forEachStoredPage (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;)V
+	public final fun get (I)I
+	public final fun getHasTwoAllocatedPages ()Z
+	public final fun getScanWork ()J
+	public final fun getSize ()I
+	public final fun grow (I)V
+	public final fun isDense ()Z
+	public final fun materialize ()[I
+	public final fun pageCapacityBytes (I)J
+	public final fun set (II)V
+	public final fun unallocatedPageBytes (I)J
+}
+
 public final class com/eignex/util/collections/cooperative/BoundedLongHashSetKt {
 	public static final fun containsBounded (Lcom/eignex/util/collections/LongHashSet;JJLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Ljava/lang/Boolean;
 	public static final fun tryAddBounded (Lcom/eignex/util/collections/LongHashSet;JJJJLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Ljava/lang/Boolean;
@@ -617,6 +730,41 @@ public final class com/eignex/util/collections/cooperative/BoundedLongHashSetKt 
 
 public final class com/eignex/util/collections/cooperative/FundedMapUpdatesKt {
 	public static final fun removeAndUpdate (Lcom/eignex/util/collections/MutableLongIntMap;JLjava/lang/Long;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Z
+}
+
+public final class com/eignex/util/collections/cooperative/MutableIntObjectIndex {
+	public fun <init> ()V
+	public final fun firstAtOrAfter (JLkotlin/jvm/functions/Function1;)Lcom/eignex/util/collections/cooperative/MutableIntObjectIndex$Slot;
+	public final fun forEach (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun forEach$default (Lcom/eignex/util/collections/cooperative/MutableIntObjectIndex;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public final fun get (I)Ljava/lang/Object;
+	public final fun getLastWork ()J
+	public final fun getOrPut (ILkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public final fun getOrPutSlot (ILkotlin/jvm/functions/Function0;)Lcom/eignex/util/collections/cooperative/MutableIntObjectIndex$Slot;
+	public final fun getSize ()I
+	public final fun insertionWork (I)J
+	public final fun lookup (ILkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun put (ILjava/lang/Object;)J
+	public final fun remove (Lcom/eignex/util/collections/cooperative/MutableIntObjectIndex$Slot;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Z
+}
+
+public abstract interface class com/eignex/util/collections/cooperative/MutableIntObjectIndex$Slot {
+	public abstract fun getKey ()I
+	public abstract fun getValue ()Ljava/lang/Object;
+}
+
+public final class com/eignex/util/collections/cooperative/MutableLongIntIndex {
+	public fun <init> ()V
+	public final fun clear ()V
+	public final fun getLastMutationWork ()J
+	public final fun getMutationWork ()J
+	public final fun getOrDefault (JI)I
+	public final fun getReadWork ()J
+	public final fun getSize ()I
+	public final fun put (JI)J
+	public final fun remove (J)Z
+	public final fun removeAndGet (JI)I
+	public final fun removeAndUpdate (JLjava/lang/Long;ILkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Z
 }
 
 public final class com/eignex/util/collections/cooperative/PrepareIntSwapSetKt {
@@ -657,8 +805,12 @@ public final class com/eignex/util/collections/storage/CollectionStorageKt {
 	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/MutableIntObjectMap;)J
 	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/MutableLongIntMap;)J
 	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/MutableLongObjectMap;)J
+	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/cooperative/MutableIntObjectIndex;)J
+	public static final fun getPrimitiveCapacityBytes (Lcom/eignex/util/collections/cooperative/MutableLongIntIndex;)J
 	public static final fun getReferenceCapacity (Lcom/eignex/util/collections/MutableIntObjectMap;)I
 	public static final fun getReferenceCapacity (Lcom/eignex/util/collections/MutableLongObjectMap;)I
+	public static final fun getReferenceCapacity (Lcom/eignex/util/collections/cooperative/MutableIntObjectIndex;)J
+	public static final fun getReferenceCapacity (Lcom/eignex/util/collections/cooperative/MutableLongIntIndex;)J
 	public static final fun getValueStorageIdentity (Lcom/eignex/util/collections/MutableIntObjectMap;)Ljava/lang/Object;
 	public static final fun getValueStorageIdentity (Lcom/eignex/util/collections/MutableLongObjectMap;)Ljava/lang/Object;
 	public static final fun hashTableCapacity (I)I
