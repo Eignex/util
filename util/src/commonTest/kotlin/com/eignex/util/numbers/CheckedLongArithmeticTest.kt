@@ -22,6 +22,13 @@ class CheckedLongArithmeticTest {
                 val actual = addExactOrNull(left, right)
 
                 assertEquals(expected, actual, "$left + $right")
+                var calls = 0
+                val result = checkedAdd(left, right) {
+                    calls++
+                    42L
+                }
+                assertEquals(expected ?: 42L, result)
+                assertEquals(if (expected == null) 1 else 0, calls)
                 assertEquals(exact.saturated(), saturatedAdd(left, right), "$left + $right")
             }
         }
@@ -39,6 +46,13 @@ class CheckedLongArithmeticTest {
                 val actual = subExactOrNull(left, right)
 
                 assertEquals(expected, actual, "$left - $right")
+                var calls = 0
+                val result = checkedSub(left, right) {
+                    calls++
+                    42L
+                }
+                assertEquals(expected ?: 42L, result)
+                assertEquals(if (expected == null) 1 else 0, calls)
                 assertEquals(exact.saturated(), saturatedSub(left, right), "$left - $right")
             }
         }
@@ -55,6 +69,13 @@ class CheckedLongArithmeticTest {
                 val actual = mulExactOrNull(left, right)
 
                 assertEquals(expected, actual, "$left * $right")
+                var calls = 0
+                val result = checkedMul(left, right) {
+                    calls++
+                    42L
+                }
+                assertEquals(expected ?: 42L, result)
+                assertEquals(if (expected == null) 1 else 0, calls)
                 assertEquals(exact.saturated(), saturatedMul(left, right), "$left * $right")
             }
         }
