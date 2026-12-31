@@ -9,7 +9,7 @@ package com.eignex.util.numbers
 actual class BigInt internal constructor(
     internal val sign: Int,
     internal val low: ULong,
-    private val wide: IntArray? = null,
+    internal val wide: IntArray? = null,
 ) {
     internal val small: Boolean get() = wide == null
     internal val size: Int get() = wide?.size ?: if (low <= WORD_MASK) 1 else 2
@@ -131,34 +131,6 @@ private fun BigInt.subtractMagnitude(other: BigInt, resultSign: Int): BigInt {
         val digit = word(i).toLong() + borrow - if (i < other.size) other.word(i).toLong() else 0L
         result[i] = digit.toInt()
         borrow = digit shr WORD_BITS
-    }
-    return signed(resultSign, result)
-}
-
-actual operator fun BigInt.times(other: BigInt): BigInt {
-    val resultSign = sign * other.sign
-    if (resultSign == 0) return BIG_ZERO
-    if (small && low == 1uL) return other.withSign(resultSign)
-    if (other.small && other.low == 1uL) return withSign(resultSign)
-    if (small && other.small) {
-        val lo = low * other.low
-        if (low <= ULong.MAX_VALUE / other.low) return signed(resultSign, lo)
-        // Convert the signed high half to unsigned by restoring the sign-extension terms.
-        val hi = multiplyHigh(low.toLong(), other.low.toLong()).toULong() +
-            (if (low.toLong() < 0) other.low else 0uL) + (if (other.low.toLong() < 0) low else 0uL)
-        return signed(resultSign, hi, lo)
-    }
-    val result = IntArray(size + other.size)
-    for (i in 0 until size) {
-        val digit = word(i)
-        var carry = 0uL
-        // (base - 1)^2 + 2 * (base - 1) fits exactly in an unsigned double word.
-        for (j in 0 until other.size) {
-            carry += digit * other.word(j) + result[i + j].unsigned()
-            result[i + j] = carry.toInt()
-            carry = carry shr WORD_BITS
-        }
-        result[i + other.size] = carry.toInt()
     }
     return signed(resultSign, result)
 }

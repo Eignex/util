@@ -121,4 +121,107 @@ class WideBigIntTest {
         assertEquals(Double.NEGATIVE_INFINITY, (-midpoint).toDouble())
         assertEquals((BIG_ONE shl 1024) - (BIG_ONE shl 971), floorBigInt(Double.MAX_VALUE))
     }
+
+    @Test
+    fun `wide multiplication handles max carries across Karatsuba and squaring thresholds`() {
+        val widths = listOf(1, 2, 3, 16, 31, 32, 39, 40, 41, 63, 64, 65, 79, 80, 81, 128, 129, 257)
+        for (words in widths) {
+            val bits = words * 32
+            val mask = (BIG_ONE shl bits) - BIG_ONE
+            val expectedSquare = (BIG_ONE shl (bits * 2)) - (BIG_ONE shl (bits + 1)) + BIG_ONE
+            assertEquals(expectedSquare, mask * mask, "same-ref square $words")
+            assertEquals(-expectedSquare, mask * -mask, "negated-ref square $words")
+            val copy = (BIG_ONE shl bits) - BIG_ONE
+            assertEquals(expectedSquare, mask * copy, "equal-value square $words")
+            assertEquals(expectedSquare, (mask + BIG_ONE) * (mask - BIG_ONE) + BIG_ONE, "diff-of-squares $words")
+        }
+        val pairs = listOf(
+            39 to 40, 40 to 41, 40 to 79, 40 to 80, 40 to 81,
+            45 to 150, 64 to 65, 64 to 195, 70 to 210, 129 to 260,
+        )
+        for ((aWords, bWords) in pairs) {
+            val aBits = aWords * 32
+            val bBits = bWords * 32
+            val a = (BIG_ONE shl aBits) - BIG_ONE
+            val b = (BIG_ONE shl bBits) - BIG_ONE
+            val expected = (BIG_ONE shl (aBits + bBits)) - (BIG_ONE shl aBits) - (BIG_ONE shl bBits) + BIG_ONE
+            assertEquals(expected, a * b, "$aWords x $bWords")
+            assertEquals(expected, b * a, "$bWords x $aWords")
+            assertEquals(-expected, (-a) * b, "-$aWords x $bWords")
+        }
+    }
+
+    @Test
+    fun `wide multiplication handles sparse zero runs and near-equal operands and small factors`() {
+        val sparseA = (BIG_ONE shl (32 * 220)) + (BIG_ONE shl (32 * 95)) + BIG_ONE
+        val sparseB = (BIG_ONE shl (32 * 140)) + (BIG_ONE shl (32 * 60)) + BIG_ONE
+        val expectedSparse = (BIG_ONE shl (32 * 360)) + (BIG_ONE shl (32 * 280)) +
+            (BIG_ONE shl (32 * 235)) + (BIG_ONE shl (32 * 220)) +
+            (BIG_ONE shl (32 * 155)) + (BIG_ONE shl (32 * 140)) +
+            (BIG_ONE shl (32 * 95)) + (BIG_ONE shl (32 * 60)) + BIG_ONE
+        assertEquals(expectedSparse, sparseA * sparseB)
+        assertEquals(expectedSparse, sparseB * sparseA)
+
+        // All-zero low half and all-zero middle chunks exercise empty-slice paths.
+        val zeroLow = (BIG_ONE shl (32 * 190)) + (BIG_ONE shl (32 * 100))
+        val zeroLowExpected = (BIG_ONE shl (32 * 380)) + (BIG_ONE shl (32 * 290 + 1)) + (BIG_ONE shl (32 * 200))
+        assertEquals(zeroLowExpected, zeroLow * zeroLow)
+        assertEquals(zeroLowExpected, zeroLow * ((BIG_ONE shl (32 * 190)) + (BIG_ONE shl (32 * 100))))
+
+        // Equal endpoints but distinct middle word must not take the squaring path.
+        val base = (BIG_ONE shl (32 * 90)) + bigIntOf(0x1234_5678L)
+        val shifted = base + (BIG_ONE shl (32 * 45))
+        assertEquals(base * base + (base shl (32 * 45)), base * shifted)
+        assertEquals(base * base + (base shl (32 * 45)), shifted * base)
+
+        // Wide x small covers both single-word and two-word unsigned multipliers.
+        val wide = (BIG_ONE shl (32 * 130)) - (BIG_ONE shl (32 * 65)) + bigIntOf(42)
+        for (small in listOf(
+            bigIntOf(0xffff_ffffuL),
+            bigIntOf(1uL shl 32),
+            bigIntOf(ULong.MAX_VALUE),
+            -bigIntOf(ULong.MAX_VALUE),
+        )) {
+            assertEquals(wide * small, small * wide)
+            assertEquals(wide, (wide * small) / small)
+            assertEquals(BIG_ZERO, (wide * small).remainderOf(small))
+        }
+    }
+
+    @Test
+    fun `random wide products and squares satisfy distributivity and division identities`() {
+        val random = Random(202683)
+        fun randomWords(count: Int): BigInt {
+            var value = bigIntOf((random.nextInt().toUInt() or 1u).toULong())
+            repeat(count - 1) {
+                value = (value shl 32) + bigIntOf(random.nextInt().toUInt().toULong())
+            }
+            return value
+        }
+        val widths = listOf(3, 39, 40, 41, 63, 64, 65, 95, 130, 210)
+        for (i in 0 until 24) {
+            val a = randomWords(widths[i % widths.size]).let { if (i % 3 == 0) -it else it }
+            val b = randomWords(widths[(i * 3 + 1) % widths.size]).let { if (i % 2 == 0) -it else it }
+            val c = randomWords(widths[(i * 5 + 2) % widths.size])
+
+            val ab = a * b
+            assertEquals(ab, b * a)
+            assertEquals(a, ab / b)
+            assertEquals(BIG_ZERO, ab.remainderOf(b))
+            assertEquals((a + b) * c, a * c + b * c)
+
+            val sq = a * a
+            assertEquals(sq, (a + BIG_ONE) * (a - BIG_ONE) + BIG_ONE)
+            assertEquals(sq, a * (a + BIG_ONE - BIG_ONE))
+        }
+    }
+
+    @Test
+    fun `very wide powers and squares match exact identities`() {
+        val bits = 100_000
+        val mask = (BIG_ONE shl bits) - BIG_ONE
+        val expected = (BIG_ONE shl (bits * 2)) - (BIG_ONE shl (bits + 1)) + BIG_ONE
+        assertEquals(expected, mask * mask)
+        assertEquals(expected, (mask + BIG_ONE) * (mask - BIG_ONE) + BIG_ONE)
+    }
 }
