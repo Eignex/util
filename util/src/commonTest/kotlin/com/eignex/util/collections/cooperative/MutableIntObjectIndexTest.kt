@@ -115,4 +115,20 @@ class MutableIntObjectIndexTest {
         assertEquals("63", index[63])
         assertEquals(64, index.size)
     }
+
+    @Test
+    fun `insertionWork bounds actual put work even when inserting a small key into a deep trie`() {
+        val index = MutableIntObjectIndex<String>()
+        for (bit in 0..30) {
+            val key = 1 shl bit
+            val bound = index.insertionWork(key)
+            val actual = index.put(key, key.toString())
+            assertTrue(actual <= bound, "key=$key actual=$actual exceeded bound=$bound")
+        }
+        for (key in listOf(0, 1, 3, Int.MAX_VALUE)) {
+            val bound = index.insertionWork(key)
+            val actual = index.put(key, key.toString())
+            assertTrue(actual <= bound, "key=$key actual=$actual exceeded bound=$bound")
+        }
+    }
 }

@@ -46,7 +46,12 @@ class MutableIntObjectIndex<V : Any> {
     /** Upper bound on the work units required to insert non-negative [key], for callers reserving budget first. */
     fun insertionWork(key: Int): Long {
         require(key >= 0) { "Key must be non-negative: $key" }
-        return if (size == 0) 8L else (Int.SIZE_BITS - key.countLeadingZeroBits()) * 2L + 18L
+        return when (val current = root) {
+            null -> 8L
+            is Leaf -> 17L
+            // Root mask bit b bounds trie branch depth to b + 1, capping descent, upward climb, and split work.
+            is Branch -> (Int.SIZE_BITS - current.mask.countLeadingZeroBits()) * 2L + 17L
+        }
     }
 
     /** Return the value mapped to [key], or `null` when [key] is negative or absent. */
