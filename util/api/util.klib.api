@@ -633,12 +633,14 @@ final class com.eignex.util.collections/MutableLongIntMap : com.eignex.util.coll
     final fun containsKey(kotlin/Long): kotlin/Boolean // com.eignex.util.collections/MutableLongIntMap.containsKey|containsKey(kotlin.Long){}[0]
     final fun forEachKey(com.eignex.util.collections/LongConsumer) // com.eignex.util.collections/MutableLongIntMap.forEachKey|forEachKey(com.eignex.util.collections.LongConsumer){}[0]
     final fun getOrDefault(kotlin/Long, kotlin/Int): kotlin/Int // com.eignex.util.collections/MutableLongIntMap.getOrDefault|getOrDefault(kotlin.Long;kotlin.Int){}[0]
+    final fun insertOrFindSlot(kotlin/Long, kotlin/Int): kotlin/Int // com.eignex.util.collections/MutableLongIntMap.insertOrFindSlot|insertOrFindSlot(kotlin.Long;kotlin.Int){}[0]
     final fun isEmpty(): kotlin/Boolean // com.eignex.util.collections/MutableLongIntMap.isEmpty|isEmpty(){}[0]
     final fun keysToLongArray(): kotlin/LongArray // com.eignex.util.collections/MutableLongIntMap.keysToLongArray|keysToLongArray(){}[0]
     final fun put(kotlin/Long, kotlin/Int) // com.eignex.util.collections/MutableLongIntMap.put|put(kotlin.Long;kotlin.Int){}[0]
     final fun remove(kotlin/Long): kotlin/Boolean // com.eignex.util.collections/MutableLongIntMap.remove|remove(kotlin.Long){}[0]
     final fun removeAndGet(kotlin/Long, kotlin/Int): kotlin/Int // com.eignex.util.collections/MutableLongIntMap.removeAndGet|removeAndGet(kotlin.Long;kotlin.Int){}[0]
     final inline fun forEach(kotlin/Function2<kotlin/Long, kotlin/Int, kotlin/Unit>) // com.eignex.util.collections/MutableLongIntMap.forEach|forEach(kotlin.Function2<kotlin.Long,kotlin.Int,kotlin.Unit>){}[0]
+    final inline fun putIfAbsent(kotlin/Long, kotlin/Int, kotlin/Function0<kotlin/Unit>): kotlin/Int // com.eignex.util.collections/MutableLongIntMap.putIfAbsent|putIfAbsent(kotlin.Long;kotlin.Int;kotlin.Function0<kotlin.Unit>){}[0]
 }
 
 final class com.eignex.util.io/CharReader { // com.eignex.util.io/CharReader|null[0]
