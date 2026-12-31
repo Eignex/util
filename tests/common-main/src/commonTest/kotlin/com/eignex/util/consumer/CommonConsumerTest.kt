@@ -40,6 +40,11 @@ class CommonConsumerTest {
     }
 
     @Test
+    fun `generic graph hashing linalg and sorting algorithms work across modules`() {
+        assertEquals(20, CommonConsumer().exerciseGenericAlgorithms())
+    }
+
+    @Test
     fun `collection defaults work for implementations in consuming modules`() {
         assertContentEquals(intArrayOf(1, 3, 3), CommonConsumer().sortedElements())
     }

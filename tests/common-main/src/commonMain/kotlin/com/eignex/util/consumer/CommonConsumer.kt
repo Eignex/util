@@ -1,5 +1,7 @@
 package com.eignex.util.consumer
 
+import com.eignex.util.arrays.partitionPoint
+import com.eignex.util.arrays.stableMergeSort
 import com.eignex.util.collections.BitSet
 import com.eignex.util.collections.Bits
 import com.eignex.util.collections.BlockedIntSpanMap
@@ -22,7 +24,12 @@ import com.eignex.util.collections.PagedIntColumn
 import com.eignex.util.collections.cooperative.MutableIntObjectIndex
 import com.eignex.util.collections.cooperative.MutableLongIntIndex
 import com.eignex.util.collections.cooperative.prepareIntSwapSet
+import com.eignex.util.collections.heapInsert
+import com.eignex.util.collections.heapRemoveLeast
+import com.eignex.util.collections.heapSort
 import com.eignex.util.collections.mergeIntervals
+import com.eignex.util.collections.siftHeapDown
+import com.eignex.util.collections.siftHeapUp
 import com.eignex.util.collections.sortedKeys
 import com.eignex.util.collections.storage.PackedBits
 import com.eignex.util.collections.storage.borrowBackingArray
@@ -37,12 +44,21 @@ import com.eignex.util.concurrent.AtomicCells
 import com.eignex.util.concurrent.Mutex
 import com.eignex.util.concurrent.guarded
 import com.eignex.util.concurrent.parallelRun
+import com.eignex.util.graph.MinCostAssignment
+import com.eignex.util.graph.StrongComponentScratch
+import com.eignex.util.graph.foldGraph
+import com.eignex.util.graph.foldTree
+import com.eignex.util.graph.graphsEqual
+import com.eignex.util.graph.labelStrongComponents
+import com.eignex.util.hash.Sha256
 import com.eignex.util.io.CharReader
 import com.eignex.util.io.CharSource
 import com.eignex.util.io.StringCharSource
 import com.eignex.util.io.openTextFile
 import com.eignex.util.io.readText
 import com.eignex.util.io.useSource
+import com.eignex.util.linalg.SparseSlices
+import com.eignex.util.linalg.euclideanNorm
 import com.eignex.util.numbers.*
 import com.eignex.util.process.exitProcess
 import com.eignex.util.process.flushStandardOutput
@@ -142,6 +158,38 @@ internal class CommonConsumer {
         check(marks.contains(1) && buckets.first(1) == 2 && union.covers(1L, 5L))
         check(trie.primitiveCapacityBytes > 0L && avl.referenceCapacity > 0L)
         return sum + spans[12] + ints[0] + bytes[0].toInt() + avl.getOrDefault(9L, 0)
+    }
+
+    fun exerciseGenericAlgorithms(): Int {
+        val adj = Array(2) { IntArrayList() }
+        adj[0].add(1)
+        adj[1].add(0)
+        val scc = IntArray(2)
+        val sccCount = labelStrongComponents(adj, 2, StrongComponentScratch(2), scc) { it }
+        val assign = MinCostAssignment(1, 1).apply { addOption(0, 0, 5L) }.solve()
+        val leaf = listOf("a")
+        val folded = foldGraph(leaf, {}, { emptyList() }) { _, _ -> 1 }
+        val tree = foldTree(leaf, {}, { emptyList() }) { _, _ -> 2 }
+        check(graphsEqual(leaf, listOf("a"), { emptyList() }) { a, b -> a == b })
+        val digest = Sha256().apply { updateString("abc") }.digestHex()
+        check(digest.length == 64)
+        val norm = euclideanNorm(2) { if (it == 0) 3.0 else 4.0 }
+        check(SparseSlices.nrm2(doubleArrayOf(3.0, 4.0)) == norm)
+        val arr = intArrayOf(3, 1, 2)
+        heapSort(arr.size, { a, b -> arr[a] > arr[b] }, { a, b -> arr[a] = arr[b].also { arr[b] = arr[a] } })
+        siftHeapUp(0, { _, _ -> false }, { _, _ -> })
+        siftHeapDown(0, arr.size, { _, _ -> false }, { _, _ -> })
+        val heap = IntArray(2)
+        heapInsert(heap, 0, 1) { it }
+        check(heapRemoveLeast(heap, 1) { it } == 1)
+        val sorted = stableMergeSort(intArrayOf(2, 0, 1), IntArray(3), { l, r -> l <= r })
+        val part = partitionPoint(0, sorted.size) { sorted[it] < 1 }
+        val pow = powerBySquaring(2L, 1L, 3) { a, b -> a * b }
+        val luby = LubyIterator().apply {
+            advance()
+            advance()
+        }.value
+        return sccCount + assign.cost.toInt() + folded + tree + part + pow.toInt() + luby.toInt()
     }
 
     fun lookupDefaults(): List<Int> {
