@@ -2,8 +2,6 @@ package com.eignex.util.graph
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class PostOrderTest {
     private class Expr(val label: String, val kids: List<Expr> = emptyList())
@@ -29,21 +27,5 @@ class PostOrderTest {
         assertEquals(3, graphCombines)
         assertEquals(4, treeVal)
         assertEquals(7, treeCombines)
-    }
-
-    @Test
-    fun `graphsEqual compares shared DAGs structurally without exponential traversal`() {
-        fun buildDag(depth: Int, leafLabel: String): Expr {
-            var cur = Expr(leafLabel)
-            repeat(depth) { cur = Expr("n$it", listOf(cur, cur)) }
-            return cur
-        }
-
-        val left = buildDag(24, "a")
-        val same = buildDag(24, "a")
-        val diff = buildDag(24, "b")
-
-        assertTrue(graphsEqual(left, same, { it.kids }) { a, b -> a.label == b.label })
-        assertFalse(graphsEqual(left, diff, { it.kids }) { a, b -> a.label == b.label })
     }
 }

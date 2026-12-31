@@ -819,13 +819,6 @@ final class com.eignex.util.collections/PagedIntColumn { // com.eignex.util.coll
     final fun unallocatedPageBytes(kotlin/Int): kotlin/Long // com.eignex.util.collections/PagedIntColumn.unallocatedPageBytes|unallocatedPageBytes(kotlin.Int){}[0]
 }
 
-final class com.eignex.util.graph/IdentityNodePair { // com.eignex.util.graph/IdentityNodePair|null[0]
-    constructor <init>(kotlin/Any, kotlin/Any) // com.eignex.util.graph/IdentityNodePair.<init>|<init>(kotlin.Any;kotlin.Any){}[0]
-
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.eignex.util.graph/IdentityNodePair.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.eignex.util.graph/IdentityNodePair.hashCode|hashCode(){}[0]
-}
-
 final class com.eignex.util.graph/MinCostAssignment { // com.eignex.util.graph/MinCostAssignment|null[0]
     constructor <init>(kotlin/Int, kotlin/Int, com.eignex.util.graph/MinCostAssignment.Edges) // com.eignex.util.graph/MinCostAssignment.<init>|<init>(kotlin.Int;kotlin.Int;com.eignex.util.graph.MinCostAssignment.Edges){}[0]
     constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int = ...) // com.eignex.util.graph/MinCostAssignment.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
@@ -1434,7 +1427,6 @@ final inline fun (com.eignex.util.collections/LongHashSet).com.eignex.util.colle
 final inline fun (com.eignex.util.io/CharSource).com.eignex.util.io/forEachLine(kotlin/Function3<kotlin/CharSequence, kotlin/Int, kotlin/Int, kotlin/Unit>) // com.eignex.util.io/forEachLine|forEachLine@com.eignex.util.io.CharSource(kotlin.Function3<kotlin.CharSequence,kotlin.Int,kotlin.Int,kotlin.Unit>){}[0]
 final inline fun (com.eignex.util.linalg/Matrix).com.eignex.util.linalg/forEachStored(kotlin/Function3<kotlin/Int, kotlin/Int, kotlin/Double, kotlin/Unit>) // com.eignex.util.linalg/forEachStored|forEachStored@com.eignex.util.linalg.Matrix(kotlin.Function3<kotlin.Int,kotlin.Int,kotlin.Double,kotlin.Unit>){}[0]
 final inline fun (com.eignex.util.linalg/Vector).com.eignex.util.linalg/forEachStored(kotlin/Function2<kotlin/Int, kotlin/Double, kotlin/Unit>) // com.eignex.util.linalg/forEachStored|forEachStored@com.eignex.util.linalg.Vector(kotlin.Function2<kotlin.Int,kotlin.Double,kotlin.Unit>){}[0]
-final inline fun <#A: kotlin/Any> com.eignex.util.graph/graphsEqual(#A, #A, kotlin/Function1<#A, kotlin.collections/List<#A>>, kotlin/Function2<#A, #A, kotlin/Boolean>): kotlin/Boolean // com.eignex.util.graph/graphsEqual|graphsEqual(0:0;0:0;kotlin.Function1<0:0,kotlin.collections.List<0:0>>;kotlin.Function2<0:0,0:0,kotlin.Boolean>){0§<kotlin.Any>}[0]
 final inline fun <#A: kotlin/Any?, #B: kotlin/Any?, #C: kotlin/Any?> (kotlin.collections/MutableMap<#A, #C>).com.eignex.util.graph/postOrder(#B, kotlin/Function1<#B, #A>, kotlin/Function0<kotlin/Unit>, kotlin/Function1<#B, kotlin.collections/List<#B>>, kotlin/Function2<#B, kotlin.collections/List<#C>, #C>): #C // com.eignex.util.graph/postOrder|postOrder@kotlin.collections.MutableMap<0:0,0:2>(0:1;kotlin.Function1<0:1,0:0>;kotlin.Function0<kotlin.Unit>;kotlin.Function1<0:1,kotlin.collections.List<0:1>>;kotlin.Function2<0:1,kotlin.collections.List<0:2>,0:2>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?, #B: kotlin/Any?> (kotlin.collections/MutableMap<#A, #B>).com.eignex.util.graph/postOrder(#A, kotlin/Function0<kotlin/Unit>, kotlin/Function1<#A, kotlin.collections/List<#A>>, kotlin/Function2<#A, kotlin.collections/List<#B>, #B>): #B // com.eignex.util.graph/postOrder|postOrder@kotlin.collections.MutableMap<0:0,0:1>(0:0;kotlin.Function0<kotlin.Unit>;kotlin.Function1<0:0,kotlin.collections.List<0:0>>;kotlin.Function2<0:0,kotlin.collections.List<0:1>,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?, #B: kotlin/Any?> com.eignex.util.graph/foldGraph(#A, kotlin/Function0<kotlin/Unit>, kotlin/Function1<#A, kotlin.collections/List<#A>>, kotlin/Function2<#A, kotlin.collections/List<#B>, #B>): #B // com.eignex.util.graph/foldGraph|foldGraph(0:0;kotlin.Function0<kotlin.Unit>;kotlin.Function1<0:0,kotlin.collections.List<0:0>>;kotlin.Function2<0:0,kotlin.collections.List<0:1>,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
@@ -1478,6 +1470,14 @@ final class com.eignex.util.concurrent/ExecutionScope { // com.eignex.util.concu
 }
 
 // Targets: [native]
+final class com.eignex.util.graph/IdentityNodePair { // com.eignex.util.graph/IdentityNodePair|null[0]
+    constructor <init>(kotlin/Any, kotlin/Any) // com.eignex.util.graph/IdentityNodePair.<init>|<init>(kotlin.Any;kotlin.Any){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.eignex.util.graph/IdentityNodePair.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.eignex.util.graph/IdentityNodePair.hashCode|hashCode(){}[0]
+}
+
+// Targets: [native]
 final class com.eignex.util.runtime.diagnostics/HeapSample { // com.eignex.util.runtime.diagnostics/HeapSample|null[0]
     constructor <init>(kotlin/Long, kotlin/Long, kotlin/Long?) // com.eignex.util.runtime.diagnostics/HeapSample.<init>|<init>(kotlin.Long;kotlin.Long;kotlin.Long?){}[0]
 
@@ -1518,6 +1518,9 @@ final fun com.eignex.util.runtime.diagnostics/startHeapPeakSampler() // com.eign
 
 // Targets: [native]
 final fun com.eignex.util.runtime/identityHash(kotlin/Any): kotlin/Int // com.eignex.util.runtime/identityHash|identityHash(kotlin.Any){}[0]
+
+// Targets: [native]
+final inline fun <#A: kotlin/Any> com.eignex.util.graph/graphsEqual(#A, #A, kotlin/Function1<#A, kotlin.collections/List<#A>>, kotlin/Function2<#A, #A, kotlin/Boolean>): kotlin/Boolean // com.eignex.util.graph/graphsEqual|graphsEqual(0:0;0:0;kotlin.Function1<0:0,kotlin.collections.List<0:0>>;kotlin.Function2<0:0,0:0,kotlin.Boolean>){0§<kotlin.Any>}[0]
 
 // Targets: [apple, linux]
 final fun com.eignex.util.io/openBinaryFile(kotlin/String): com.eignex.util.io/ByteSource // com.eignex.util.io/openBinaryFile|openBinaryFile(kotlin.String){}[0]

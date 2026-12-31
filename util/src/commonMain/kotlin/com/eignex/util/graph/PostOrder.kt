@@ -80,37 +80,3 @@ inline fun <N, V> foldTree(
     }
     return values.single()
 }
-
-/**
- * Return whether two graphs rooted at [left] and [right] are structurally equal without recursion.
- * [sameNode] compares node payloads excluding [children]. Previously compared reference pairs are
- * memoized so shared subgraphs do not cause exponential traversal.
- */
-inline fun <N : Any> graphsEqual(
-    left: N,
-    right: N,
-    children: (N) -> List<N>,
-    sameNode: (N, N) -> Boolean,
-): Boolean {
-    val work = ArrayDeque<Pair<N, N>>()
-    val seen = HashSet<IdentityNodePair>()
-    work.addLast(left to right)
-    while (work.isNotEmpty()) {
-        val (first, second) = work.removeLast()
-        if (first === second || !seen.add(IdentityNodePair(first, second))) continue
-        if (!sameNode(first, second)) return false
-        val firstOperands = children(first)
-        val secondOperands = children(second)
-        if (firstOperands.size != secondOperands.size) return false
-        for (index in firstOperands.indices) work.addLast(firstOperands[index] to secondOperands[index])
-    }
-    return true
-}
-
-@PublishedApi
-internal class IdentityNodePair(private val first: Any, private val second: Any) {
-    override fun hashCode(): Int = 31 * first.hashCode() + second.hashCode()
-
-    override fun equals(other: Any?): Boolean =
-        other is IdentityNodePair && first === other.first && second === other.second
-}

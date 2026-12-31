@@ -1004,6 +1004,10 @@ public final class com/eignex/util/concurrent/SerialCells : com/eignex/util/conc
 	public fun newReference (Ljava/lang/Object;)Lcom/eignex/util/concurrent/ReferenceCell;
 }
 
+public final class com/eignex/util/graph/GraphsEqualKt {
+	public static final fun graphsEqual (Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Z
+}
+
 public final class com/eignex/util/graph/IdentityNodePair {
 	public fun <init> (Ljava/lang/Object;Ljava/lang/Object;)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -1041,7 +1045,6 @@ public final class com/eignex/util/graph/MinCostAssignment$Result$Companion {
 public final class com/eignex/util/graph/PostOrderKt {
 	public static final fun foldGraph (Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
 	public static final fun foldTree (Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
-	public static final fun graphsEqual (Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Z
 	public static final fun postOrder (Ljava/util/Map;Ljava/lang/Object;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
 	public static final fun postOrder (Ljava/util/Map;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
 }
