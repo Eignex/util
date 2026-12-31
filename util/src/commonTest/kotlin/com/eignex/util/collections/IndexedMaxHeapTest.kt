@@ -48,38 +48,58 @@ class IndexedMaxHeapTest {
     }
 
     @Test
-    fun `full heap should preserve ties through partial removal and restoration`() {
-        val capacity = 520
-        val dense = IndexedMaxHeap(capacity)
-        for (id in 0 until capacity) dense.insert(id, 0.0)
-        val paged = IndexedMaxHeap.fullWithZeroKeys(capacity)
-        for (heap in listOf(dense, paged)) {
-            assertEquals(0, heap.extractMax())
-            heap.remove(259)
-            heap.updateKey(259, 4.0)
-            heap.updateKey(512, 2.0)
-            heap.restore(259)
-            heap.restore(0)
-        }
+    fun `zero key factory should handle empty singleton and negative capacities`() {
+        assertFailsWith<IllegalArgumentException> { IndexedMaxHeap.fullWithZeroKeys(-1) }
+        val empty = IndexedMaxHeap.fullWithZeroKeys(0)
+        assertEquals(0, empty.size)
+        assertEquals(-1, empty.extractMax())
+        val single = IndexedMaxHeap.fullWithZeroKeys(1)
+        assertEquals(0.0.toBits(), single.keyOf(0).toBits())
+        assertEquals(0, single.extractMax())
+        single.restore(0)
+        assertEquals(0, single.peekMax())
+    }
 
-        assertEquals(List(capacity) { dense.extractMax() }, List(capacity) { paged.extractMax() })
+    @Test
+    fun `zero key heaps should match ascending insertion on both sides of the dense limit`() {
+        for (capacity in intArrayOf(520, 65_536, 65_537)) {
+            val inserted = IndexedMaxHeap(capacity)
+            for (id in 0 until capacity) inserted.insert(id, 0.0)
+            val full = IndexedMaxHeap.fullWithZeroKeys(capacity)
+            val last = capacity - 1
+            assertEquals(capacity, full.size)
+            for (heap in listOf(inserted, full)) {
+                assertEquals(0, heap.extractMax())
+                heap.remove(259)
+                heap.updateKey(259, 4.0)
+                heap.updateKey(512, 2.0)
+                heap.updateKey(last, 4.0)
+                heap.restore(259)
+                heap.restore(0)
+            }
+            repeat(capacity) { assertEquals(inserted.extractMax(), full.extractMax()) }
+            assertEquals(-1, full.extractMax())
+        }
     }
 
     @Test
     fun `full heap should scale cached and default priorities after reset`() {
-        val heap = IndexedMaxHeap.fullWithZeroKeys(520)
-        heap.updateKey(512, 10.0)
-        heap.resetAllKeysInIdOrder(-2.0)
-        heap.remove(519)
-        heap.updateKey(519, 6.0)
-        heap.scaleKeys(0.5)
+        for (capacity in intArrayOf(520, 65_537)) {
+            val heap = IndexedMaxHeap.fullWithZeroKeys(capacity)
+            val last = capacity - 1
+            heap.updateKey(512, 10.0)
+            heap.resetAllKeysInIdOrder(-2.0)
+            heap.remove(last)
+            heap.updateKey(last, 6.0)
+            heap.scaleKeys(0.5)
 
-        assertEquals(-1.0, heap.keyOf(0))
-        assertEquals(-1.0, heap.keyOf(512))
-        assertEquals(3.0, heap.keyOf(519))
-        assertFalse(heap.contains(519))
-        heap.restore(519)
-        assertEquals(519, heap.extractMax())
+            assertEquals(-1.0, heap.keyOf(0))
+            assertEquals(-1.0, heap.keyOf(512))
+            assertEquals(3.0, heap.keyOf(last))
+            assertFalse(heap.contains(last))
+            heap.restore(last)
+            assertEquals(last, heap.extractMax())
+        }
     }
 
     @Test

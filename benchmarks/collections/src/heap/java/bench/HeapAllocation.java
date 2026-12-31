@@ -25,19 +25,19 @@ public final class HeapAllocation {
         if (COUNTER == null || !COUNTER.isThreadAllocatedMemoryEnabled()) {
             throw new IllegalStateException("Requires JVM thread allocation counters");
         }
-        System.out.println("ids paged events allocated_bytes");
-        for (int size : new int[]{1024, 65536, 1048576}) {
-            for (boolean paged : new boolean[]{false, true}) {
+        System.out.println("ids zero_factory events allocated_bytes");
+        for (int size : new int[]{1024, 42000, 65536, 65537, 1048576}) {
+            for (boolean zeroFactory : new boolean[]{false, true}) {
                 var trace = new IndexedMaxHeapBench.Trace();
                 trace.variant = Variant.stock;
                 trace.size = size;
-                trace.paged = paged;
+                trace.paged = zeroFactory;
                 trace.setup();
                 for (int events : new int[]{0, 1, 16, 64, 256, 1024, 4096, 16384}) {
                     long[] bytes = new long[3];
                     for (int i = 0; i < bytes.length; i++) bytes[i] = measure(trace, events);
                     Arrays.sort(bytes);
-                    System.out.printf("%d %s %d %d%n", size, paged, events, bytes[1]);
+                    System.out.printf("%d %s %d %d%n", size, zeroFactory, events, bytes[1]);
                 }
             }
         }

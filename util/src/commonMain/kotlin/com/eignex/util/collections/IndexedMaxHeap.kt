@@ -16,16 +16,22 @@ class IndexedMaxHeap private constructor(
 
     /** Factories for heaps with a known initial population. */
     companion object {
+        // Two Int arrays and one Double array cost 16 bytes per id. Cap eager payload at 1 MiB.
+        private const val DENSE_ZERO_LIMIT = 65_536
+
         /**
-         * Construct a full heap in ascending id order with zero priorities. Untouched position and priority
-         * pages use the initial layout, so storage grows with edits to the heap.
+         * Construct a full heap in ascending id order with zero priorities. Moderate heaps use dense
+         * arrays. Larger heaps allocate pages as edits change the initial positions and priorities.
+         * @throws IllegalArgumentException if [capacity] is negative.
          */
-        fun fullWithZeroKeys(capacity: Int): IndexedMaxHeap = IndexedMaxHeap(capacity, initiallyFull = true)
+        fun fullWithZeroKeys(capacity: Int): IndexedMaxHeap =
+            if (capacity <= DENSE_ZERO_LIMIT) fullWithUniformKey(capacity, 0.0)
+            else IndexedMaxHeap(capacity, initiallyFull = true)
 
         /**
          * Construct a full heap with eager, dense storage in O(capacity) time. The layout and tie order
-         * match inserting every id in ascending order with the same [key]. For lazy storage and a zero
-         * initial key, use [fullWithZeroKeys].
+         * match inserting every id in ascending order with the same [key]. For a large heap with
+         * zero priorities, [fullWithZeroKeys] can defer allocating untouched pages.
          * @throws IllegalArgumentException if [capacity] is negative or [key] is NaN.
          */
         fun fullWithUniformKey(capacity: Int, key: Double): IndexedMaxHeap {
