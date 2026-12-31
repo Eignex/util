@@ -1,11 +1,13 @@
 package com.eignex.util.collections
 
+import com.eignex.util.collections.storage.wordCount
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class DynamicBitsTest {
     @Test
@@ -243,5 +245,32 @@ class DynamicBitsTest {
             assertContentEquals(expected.indices.filter { expected[it] }.toIntArray(), bits.toIntArray())
             assertEquals(expected.count { it }, bits.cardinality())
         }
+    }
+
+    @Test
+    fun `getOrFalse returns false outside the logical size`() {
+        val bits = DynamicBits()
+        assertFalse(bits.getOrFalse(-1))
+        assertFalse(bits.getOrFalse(0))
+        bits.set(64)
+        assertTrue(bits.getOrFalse(64))
+        assertFalse(bits.getOrFalse(63))
+        assertFalse(bits.getOrFalse(65))
+        assertFalse(bits.getOrFalse(1000))
+    }
+
+    @Test
+    fun `ensureCapacity reserves words without growing size and release drops backing words`() {
+        val bits = DynamicBits()
+        assertEquals(0, bits.wordCount)
+        bits.ensureCapacity(130)
+        assertEquals(0, bits.size)
+        assertEquals(3, bits.wordCount)
+        bits.set(129)
+        assertTrue(bits.getOrFalse(129))
+        bits.release()
+        assertEquals(0, bits.size)
+        assertEquals(0, bits.wordCount)
+        assertFalse(bits.getOrFalse(129))
     }
 }

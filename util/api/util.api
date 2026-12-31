@@ -121,12 +121,15 @@ public final class com/eignex/util/collections/DynamicBits : com/eignex/util/col
 	public fun containsAll (Lcom/eignex/util/collections/BitSet;)Z
 	public final fun copy ()Lcom/eignex/util/collections/DynamicBits;
 	public fun copyFrom (Lcom/eignex/util/collections/BitSet;)V
+	public final fun ensureCapacity (I)V
 	public fun forEachSet (Lcom/eignex/util/collections/IntConsumer;)V
 	public final fun forEachSet (Lkotlin/jvm/functions/Function1;)V
 	public fun get (I)Z
+	public final fun getOrFalse (I)Z
 	public fun getSize ()I
 	public final fun getWords ()[J
 	public fun orInPlace (Lcom/eignex/util/collections/BitSet;)V
+	public final fun release ()V
 	public final fun reserve (I)I
 	public final fun reset ()V
 	public final fun resize (I)V
@@ -629,6 +632,7 @@ public final class com/eignex/util/collections/storage/BitsStorageKt {
 	public static final fun copyWordsFrom (Lcom/eignex/util/collections/Bits;Lcom/eignex/util/collections/Bits;II)V
 	public static final fun getWord (Lcom/eignex/util/collections/Bits;I)J
 	public static final fun getWordCount (Lcom/eignex/util/collections/Bits;)I
+	public static final fun getWordCount (Lcom/eignex/util/collections/DynamicBits;)I
 	public static final fun setWord (Lcom/eignex/util/collections/Bits;IJ)V
 }
 
@@ -666,6 +670,9 @@ public final class com/eignex/util/collections/storage/PackedBits {
 	public final fun clearAbove ([JI)V
 	public final fun clearBelow ([JI)V
 	public final fun fillRange ([JII)V
+	public final fun fillRange ([JIILkotlin/jvm/functions/Function0;)V
+	public final fun fillRangeCount ([JIILkotlin/jvm/functions/Function0;)I
+	public static synthetic fun fillRangeCount$default (Lcom/eignex/util/collections/storage/PackedBits;[JIILkotlin/jvm/functions/Function0;ILjava/lang/Object;)I
 	public final fun firstSet ([J)I
 	public final fun has ([JI)Z
 	public final fun lastSet ([J)I

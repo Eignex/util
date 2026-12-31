@@ -1,5 +1,6 @@
 package com.eignex.util.collections
 
+import com.eignex.util.arrays.emptyLongArray
 import com.eignex.util.collections.internals.bitWordCount
 import com.eignex.util.collections.internals.clearPackedBit
 import com.eignex.util.collections.internals.countSetBits
@@ -14,7 +15,8 @@ import com.eignex.util.collections.internals.setPackedBit
  * [reserve] and [add] preserve trailing false bits as logical elements.
  */
 class DynamicBits(initialCapacity: Int = 0) : BitSet {
-    @PublishedApi internal var words: LongArray = LongArray(bitWordCount(initialCapacity))
+    @PublishedApi internal var words: LongArray =
+        if (initialCapacity == 0) emptyLongArray() else LongArray(bitWordCount(initialCapacity))
         private set
 
     /** Number of logical bits, independently of backing capacity and [cardinality]. */
@@ -25,6 +27,9 @@ class DynamicBits(initialCapacity: Int = 0) : BitSet {
         if (i !in 0 until size) throw IndexOutOfBoundsException("Bit index $i outside 0 until $size")
         return getPackedBit(words, i)
     }
+
+    /** Return whether bit [i] is set, or `false` when [i] is outside `0 until size`. */
+    fun getOrFalse(i: Int): Boolean = i in 0 until size && getPackedBit(words, i)
 
     override fun set(i: Int) {
         require(i >= 0 && i < Int.MAX_VALUE) { "Bit index must be in 0 until Int.MAX_VALUE" }
@@ -89,9 +94,21 @@ class DynamicBits(initialCapacity: Int = 0) : BitSet {
         size = newSize
     }
 
+    /** Ensure backing storage can hold at least [bitCount] bits without changing [size]. */
+    fun ensureCapacity(bitCount: Int) {
+        val needed = bitWordCount(bitCount)
+        if (needed > words.size) words = words.copyOf(needed)
+    }
+
     /** Remove all logical bits, retaining allocated storage for reuse. */
     fun reset() {
         clear()
+        size = 0
+    }
+
+    /** Remove all logical bits and release backing storage. */
+    fun release() {
+        words = emptyLongArray()
         size = 0
     }
 

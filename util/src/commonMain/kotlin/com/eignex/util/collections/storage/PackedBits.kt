@@ -26,6 +26,71 @@ object PackedBits {
         fillBitRange(bits, from, to, true)
     }
 
+    /** Set bits `[from, to)`, invoking [onWord] before filling each full interior word. */
+    inline fun fillRange(bits: LongArray, from: Int, to: Int, onWord: () -> Unit) {
+        if (from >= to) return
+        require(from >= 0) { "Bit range start must be non-negative" }
+        val firstWord = from ushr 6
+        val lastBit = to - 1
+        val lastWord = lastBit ushr 6
+        val firstMask = -1L shl (from and 63)
+        val lastMask = -1L ushr (63 - (lastBit and 63))
+        if (firstWord == lastWord) {
+            bits[firstWord] = bits[firstWord] or (firstMask and lastMask)
+        } else {
+            bits[firstWord] = bits[firstWord] or firstMask
+            for (word in firstWord + 1 until lastWord) {
+                onWord()
+                bits[word] = -1L
+            }
+            bits[lastWord] = bits[lastWord] or lastMask
+        }
+    }
+
+    /**
+     * Set bits `[from, to)` and return how many bits transitioned from 0 to 1,
+     * invoking [onWord] before visiting each full interior word.
+     */
+    inline fun fillRangeCount(bits: LongArray, from: Int, to: Int, onWord: () -> Unit = {}): Int {
+        if (from >= to) return 0
+        require(from >= 0) { "Bit range start must be non-negative" }
+        val firstWord = from ushr 6
+        val lastBit = to - 1
+        val lastWord = lastBit ushr 6
+        val firstMask = -1L shl (from and 63)
+        val lastMask = -1L ushr (63 - (lastBit and 63))
+        if (firstWord == lastWord) {
+            val mask = firstMask and lastMask
+            val prev = bits[firstWord]
+            val added = mask and prev.inv()
+            if (added == 0L) return 0
+            bits[firstWord] = prev or mask
+            return added.countOneBits()
+        }
+        var count = 0
+        val prevFirst = bits[firstWord]
+        val addedFirst = firstMask and prevFirst.inv()
+        if (addedFirst != 0L) {
+            bits[firstWord] = prevFirst or firstMask
+            count += addedFirst.countOneBits()
+        }
+        for (word in firstWord + 1 until lastWord) {
+            onWord()
+            val prev = bits[word]
+            if (prev != -1L) {
+                bits[word] = -1L
+                count += prev.inv().countOneBits()
+            }
+        }
+        val prevLast = bits[lastWord]
+        val addedLast = lastMask and prevLast.inv()
+        if (addedLast != 0L) {
+            bits[lastWord] = prevLast or lastMask
+            count += addedLast.countOneBits()
+        }
+        return count
+    }
+
     /** Clear all bits with index `< exclusiveBit`. */
     fun clearBelow(bits: LongArray, exclusiveBit: Int) {
         if (exclusiveBit <= 0) return
