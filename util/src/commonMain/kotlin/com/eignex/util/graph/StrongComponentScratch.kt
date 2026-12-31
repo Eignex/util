@@ -242,7 +242,8 @@ inline fun resumeStrongComponents(
                         val member = tarjanStack[--stackTop]
                         index[member] = index.size
                         sccId[member] = nextScc
-                        if (sccNodes != null) sccNodes[memberCount++] = member
+                        if (sccNodes != null) sccNodes[memberCount] = member
+                        memberCount++
                         if (member == v) break
                     }
                     if (sccEnd != null) sccEnd[nextScc] = memberCount

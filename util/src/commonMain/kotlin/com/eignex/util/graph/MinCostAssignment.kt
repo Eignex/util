@@ -15,7 +15,8 @@ import com.eignex.util.numbers.subExact
  *
  * Solved by successive shortest augmenting paths with SPFA (Bellman-Ford queue), supporting
  * negative edge costs directly. Cost arithmetic is checked and throws
- * [CheckedLongOverflowException] on overflow.
+ * [CheckedLongOverflowException] on overflow. Instances are single-use: call [addOption] before
+ * calling [solve] at most once; pass a shared [Edges] buffer to reuse allocations across solves.
  */
 class MinCostAssignment(private val numVars: Int, private val numValues: Int, edges: Edges) {
     /** Create an assignment instance allocating edge buffers sized for [optionCount] options. */
@@ -58,6 +59,7 @@ class MinCostAssignment(private val numVars: Int, private val numValues: Int, ed
     private val cost = edges.cost
     private val nextEdge = edges.nextEdge
     private val head = IntArray(nodeCount) { -1 }
+    private var solved = false
 
     init {
         to.clear()
@@ -88,6 +90,7 @@ class MinCostAssignment(private val numVars: Int, private val numValues: Int, ed
      * @throws CheckedLongOverflowException if `-optionCost` overflows [Long] (i.e. `Long.MIN_VALUE`).
      */
     fun addOption(varIdx: Int, valueIdx: Int, optionCost: Long) {
+        check(!solved) { "Cannot add options after solve()" }
         require(varIdx in 0 until numVars) { "varIdx $varIdx outside 0 until $numVars" }
         require(valueIdx in 0 until numValues) { "valueIdx $valueIdx outside 0 until $numValues" }
         addEdge(varNode(varIdx), valueNode(valueIdx), 1, optionCost)
@@ -115,13 +118,16 @@ class MinCostAssignment(private val numVars: Int, private val numValues: Int, ed
     }
 
     /**
-     * Solve the assignment problem, calling [admitWork] periodically with scanned edge counts.
+     * Solve the assignment problem once, calling [admitWork] periodically with scanned edge counts.
      * Returns [Result.stopped] when [admitWork] returns `false`, or [Result.infeasible] when fewer
      * than [numVars] items can be matched.
      *
+     * @throws IllegalStateException if [solve] has already been called on this instance.
      * @throws CheckedLongOverflowException if path or total costs overflow [Long].
      */
     fun solve(admitWork: (Long) -> Boolean = { true }): Result {
+        check(!solved) { "MinCostAssignment can only be solved once" }
+        solved = true
         var total = 0L
         val path = PathScratch(nodeCount)
         repeat(numVars) {

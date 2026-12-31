@@ -91,4 +91,25 @@ class StrongComponentScratchTest {
         assertEquals(1, count)
         assertContentEquals(IntArray(total) { 0 }, sccId)
     }
+
+    @Test
+    fun `sccEnd records cumulative component sizes even when sccNodes is omitted`() {
+        val total = 4
+        val adj = Array(total) { IntArrayList() }
+        adj[0].add(1)
+        adj[1].add(0)
+        val sccId = IntArray(total)
+        val sccEnd = IntArray(total)
+
+        val count = resumeStrongComponents(
+            total, StrongComponentScratch(total), sccId,
+            sccEnd = sccEnd,
+            first = { node -> if (adj[node].isEmpty()) -1 else 0 },
+            next = { node, pos -> if (pos + 1 < adj[node].size) pos + 1 else -1 },
+            target = { node, pos -> adj[node][pos] },
+        )
+
+        assertEquals(3, count)
+        assertContentEquals(intArrayOf(2, 3, 4), sccEnd.copyOf(count))
+    }
 }

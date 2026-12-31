@@ -83,4 +83,14 @@ class MinCostAssignmentTest {
             assignment.addOption(0, 0, Long.MIN_VALUE)
         }
     }
+
+    @Test
+    fun `single-use instance rejects second solve or post-solve options`() {
+        val assignment = MinCostAssignment(1, 1)
+        assignment.addOption(0, 0, 5)
+        assertTrue(assignment.solve().feasible)
+
+        assertFailsWith<IllegalStateException> { assignment.solve() }
+        assertFailsWith<IllegalStateException> { assignment.addOption(0, 0, 1) }
+    }
 }
