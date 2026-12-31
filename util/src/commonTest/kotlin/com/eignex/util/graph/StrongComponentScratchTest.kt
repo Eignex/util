@@ -112,4 +112,33 @@ class StrongComponentScratchTest {
         assertEquals(3, count)
         assertContentEquals(intArrayOf(2, 3, 4), sccEnd.copyOf(count))
     }
+
+    @Test
+    fun `walkStrongComponents visits sparse subsets and reports firstMember and root accurately`() {
+        val scratch = StrongComponentScratch(10)
+        val subset = intArrayOf(3, 7, 9)
+        for (v in subset) scratch.index[v] = -1
+        scratch.beginSparse(subset.size)
+
+        val members = IntArray(3)
+        val seenFirst = mutableListOf<Int>()
+        val seenRoots = mutableListOf<Int>()
+        val count = walkStrongComponents(
+            subset.size,
+            scratch,
+            first = { node -> if (node == 3 || node == 7) 0 else -1 },
+            next = { _, _ -> -1 },
+            target = { node, _ -> if (node == 3) 7 else 3 },
+            nodeAt = { subset[it] },
+        ) { member, root, _, firstMember ->
+            scratch.appendMember(members, member)
+            if (firstMember) seenFirst.add(member)
+            if (member == root) seenRoots.add(root)
+        }
+
+        assertEquals(2, count)
+        assertEquals(3, scratch.memberCount)
+        assertEquals(listOf(7, 9), seenFirst)
+        assertEquals(listOf(3, 9), seenRoots)
+    }
 }
