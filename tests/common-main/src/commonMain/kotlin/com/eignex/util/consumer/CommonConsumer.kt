@@ -2,16 +2,27 @@ package com.eignex.util.consumer
 
 import com.eignex.util.collections.BitSet
 import com.eignex.util.collections.Bits
+import com.eignex.util.collections.BlockedIntSpanMap
+import com.eignex.util.collections.CompactIntList
+import com.eignex.util.collections.ContiguousColumnPromotion
+import com.eignex.util.collections.CountBuckets
 import com.eignex.util.collections.DynamicBits
+import com.eignex.util.collections.GenerationMarks
 import com.eignex.util.collections.IntArrayList
 import com.eignex.util.collections.IntHashSet
 import com.eignex.util.collections.IntIndexedCollection
 import com.eignex.util.collections.IntIntLookup
 import com.eignex.util.collections.IntIntMap
+import com.eignex.util.collections.LongArrayList
 import com.eignex.util.collections.MutableIntIntMap
 import com.eignex.util.collections.MutableIntObjectMap
 import com.eignex.util.collections.MutableLongIntMap
+import com.eignex.util.collections.PagedByteColumn
+import com.eignex.util.collections.PagedIntColumn
+import com.eignex.util.collections.cooperative.MutableIntObjectIndex
+import com.eignex.util.collections.cooperative.MutableLongIntIndex
 import com.eignex.util.collections.cooperative.prepareIntSwapSet
+import com.eignex.util.collections.mergeIntervals
 import com.eignex.util.collections.sortedKeys
 import com.eignex.util.collections.storage.PackedBits
 import com.eignex.util.collections.storage.borrowBackingArray
@@ -105,6 +116,32 @@ internal class CommonConsumer {
         bits.forEachSet { return it }
         bits.release()
         return -1
+    }
+
+    fun exerciseSpecializedContainers(): Int {
+        val selected = CompactIntList.select(6) { it % 2 == 0 }
+        var sum = 0
+        selected.forEachValue { sum += it }
+        val spans = BlockedIntSpanMap().apply { putRange(10, 4, 3) }
+        val promotion = ContiguousColumnPromotion(1024) { true }
+        val ints = PagedIntColumn(4, -1, promotion).apply { set(0, 7) }
+        val bytes = PagedByteColumn(4, promotion).apply { set(0, 2) }
+        val marks = GenerationMarks(4).apply { add(1) }
+        val buckets = CountBuckets(4).apply { move(2, 1) }
+        val lo = LongArrayList().apply {
+            add(1L)
+            add(3L)
+        }
+        val hi = LongArrayList().apply {
+            add(2L)
+            add(5L)
+        }
+        val union = mergeIntervals(lo, hi)
+        val trie = MutableIntObjectIndex<String>().apply { put(5, "ok") }
+        val avl = MutableLongIntIndex().apply { put(9L, 4) }
+        check(marks.contains(1) && buckets.first(1) == 2 && union.covers(1L, 5L))
+        check(trie.primitiveCapacityBytes > 0L && avl.referenceCapacity > 0L)
+        return sum + spans[12] + ints[0] + bytes[0].toInt() + avl.getOrDefault(9L, 0)
     }
 
     fun lookupDefaults(): List<Int> {

@@ -211,6 +211,32 @@ abstract interface com.eignex.util.linalg/Vector { // com.eignex.util.linalg/Vec
     open fun toDoubleArray(): kotlin/DoubleArray // com.eignex.util.linalg/Vector.toDoubleArray|toDoubleArray(){}[0]
 }
 
+final class <#A: kotlin/Any> com.eignex.util.collections.cooperative/MutableIntObjectIndex { // com.eignex.util.collections.cooperative/MutableIntObjectIndex|null[0]
+    constructor <init>() // com.eignex.util.collections.cooperative/MutableIntObjectIndex.<init>|<init>(){}[0]
+
+    final var lastWork // com.eignex.util.collections.cooperative/MutableIntObjectIndex.lastWork|{}lastWork[0]
+        final fun <get-lastWork>(): kotlin/Long // com.eignex.util.collections.cooperative/MutableIntObjectIndex.lastWork.<get-lastWork>|<get-lastWork>(){}[0]
+    final var size // com.eignex.util.collections.cooperative/MutableIntObjectIndex.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.eignex.util.collections.cooperative/MutableIntObjectIndex.size.<get-size>|<get-size>(){}[0]
+
+    final fun firstAtOrAfter(kotlin/Long, kotlin/Function1<kotlin/Long, kotlin/Unit>): com.eignex.util.collections.cooperative/MutableIntObjectIndex.Slot<#A>? // com.eignex.util.collections.cooperative/MutableIntObjectIndex.firstAtOrAfter|firstAtOrAfter(kotlin.Long;kotlin.Function1<kotlin.Long,kotlin.Unit>){}[0]
+    final fun forEach(kotlin/Function1<kotlin/Long, kotlin/Unit> = ..., kotlin/Function2<kotlin/Int, #A, kotlin/Unit>) // com.eignex.util.collections.cooperative/MutableIntObjectIndex.forEach|forEach(kotlin.Function1<kotlin.Long,kotlin.Unit>;kotlin.Function2<kotlin.Int,1:0,kotlin.Unit>){}[0]
+    final fun get(kotlin/Int): #A? // com.eignex.util.collections.cooperative/MutableIntObjectIndex.get|get(kotlin.Int){}[0]
+    final fun getOrPut(kotlin/Int, kotlin/Function0<#A>): #A // com.eignex.util.collections.cooperative/MutableIntObjectIndex.getOrPut|getOrPut(kotlin.Int;kotlin.Function0<1:0>){}[0]
+    final fun getOrPutSlot(kotlin/Int, kotlin/Function0<#A>): com.eignex.util.collections.cooperative/MutableIntObjectIndex.Slot<#A> // com.eignex.util.collections.cooperative/MutableIntObjectIndex.getOrPutSlot|getOrPutSlot(kotlin.Int;kotlin.Function0<1:0>){}[0]
+    final fun insertionWork(kotlin/Int): kotlin/Long // com.eignex.util.collections.cooperative/MutableIntObjectIndex.insertionWork|insertionWork(kotlin.Int){}[0]
+    final fun lookup(kotlin/Int, kotlin/Function1<kotlin/Long, kotlin/Unit>): #A? // com.eignex.util.collections.cooperative/MutableIntObjectIndex.lookup|lookup(kotlin.Int;kotlin.Function1<kotlin.Long,kotlin.Unit>){}[0]
+    final fun put(kotlin/Int, #A): kotlin/Long // com.eignex.util.collections.cooperative/MutableIntObjectIndex.put|put(kotlin.Int;1:0){}[0]
+    final fun remove(com.eignex.util.collections.cooperative/MutableIntObjectIndex.Slot<#A>, kotlin/Function1<kotlin/Long, kotlin/Unit>, kotlin/Function0<kotlin/Unit>): kotlin/Boolean // com.eignex.util.collections.cooperative/MutableIntObjectIndex.remove|remove(com.eignex.util.collections.cooperative.MutableIntObjectIndex.Slot<1:0>;kotlin.Function1<kotlin.Long,kotlin.Unit>;kotlin.Function0<kotlin.Unit>){}[0]
+
+    sealed interface <#A1: kotlin/Any> Slot { // com.eignex.util.collections.cooperative/MutableIntObjectIndex.Slot|null[0]
+        abstract val key // com.eignex.util.collections.cooperative/MutableIntObjectIndex.Slot.key|{}key[0]
+            abstract fun <get-key>(): kotlin/Int // com.eignex.util.collections.cooperative/MutableIntObjectIndex.Slot.key.<get-key>|<get-key>(){}[0]
+        abstract val value // com.eignex.util.collections.cooperative/MutableIntObjectIndex.Slot.value|{}value[0]
+            abstract fun <get-value>(): #A1 // com.eignex.util.collections.cooperative/MutableIntObjectIndex.Slot.value.<get-value>|<get-value>(){}[0]
+    }
+}
+
 final class <#A: kotlin/Any?> com.eignex.util.collections/MutableIntObjectMap : com.eignex.util.collections/IntKeyed { // com.eignex.util.collections/MutableIntObjectMap|null[0]
     constructor <init>(kotlin/Int = ...) // com.eignex.util.collections/MutableIntObjectMap.<init>|<init>(kotlin.Int){}[0]
 
@@ -263,6 +289,27 @@ final class <#A: kotlin/Any?> com.eignex.util.collections/MutableLongObjectMap :
     final inline fun getOrPut(kotlin/Long, kotlin/Function0<#A>): #A // com.eignex.util.collections/MutableLongObjectMap.getOrPut|getOrPut(kotlin.Long;kotlin.Function0<1:0>){}[0]
 }
 
+final class com.eignex.util.collections.cooperative/MutableLongIntIndex { // com.eignex.util.collections.cooperative/MutableLongIntIndex|null[0]
+    constructor <init>() // com.eignex.util.collections.cooperative/MutableLongIntIndex.<init>|<init>(){}[0]
+
+    final val mutationWork // com.eignex.util.collections.cooperative/MutableLongIntIndex.mutationWork|{}mutationWork[0]
+        final fun <get-mutationWork>(): kotlin/Long // com.eignex.util.collections.cooperative/MutableLongIntIndex.mutationWork.<get-mutationWork>|<get-mutationWork>(){}[0]
+    final val readWork // com.eignex.util.collections.cooperative/MutableLongIntIndex.readWork|{}readWork[0]
+        final fun <get-readWork>(): kotlin/Long // com.eignex.util.collections.cooperative/MutableLongIntIndex.readWork.<get-readWork>|<get-readWork>(){}[0]
+
+    final var lastMutationWork // com.eignex.util.collections.cooperative/MutableLongIntIndex.lastMutationWork|{}lastMutationWork[0]
+        final fun <get-lastMutationWork>(): kotlin/Long // com.eignex.util.collections.cooperative/MutableLongIntIndex.lastMutationWork.<get-lastMutationWork>|<get-lastMutationWork>(){}[0]
+    final var size // com.eignex.util.collections.cooperative/MutableLongIntIndex.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.eignex.util.collections.cooperative/MutableLongIntIndex.size.<get-size>|<get-size>(){}[0]
+
+    final fun clear() // com.eignex.util.collections.cooperative/MutableLongIntIndex.clear|clear(){}[0]
+    final fun getOrDefault(kotlin/Long, kotlin/Int): kotlin/Int // com.eignex.util.collections.cooperative/MutableLongIntIndex.getOrDefault|getOrDefault(kotlin.Long;kotlin.Int){}[0]
+    final fun put(kotlin/Long, kotlin/Int): kotlin/Long // com.eignex.util.collections.cooperative/MutableLongIntIndex.put|put(kotlin.Long;kotlin.Int){}[0]
+    final fun remove(kotlin/Long): kotlin/Boolean // com.eignex.util.collections.cooperative/MutableLongIntIndex.remove|remove(kotlin.Long){}[0]
+    final fun removeAndGet(kotlin/Long, kotlin/Int): kotlin/Int // com.eignex.util.collections.cooperative/MutableLongIntIndex.removeAndGet|removeAndGet(kotlin.Long;kotlin.Int){}[0]
+    final fun removeAndUpdate(kotlin/Long, kotlin/Long?, kotlin/Int, kotlin/Function1<kotlin/Long, kotlin/Unit>, kotlin/Function0<kotlin/Unit>): kotlin/Boolean // com.eignex.util.collections.cooperative/MutableLongIntIndex.removeAndUpdate|removeAndUpdate(kotlin.Long;kotlin.Long?;kotlin.Int;kotlin.Function1<kotlin.Long,kotlin.Unit>;kotlin.Function0<kotlin.Unit>){}[0]
+}
+
 final class com.eignex.util.collections/Bits : com.eignex.util.collections/BitSet { // com.eignex.util.collections/Bits|null[0]
     constructor <init>(kotlin/Int) // com.eignex.util.collections/Bits.<init>|<init>(kotlin.Int){}[0]
 
@@ -298,6 +345,69 @@ final class com.eignex.util.collections/Bits : com.eignex.util.collections/BitSe
     }
 }
 
+final class com.eignex.util.collections/BlockedIntSpanMap { // com.eignex.util.collections/BlockedIntSpanMap|null[0]
+    constructor <init>() // com.eignex.util.collections/BlockedIntSpanMap.<init>|<init>(){}[0]
+
+    final var hasOverwrites // com.eignex.util.collections/BlockedIntSpanMap.hasOverwrites|{}hasOverwrites[0]
+        final fun <get-hasOverwrites>(): kotlin/Boolean // com.eignex.util.collections/BlockedIntSpanMap.hasOverwrites.<get-hasOverwrites>|<get-hasOverwrites>(){}[0]
+
+    final fun get(kotlin/Int): kotlin/Int // com.eignex.util.collections/BlockedIntSpanMap.get|get(kotlin.Int){}[0]
+    final fun put(kotlin/Int, kotlin/Int) // com.eignex.util.collections/BlockedIntSpanMap.put|put(kotlin.Int;kotlin.Int){}[0]
+    final fun putRange(kotlin/Int, kotlin/Int, kotlin/Int) // com.eignex.util.collections/BlockedIntSpanMap.putRange|putRange(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun reserveRange(kotlin/Int, kotlin/Int) // com.eignex.util.collections/BlockedIntSpanMap.reserveRange|reserveRange(kotlin.Int;kotlin.Int){}[0]
+}
+
+final class com.eignex.util.collections/CompactIntList : kotlin.collections/AbstractList<kotlin/Int>, kotlin.collections/RandomAccess { // com.eignex.util.collections/CompactIntList|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, kotlin/IntArray? = ..., kotlin/Boolean = ...) // com.eignex.util.collections/CompactIntList.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.IntArray?;kotlin.Boolean){}[0]
+
+    final val backingValuesInternal // com.eignex.util.collections/CompactIntList.backingValuesInternal|{}backingValuesInternal[0]
+        final fun <get-backingValuesInternal>(): kotlin/IntArray? // com.eignex.util.collections/CompactIntList.backingValuesInternal.<get-backingValuesInternal>|<get-backingValuesInternal>(){}[0]
+    final val isContiguous // com.eignex.util.collections/CompactIntList.isContiguous|{}isContiguous[0]
+        final fun <get-isContiguous>(): kotlin/Boolean // com.eignex.util.collections/CompactIntList.isContiguous.<get-isContiguous>|<get-isContiguous>(){}[0]
+    final val rangeEndExclusive // com.eignex.util.collections/CompactIntList.rangeEndExclusive|{}rangeEndExclusive[0]
+        final fun <get-rangeEndExclusive>(): kotlin/Int // com.eignex.util.collections/CompactIntList.rangeEndExclusive.<get-rangeEndExclusive>|<get-rangeEndExclusive>(){}[0]
+    final val rangeStart // com.eignex.util.collections/CompactIntList.rangeStart|{}rangeStart[0]
+        final fun <get-rangeStart>(): kotlin/Int // com.eignex.util.collections/CompactIntList.rangeStart.<get-rangeStart>|<get-rangeStart>(){}[0]
+    final val size // com.eignex.util.collections/CompactIntList.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.eignex.util.collections/CompactIntList.size.<get-size>|<get-size>(){}[0]
+
+    final fun allInRange(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/CompactIntList.allInRange|allInRange(kotlin.Int){}[0]
+    final fun contains(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/CompactIntList.contains|contains(kotlin.Int){}[0]
+    final fun containsValue(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/CompactIntList.containsValue|containsValue(kotlin.Int){}[0]
+    final fun get(kotlin/Int): kotlin/Int // com.eignex.util.collections/CompactIntList.get|get(kotlin.Int){}[0]
+    final fun valueAt(kotlin/Int): kotlin/Int // com.eignex.util.collections/CompactIntList.valueAt|valueAt(kotlin.Int){}[0]
+    final inline fun forEachValue(kotlin/Function1<kotlin/Int, kotlin/Unit>) // com.eignex.util.collections/CompactIntList.forEachValue|forEachValue(kotlin.Function1<kotlin.Int,kotlin.Unit>){}[0]
+
+    final object Companion { // com.eignex.util.collections/CompactIntList.Companion|null[0]
+        final val EMPTY // com.eignex.util.collections/CompactIntList.Companion.EMPTY|{}EMPTY[0]
+            final fun <get-EMPTY>(): com.eignex.util.collections/CompactIntList // com.eignex.util.collections/CompactIntList.Companion.EMPTY.<get-EMPTY>|<get-EMPTY>(){}[0]
+
+        final fun range(kotlin/Int): com.eignex.util.collections/CompactIntList // com.eignex.util.collections/CompactIntList.Companion.range|range(kotlin.Int){}[0]
+        final fun range(kotlin/Int, kotlin/Int): com.eignex.util.collections/CompactIntList // com.eignex.util.collections/CompactIntList.Companion.range|range(kotlin.Int;kotlin.Int){}[0]
+        final fun snapshot(kotlin.collections/List<kotlin/Int>): com.eignex.util.collections/CompactIntList // com.eignex.util.collections/CompactIntList.Companion.snapshot|snapshot(kotlin.collections.List<kotlin.Int>){}[0]
+        final fun snapshot(kotlin/IntArray): com.eignex.util.collections/CompactIntList // com.eignex.util.collections/CompactIntList.Companion.snapshot|snapshot(kotlin.IntArray){}[0]
+        final inline fun select(kotlin/Int, kotlin/Function1<kotlin/Int, kotlin/Boolean>): com.eignex.util.collections/CompactIntList // com.eignex.util.collections/CompactIntList.Companion.select|select(kotlin.Int;kotlin.Function1<kotlin.Int,kotlin.Boolean>){}[0]
+    }
+}
+
+final class com.eignex.util.collections/ContiguousColumnPromotion { // com.eignex.util.collections/ContiguousColumnPromotion|null[0]
+    constructor <init>(kotlin/Int, kotlin/Function1<kotlin/Long, kotlin/Boolean>) // com.eignex.util.collections/ContiguousColumnPromotion.<init>|<init>(kotlin.Int;kotlin.Function1<kotlin.Long,kotlin.Boolean>){}[0]
+
+    final fun admit(kotlin/Int, kotlin/Int): kotlin/Boolean // com.eignex.util.collections/ContiguousColumnPromotion.admit|admit(kotlin.Int;kotlin.Int){}[0]
+    final fun supports(kotlin/Int, kotlin/Int): kotlin/Boolean // com.eignex.util.collections/ContiguousColumnPromotion.supports|supports(kotlin.Int;kotlin.Int){}[0]
+}
+
+final class com.eignex.util.collections/CountBuckets { // com.eignex.util.collections/CountBuckets|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int = ...) // com.eignex.util.collections/CountBuckets.<init>|<init>(kotlin.Int;kotlin.Int){}[0]
+
+    final fun first(kotlin/Int): kotlin/Int // com.eignex.util.collections/CountBuckets.first|first(kotlin.Int){}[0]
+    final fun isActive(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/CountBuckets.isActive|isActive(kotlin.Int){}[0]
+    final fun move(kotlin/Int, kotlin/Int) // com.eignex.util.collections/CountBuckets.move|move(kotlin.Int;kotlin.Int){}[0]
+    final fun next(kotlin/Int): kotlin/Int // com.eignex.util.collections/CountBuckets.next|next(kotlin.Int){}[0]
+    final fun remove(kotlin/Int) // com.eignex.util.collections/CountBuckets.remove|remove(kotlin.Int){}[0]
+    final fun reset() // com.eignex.util.collections/CountBuckets.reset|reset(){}[0]
+}
+
 final class com.eignex.util.collections/DynamicBits : com.eignex.util.collections/BitSet { // com.eignex.util.collections/DynamicBits|null[0]
     constructor <init>(kotlin/Int = ...) // com.eignex.util.collections/DynamicBits.<init>|<init>(kotlin.Int){}[0]
 
@@ -324,6 +434,16 @@ final class com.eignex.util.collections/DynamicBits : com.eignex.util.collection
     final fun set(kotlin/Int, kotlin/Boolean) // com.eignex.util.collections/DynamicBits.set|set(kotlin.Int;kotlin.Boolean){}[0]
     final fun setRange(kotlin/Int, kotlin/Int) // com.eignex.util.collections/DynamicBits.setRange|setRange(kotlin.Int;kotlin.Int){}[0]
     final inline fun forEachSet(kotlin/Function1<kotlin/Int, kotlin/Unit>) // com.eignex.util.collections/DynamicBits.forEachSet|forEachSet(kotlin.Function1<kotlin.Int,kotlin.Unit>){}[0]
+}
+
+final class com.eignex.util.collections/GenerationMarks { // com.eignex.util.collections/GenerationMarks|null[0]
+    constructor <init>(kotlin/Int) // com.eignex.util.collections/GenerationMarks.<init>|<init>(kotlin.Int){}[0]
+
+    final fun add(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/GenerationMarks.add|add(kotlin.Int){}[0]
+    final fun clear() // com.eignex.util.collections/GenerationMarks.clear|clear(){}[0]
+    final fun contains(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/GenerationMarks.contains|contains(kotlin.Int){}[0]
+    final fun ensureCapacity(kotlin/Int) // com.eignex.util.collections/GenerationMarks.ensureCapacity|ensureCapacity(kotlin.Int){}[0]
+    final fun remove(kotlin/Int) // com.eignex.util.collections/GenerationMarks.remove|remove(kotlin.Int){}[0]
 }
 
 final class com.eignex.util.collections/IndexedMaxHeap { // com.eignex.util.collections/IndexedMaxHeap|null[0]
@@ -489,6 +609,19 @@ final class com.eignex.util.collections/IntSwapSet : com.eignex.util.collections
     }
 }
 
+final class com.eignex.util.collections/IntervalUnion { // com.eignex.util.collections/IntervalUnion|null[0]
+    constructor <init>(com.eignex.util.collections/LongArrayList, com.eignex.util.collections/LongArrayList) // com.eignex.util.collections/IntervalUnion.<init>|<init>(com.eignex.util.collections.LongArrayList;com.eignex.util.collections.LongArrayList){}[0]
+
+    final val hi // com.eignex.util.collections/IntervalUnion.hi|{}hi[0]
+        final fun <get-hi>(): com.eignex.util.collections/LongArrayList // com.eignex.util.collections/IntervalUnion.hi.<get-hi>|<get-hi>(){}[0]
+    final val lo // com.eignex.util.collections/IntervalUnion.lo|{}lo[0]
+        final fun <get-lo>(): com.eignex.util.collections/LongArrayList // com.eignex.util.collections/IntervalUnion.lo.<get-lo>|<get-lo>(){}[0]
+    final val size // com.eignex.util.collections/IntervalUnion.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.eignex.util.collections/IntervalUnion.size.<get-size>|<get-size>(){}[0]
+
+    final fun covers(kotlin/Long, kotlin/Long): kotlin/Boolean // com.eignex.util.collections/IntervalUnion.covers|covers(kotlin.Long;kotlin.Long){}[0]
+}
+
 final class com.eignex.util.collections/LongArrayList : com.eignex.util.collections/LongIndexedCollection { // com.eignex.util.collections/LongArrayList|null[0]
     constructor <init>(kotlin/Int = ...) // com.eignex.util.collections/LongArrayList.<init>|<init>(kotlin.Int){}[0]
 
@@ -644,6 +777,46 @@ final class com.eignex.util.collections/MutableLongIntMap : com.eignex.util.coll
     final fun removeAndGet(kotlin/Long, kotlin/Int): kotlin/Int // com.eignex.util.collections/MutableLongIntMap.removeAndGet|removeAndGet(kotlin.Long;kotlin.Int){}[0]
     final inline fun forEach(kotlin/Function2<kotlin/Long, kotlin/Int, kotlin/Unit>) // com.eignex.util.collections/MutableLongIntMap.forEach|forEach(kotlin.Function2<kotlin.Long,kotlin.Int,kotlin.Unit>){}[0]
     final inline fun putIfAbsent(kotlin/Long, kotlin/Int, kotlin/Function0<kotlin/Unit>): kotlin/Int // com.eignex.util.collections/MutableLongIntMap.putIfAbsent|putIfAbsent(kotlin.Long;kotlin.Int;kotlin.Function0<kotlin.Unit>){}[0]
+}
+
+final class com.eignex.util.collections/PagedByteColumn { // com.eignex.util.collections/PagedByteColumn|null[0]
+    constructor <init>(kotlin/Int, com.eignex.util.collections/ContiguousColumnPromotion? = ...) // com.eignex.util.collections/PagedByteColumn.<init>|<init>(kotlin.Int;com.eignex.util.collections.ContiguousColumnPromotion?){}[0]
+
+    final var size // com.eignex.util.collections/PagedByteColumn.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.eignex.util.collections/PagedByteColumn.size.<get-size>|<get-size>(){}[0]
+
+    final fun borrowContiguous(): kotlin/ByteArray? // com.eignex.util.collections/PagedByteColumn.borrowContiguous|borrowContiguous(){}[0]
+    final fun copyFullyAllocatedPages(kotlin/Int): kotlin/ByteArray? // com.eignex.util.collections/PagedByteColumn.copyFullyAllocatedPages|copyFullyAllocatedPages(kotlin.Int){}[0]
+    final fun get(kotlin/Int): kotlin/Byte // com.eignex.util.collections/PagedByteColumn.get|get(kotlin.Int){}[0]
+    final fun grow(kotlin/Int) // com.eignex.util.collections/PagedByteColumn.grow|grow(kotlin.Int){}[0]
+    final fun set(kotlin/Int, kotlin/Byte) // com.eignex.util.collections/PagedByteColumn.set|set(kotlin.Int;kotlin.Byte){}[0]
+
+    final object Companion { // com.eignex.util.collections/PagedByteColumn.Companion|null[0]
+        final fun dense(kotlin/ByteArray): com.eignex.util.collections/PagedByteColumn // com.eignex.util.collections/PagedByteColumn.Companion.dense|dense(kotlin.ByteArray){}[0]
+    }
+}
+
+final class com.eignex.util.collections/PagedIntColumn { // com.eignex.util.collections/PagedIntColumn|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int = ..., com.eignex.util.collections/ContiguousColumnPromotion? = ...) // com.eignex.util.collections/PagedIntColumn.<init>|<init>(kotlin.Int;kotlin.Int;com.eignex.util.collections.ContiguousColumnPromotion?){}[0]
+
+    final val hasTwoAllocatedPages // com.eignex.util.collections/PagedIntColumn.hasTwoAllocatedPages|{}hasTwoAllocatedPages[0]
+        final fun <get-hasTwoAllocatedPages>(): kotlin/Boolean // com.eignex.util.collections/PagedIntColumn.hasTwoAllocatedPages.<get-hasTwoAllocatedPages>|<get-hasTwoAllocatedPages>(){}[0]
+    final val isDense // com.eignex.util.collections/PagedIntColumn.isDense|{}isDense[0]
+        final fun <get-isDense>(): kotlin/Boolean // com.eignex.util.collections/PagedIntColumn.isDense.<get-isDense>|<get-isDense>(){}[0]
+    final val scanWork // com.eignex.util.collections/PagedIntColumn.scanWork|{}scanWork[0]
+        final fun <get-scanWork>(): kotlin/Long // com.eignex.util.collections/PagedIntColumn.scanWork.<get-scanWork>|<get-scanWork>(){}[0]
+
+    final var size // com.eignex.util.collections/PagedIntColumn.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.eignex.util.collections/PagedIntColumn.size.<get-size>|<get-size>(){}[0]
+
+    final fun endsPage(kotlin/Int): kotlin/Boolean // com.eignex.util.collections/PagedIntColumn.endsPage|endsPage(kotlin.Int){}[0]
+    final fun forEachStoredPage(kotlin/Function0<kotlin/Unit>, kotlin/Function2<kotlin/Int, kotlin/IntArray, kotlin/Unit>) // com.eignex.util.collections/PagedIntColumn.forEachStoredPage|forEachStoredPage(kotlin.Function0<kotlin.Unit>;kotlin.Function2<kotlin.Int,kotlin.IntArray,kotlin.Unit>){}[0]
+    final fun get(kotlin/Int): kotlin/Int // com.eignex.util.collections/PagedIntColumn.get|get(kotlin.Int){}[0]
+    final fun grow(kotlin/Int) // com.eignex.util.collections/PagedIntColumn.grow|grow(kotlin.Int){}[0]
+    final fun materialize(): kotlin/IntArray // com.eignex.util.collections/PagedIntColumn.materialize|materialize(){}[0]
+    final fun pageCapacityBytes(kotlin/Int): kotlin/Long // com.eignex.util.collections/PagedIntColumn.pageCapacityBytes|pageCapacityBytes(kotlin.Int){}[0]
+    final fun set(kotlin/Int, kotlin/Int) // com.eignex.util.collections/PagedIntColumn.set|set(kotlin.Int;kotlin.Int){}[0]
+    final fun unallocatedPageBytes(kotlin/Int): kotlin/Long // com.eignex.util.collections/PagedIntColumn.unallocatedPageBytes|unallocatedPageBytes(kotlin.Int){}[0]
 }
 
 final class com.eignex.util.io/CharReader { // com.eignex.util.io/CharReader|null[0]
@@ -1024,10 +1197,18 @@ final val com.eignex.util.collections.storage/primitiveCapacityBytes // com.eign
     final fun (com.eignex.util.collections/MutableLongIntMap).<get-primitiveCapacityBytes>(): kotlin/Long // com.eignex.util.collections.storage/primitiveCapacityBytes.<get-primitiveCapacityBytes>|<get-primitiveCapacityBytes>@com.eignex.util.collections.MutableLongIntMap(){}[0]
 final val com.eignex.util.collections.storage/primitiveCapacityBytes // com.eignex.util.collections.storage/primitiveCapacityBytes|@com.eignex.util.collections.MutableLongObjectMap<0:0>{0§<kotlin.Any?>}primitiveCapacityBytes[0]
     final fun <#A1: kotlin/Any?> (com.eignex.util.collections/MutableLongObjectMap<#A1>).<get-primitiveCapacityBytes>(): kotlin/Long // com.eignex.util.collections.storage/primitiveCapacityBytes.<get-primitiveCapacityBytes>|<get-primitiveCapacityBytes>@com.eignex.util.collections.MutableLongObjectMap<0:0>(){0§<kotlin.Any?>}[0]
+final val com.eignex.util.collections.storage/primitiveCapacityBytes // com.eignex.util.collections.storage/primitiveCapacityBytes|@com.eignex.util.collections.cooperative.MutableIntObjectIndex<0:0>{0§<kotlin.Any>}primitiveCapacityBytes[0]
+    final fun <#A1: kotlin/Any> (com.eignex.util.collections.cooperative/MutableIntObjectIndex<#A1>).<get-primitiveCapacityBytes>(): kotlin/Long // com.eignex.util.collections.storage/primitiveCapacityBytes.<get-primitiveCapacityBytes>|<get-primitiveCapacityBytes>@com.eignex.util.collections.cooperative.MutableIntObjectIndex<0:0>(){0§<kotlin.Any>}[0]
+final val com.eignex.util.collections.storage/primitiveCapacityBytes // com.eignex.util.collections.storage/primitiveCapacityBytes|@com.eignex.util.collections.cooperative.MutableLongIntIndex{}primitiveCapacityBytes[0]
+    final fun (com.eignex.util.collections.cooperative/MutableLongIntIndex).<get-primitiveCapacityBytes>(): kotlin/Long // com.eignex.util.collections.storage/primitiveCapacityBytes.<get-primitiveCapacityBytes>|<get-primitiveCapacityBytes>@com.eignex.util.collections.cooperative.MutableLongIntIndex(){}[0]
 final val com.eignex.util.collections.storage/referenceCapacity // com.eignex.util.collections.storage/referenceCapacity|@com.eignex.util.collections.MutableIntObjectMap<0:0>{0§<kotlin.Any?>}referenceCapacity[0]
     final fun <#A1: kotlin/Any?> (com.eignex.util.collections/MutableIntObjectMap<#A1>).<get-referenceCapacity>(): kotlin/Int // com.eignex.util.collections.storage/referenceCapacity.<get-referenceCapacity>|<get-referenceCapacity>@com.eignex.util.collections.MutableIntObjectMap<0:0>(){0§<kotlin.Any?>}[0]
 final val com.eignex.util.collections.storage/referenceCapacity // com.eignex.util.collections.storage/referenceCapacity|@com.eignex.util.collections.MutableLongObjectMap<0:0>{0§<kotlin.Any?>}referenceCapacity[0]
     final fun <#A1: kotlin/Any?> (com.eignex.util.collections/MutableLongObjectMap<#A1>).<get-referenceCapacity>(): kotlin/Int // com.eignex.util.collections.storage/referenceCapacity.<get-referenceCapacity>|<get-referenceCapacity>@com.eignex.util.collections.MutableLongObjectMap<0:0>(){0§<kotlin.Any?>}[0]
+final val com.eignex.util.collections.storage/referenceCapacity // com.eignex.util.collections.storage/referenceCapacity|@com.eignex.util.collections.cooperative.MutableIntObjectIndex<0:0>{0§<kotlin.Any>}referenceCapacity[0]
+    final fun <#A1: kotlin/Any> (com.eignex.util.collections.cooperative/MutableIntObjectIndex<#A1>).<get-referenceCapacity>(): kotlin/Long // com.eignex.util.collections.storage/referenceCapacity.<get-referenceCapacity>|<get-referenceCapacity>@com.eignex.util.collections.cooperative.MutableIntObjectIndex<0:0>(){0§<kotlin.Any>}[0]
+final val com.eignex.util.collections.storage/referenceCapacity // com.eignex.util.collections.storage/referenceCapacity|@com.eignex.util.collections.cooperative.MutableLongIntIndex{}referenceCapacity[0]
+    final fun (com.eignex.util.collections.cooperative/MutableLongIntIndex).<get-referenceCapacity>(): kotlin/Long // com.eignex.util.collections.storage/referenceCapacity.<get-referenceCapacity>|<get-referenceCapacity>@com.eignex.util.collections.cooperative.MutableLongIntIndex(){}[0]
 final val com.eignex.util.collections.storage/valueStorageIdentity // com.eignex.util.collections.storage/valueStorageIdentity|@com.eignex.util.collections.MutableIntObjectMap<0:0>{0§<kotlin.Any?>}valueStorageIdentity[0]
     final fun <#A1: kotlin/Any?> (com.eignex.util.collections/MutableIntObjectMap<#A1>).<get-valueStorageIdentity>(): kotlin/Any // com.eignex.util.collections.storage/valueStorageIdentity.<get-valueStorageIdentity>|<get-valueStorageIdentity>@com.eignex.util.collections.MutableIntObjectMap<0:0>(){0§<kotlin.Any?>}[0]
 final val com.eignex.util.collections.storage/valueStorageIdentity // com.eignex.util.collections.storage/valueStorageIdentity|@com.eignex.util.collections.MutableLongObjectMap<0:0>{0§<kotlin.Any?>}valueStorageIdentity[0]
@@ -1156,6 +1337,7 @@ final inline fun com.eignex.util.arrays/argsortBy(kotlin/Int, kotlin/IntArray, k
 final inline fun com.eignex.util.arrays/argsortByIntKey(kotlin/Int, kotlin/Function1<kotlin/Int, kotlin/Int>): kotlin/IntArray // com.eignex.util.arrays/argsortByIntKey|argsortByIntKey(kotlin.Int;kotlin.Function1<kotlin.Int,kotlin.Int>){}[0]
 final inline fun com.eignex.util.arrays/argsortIndices(kotlin/Int, kotlin/IntArray, kotlin/IntArray?, kotlin/Function2<kotlin/Int, kotlin/Int, kotlin/Int>): kotlin/IntArray // com.eignex.util.arrays/argsortIndices|argsortIndices(kotlin.Int;kotlin.IntArray;kotlin.IntArray?;kotlin.Function2<kotlin.Int,kotlin.Int,kotlin.Int>){}[0]
 final inline fun com.eignex.util.collections.internals/forEachSetBit(kotlin/LongArray, kotlin/Int, kotlin/Function1<kotlin/Int, kotlin/Unit>) // com.eignex.util.collections.internals/forEachSetBit|forEachSetBit(kotlin.LongArray;kotlin.Int;kotlin.Function1<kotlin.Int,kotlin.Unit>){}[0]
+final inline fun com.eignex.util.collections/mergeIntervals(com.eignex.util.collections/LongArrayList, com.eignex.util.collections/LongArrayList, kotlin/Function0<kotlin/Unit> = ...): com.eignex.util.collections/IntervalUnion // com.eignex.util.collections/mergeIntervals|mergeIntervals(com.eignex.util.collections.LongArrayList;com.eignex.util.collections.LongArrayList;kotlin.Function0<kotlin.Unit>){}[0]
 final inline fun com.eignex.util.numbers/checkedAdd(kotlin/Long, kotlin/Long, kotlin/Function0<kotlin/Long>): kotlin/Long // com.eignex.util.numbers/checkedAdd|checkedAdd(kotlin.Long;kotlin.Long;kotlin.Function0<kotlin.Long>){}[0]
 final inline fun com.eignex.util.numbers/checkedMul(kotlin/Long, kotlin/Long, kotlin/Function0<kotlin/Long>): kotlin/Long // com.eignex.util.numbers/checkedMul|checkedMul(kotlin.Long;kotlin.Long;kotlin.Function0<kotlin.Long>){}[0]
 final inline fun com.eignex.util.numbers/checkedSub(kotlin/Long, kotlin/Long, kotlin/Function0<kotlin/Long>): kotlin/Long // com.eignex.util.numbers/checkedSub|checkedSub(kotlin.Long;kotlin.Long;kotlin.Function0<kotlin.Long>){}[0]

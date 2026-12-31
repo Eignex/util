@@ -35,6 +35,11 @@ class CommonConsumerTest {
     }
 
     @Test
+    fun `specialized primitive containers work across modules`() {
+        assertEquals(22, CommonConsumer().exerciseSpecializedContainers())
+    }
+
+    @Test
     fun `collection defaults work for implementations in consuming modules`() {
         assertContentEquals(intArrayOf(1, 3, 3), CommonConsumer().sortedElements())
     }
