@@ -3,8 +3,41 @@
 **Keep the binary tie order.** Use `IndexedMaxHeap.fullWithUniformKey(n, key)`
 for a dense heap that starts full with a common priority. It gives the same layout
 as inserting IDs in ascending order, including CHB's zero and activity-based
-search's one. VSIDS can retain the paged `fullWithZeroKeys` factory to keep its
-initial allocation small. Dom/Wdeg needs separate treatment for varying weights.
+search's one. For VSIDS, `fullWithZeroKeys` selects dense arrays through 65,536 IDs
+and lazy pages above that. Dom/Wdeg needs separate treatment for varying weights.
+
+## Zero-key storage cutoff
+
+The cutoff limits eager array payload to 1 MiB per heap (two Ints and a Double
+per ID). It covers the 42,000-ID workload in [#78](https://github.com/Eignex/util/issues/78).
+Choosing once at construction avoids tracking edits and copying pages during a solve.
+`HeapAllocation` measured 1,048,760 bytes at construction for 65,536 IDs and
+3,280 bytes for 65,537 IDs, including the benchmark wrapper.
+
+The table compares the same zero-key factory on `564b91e` and with the cutoff.
+Each pair is **paged baseline / dense candidate**. A short run includes construction
+and 64 events. The last two columns measure continued use of an existing heap.
+
+| IDs | Short run, µs | Short run, KiB allocated | VSIDS, ns/event | Skip and restore, ns/event |
+| ---: | ---: | ---: | ---: | ---: |
+| 42,000 | 110 / 83 | 430 / 656 | 1,661 / 518 | 1,426 / 294 |
+| 65,536 | 115 / 147 | 530 / 1,024 | 1,880 / 539 | 1,329 / 323 |
+
+Both ongoing traces were faster in both forks. At 65,536 IDs, dense construction
+and 64 events cost more time and nearly doubled allocation. The cutoff favors
+repeated operations. These synthetic traces cannot predict end-to-end solver time.
+
+Results are medians of ten measured iterations per case on Temurin 17.0.20.1,
+JMH 1.37, CPUs 4–5. Use the classpath setup below with each library JAR in
+baseline, candidate, candidate, baseline order. The historical `paged=true`
+parameter selects `fullWithZeroKeys` for `stock`. Only the Java prototypes force
+paging at every size.
+
+```sh
+taskset -c 4,5 java -cp "$cp" org.openjdk.jmh.Main 'bench.IndexedMaxHeapBench.(shortSolve|vsids|skipRestore)$' \
+  -jvmArgs "-Xms384m -Xmx384m -XX:ActiveProcessorCount=2" -foe true -f 1 -wi 4 -w 300ms -i 5 -r 300ms \
+  -p size=42000,65536 -p paged=true -p variant=stock -prof gc
+```
 
 ## Kotlin factory measurements
 

@@ -53,6 +53,8 @@ public class IndexedMaxHeapBench {
     @State(Scope.Thread)
     public static class Trace {
         @Param({"1024", "65536", "1048576"}) public int size;
+        // For stock, true selects fullWithZeroKeys, which chooses its storage by size.
+        // The Java prototypes still force the requested storage at every size.
         @Param({"false", "true"}) public boolean paged;
         @Param public Variant variant;
         final int[] reasons = new int[BATCHES * CONFLICTS * REASONS];
