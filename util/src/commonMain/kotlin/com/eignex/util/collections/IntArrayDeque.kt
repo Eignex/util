@@ -22,9 +22,16 @@ class IntArrayDeque(initialCapacity: Int = 8) : IntIndexedCollection {
     fun isNotEmpty(): Boolean = count != 0
 
     /** Return the element at [index]. The index must be within the live elements. */
-    override operator fun get(index: Int): Int {
+    override operator fun get(index: Int): Int = buf[slot(index)]
+
+    /** Replace the element at [index] without changing the size. The index must be within the live elements. */
+    operator fun set(index: Int, value: Int) {
+        buf[slot(index)] = value
+    }
+
+    private fun slot(index: Int): Int {
         require(index in 0 until count)
-        return buf[(head + index) and (buf.size - 1)]
+        return (head + index) and (buf.size - 1)
     }
 
     /** Remove [index], shifting the shorter side toward the gap, and return the removed value. */

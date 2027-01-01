@@ -266,6 +266,7 @@ public final class com/eignex/util/collections/IntArrayDeque : com/eignex/util/c
 	public final fun removeFirst ()I
 	public final fun removeFirstOr (I)I
 	public final fun removeLast ()I
+	public final fun set (II)V
 	public fun toIntArray ()[I
 }
 
