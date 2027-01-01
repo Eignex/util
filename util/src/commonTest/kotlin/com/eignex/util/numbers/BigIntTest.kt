@@ -13,6 +13,28 @@ class BigIntTest {
     private val twoTo64 = BIG_ONE shl 64
 
     @Test
+    fun `low bits match nonnegative residues across word boundaries`() {
+        val high = BIG_ONE shl 193
+        for (width in listOf(0, 1, 31, 32, 33, 63, 64, 65, 95, 96, 97, 128, 193, 257)) {
+            val modulus = BIG_ONE shl width
+            for (value in listOf(BIG_ZERO, BIG_ONE, modulus, modulus - BIG_ONE, modulus + BIG_ONE,
+                twoTo64, high, high + twoTo64 + BIG_TEN)) {
+                for (input in listOf(value, -value)) {
+                    val remainder = input % modulus
+                    val expected = if (remainder < BIG_ZERO) remainder + modulus else remainder
+                    assertEquals(expected, input.lowBits(width), "input=$input width=$width")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `low bits reject negative widths and keep a fitting value at maximum width`() {
+        assertFailsWith<IllegalArgumentException> { BIG_ZERO.lowBits(-1) }
+        assertEquals(twoTo64, twoTo64.lowBits(Int.MAX_VALUE))
+    }
+
+    @Test
     fun `large integer rounding distinguishes the two sides of a halfway value`() {
         for (exponent in listOf(64, 100, 126, 256, 512, 1023)) {
             val power = BIG_ONE shl exponent

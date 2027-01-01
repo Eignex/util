@@ -1352,6 +1352,7 @@ public final class com/eignex/util/numbers/BigFraction$Companion {
 
 public final class com/eignex/util/numbers/BigIntKt {
 	public static final fun lcm (Ljava/math/BigInteger;Ljava/math/BigInteger;)Ljava/math/BigInteger;
+	public static final fun lowBits (Ljava/math/BigInteger;I)Ljava/math/BigInteger;
 	public static final fun maxOf (Ljava/math/BigInteger;Ljava/math/BigInteger;)Ljava/math/BigInteger;
 	public static final fun minOf (Ljava/math/BigInteger;Ljava/math/BigInteger;)Ljava/math/BigInteger;
 	public static final fun remainderOf (Ljava/math/BigInteger;Ljava/math/BigInteger;)Ljava/math/BigInteger;

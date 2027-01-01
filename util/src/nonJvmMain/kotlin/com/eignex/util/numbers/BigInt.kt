@@ -174,6 +174,24 @@ actual infix fun BigInt.shr(places: Int): BigInt {
     return signed(sign, result)
 }
 
+internal actual fun BigInt.wideLowBits(width: Int): BigInt {
+    val result = IntArray((width - 1) / WORD_BITS + 1)
+    if (sign > 0) {
+        checkNotNull(wide).copyInto(result, endIndex = result.size)
+    } else {
+        // Subtract the magnitude from zero, propagating the borrow through the requested words.
+        var borrow = 0L
+        for (i in result.indices) {
+            val digit = borrow - if (i < size) word(i).toLong() else 0L
+            result[i] = digit.toInt()
+            borrow = digit shr WORD_BITS
+        }
+    }
+    val topBits = width % WORD_BITS
+    if (topBits != 0) result[result.lastIndex] = result.last() and (-1 ushr (WORD_BITS - topBits))
+    return signed(1, result)
+}
+
 actual fun BigInt.fitsLong(): Boolean = small &&
     (low <= Long.MAX_VALUE.toULong() || (sign < 0 && low == 1uL shl 63))
 
