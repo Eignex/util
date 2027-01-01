@@ -114,6 +114,24 @@ expect infix fun BigInt.shl(places: Int): BigInt
  */
 expect infix fun BigInt.shr(places: Int): BigInt
 
+/**
+ * The low [width] bits of the two's-complement representation, as a nonnegative integer.
+ * This is the residue modulo `2^width`, including for negative inputs. Zero bits give zero.
+ * @throws IllegalArgumentException when [width] is negative.
+ */
+fun BigInt.lowBits(width: Int): BigInt {
+    require(width >= 0)
+    if (width == 0) return BIG_ZERO
+    if (signum() >= 0 && magnitudeBitLength() <= width) return this
+    if (width <= Long.SIZE_BITS) {
+        val mask = ULong.MAX_VALUE shr (Long.SIZE_BITS - width)
+        return bigIntOf(toLong().toULong() and mask)
+    }
+    return wideLowBits(width)
+}
+
+internal expect fun BigInt.wideLowBits(width: Int): BigInt
+
 /** The number of bits in `|this|`, without a sign bit; 0 for zero. */
 expect fun BigInt.magnitudeBitLength(): Int
 

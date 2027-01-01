@@ -83,6 +83,9 @@ actual inline infix fun BigInt.shr(places: Int): BigInt {
     return if (signum() < 0) negate().shiftRight(places).negate() else shiftRight(places)
 }
 
+// Shifting -1 marks exactly the bits to clear, including the sign extension.
+internal actual fun BigInt.wideLowBits(width: Int): BigInt = andNot(BigInteger.valueOf(-1L).shiftLeft(width))
+
 // bitLength counts a negative value's two's-complement bits, one short of the magnitude's at -2^k.
 actual inline fun BigInt.magnitudeBitLength(): Int {
     val bits = bitLength()
