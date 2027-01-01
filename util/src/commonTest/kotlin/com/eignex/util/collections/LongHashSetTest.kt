@@ -195,6 +195,52 @@ class LongHashSetTest {
     }
 
     @Test
+    fun `clearing a retained table should forget every singleton and keep its storage`() {
+        val set = LongHashSet()
+        repeat(4096) { set.add(it.toLong()) }
+        val bytes = set.primitiveCapacityBytes
+        set.clear()
+        for (key in longArrayOf(Long.MIN_VALUE, -1L, 0L, Long.MAX_VALUE)) {
+            assertTrue(set.add(key))
+            assertFalse(set.add(key))
+            set.clear()
+            set.clear()
+            assertFalse(key in set)
+            assertEquals(0, set.size)
+            assertEquals(bytes, set.primitiveCapacityBytes)
+        }
+    }
+
+    @Test
+    fun `clear should discard the survivor after deletion moves a colliding key`() {
+        val set = LongHashSet(1)
+        val (first, second) = (0L..64L).filter { fibonacciHash(it) and 7 == 7 }.take(2)
+        set.add(first)
+        set.add(second)
+        assertTrue(set.remove(first))
+        assertTrue(second in set)
+
+        set.clear()
+
+        assertTrue(set.add(second))
+        assertEquals(1, set.size)
+    }
+
+    @Test
+    fun `clear should forget the singleton left by bounded growth and removal`() {
+        val set = LongHashSet(1)
+        repeat(5) { assertEquals(true, set.tryAddBounded(it.toLong(), 144L, 1000L, 144L, { false }, {})) }
+        repeat(4) { assertTrue(set.remove(it + 1L)) }
+        set.clear()
+        assertFalse(0L in set)
+
+        set.release()
+        assertEquals(true, set.tryAddBounded(Long.MIN_VALUE, 72L, 1000L, 72L, { false }, {}))
+        set.clear()
+        assertFalse(Long.MIN_VALUE in set)
+    }
+
+    @Test
     fun `forEach should visit every member exactly once`() {
         val s = LongHashSet()
         val expected = HashSet<Long>()
