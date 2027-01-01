@@ -27,6 +27,17 @@ benchmark sources, JVM and arguments for both JARs. Run them back to back, then 
 in reverse order with new output paths. Check the spread across forks before drawing
 conclusions about small differences.
 
+## Long set reuse
+
+`LongSetReuseBench` grows a table to `peak` keys, then repeatedly clears it and adds
+`live` distinct keys from a rotating window. Each score covers a whole reset and refill.
+Use `live=0` for repeated empty clears and `live=4096` to check the cost of dense fills.
+
+```sh
+./gradlew -p benchmarks/collections benchmark -PutilJar="$jar" \
+  --args='bench.LongSetReuseBench -p peak=4096 -p live=0,1,4,16,128,4096 -f 3 -wi 4 -w 300ms -i 5 -r 300ms'
+```
+
 ## Bulk operations
 
 `BulkCollectionsBench` measures operations through the `BitSet` interface with a

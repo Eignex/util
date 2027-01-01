@@ -19,7 +19,8 @@ import com.eignex.util.collections.internals.openAddressingCapacity
 class LongHashSet(initialCapacity: Int = 8) : MutableLongSet {
     private var keys: LongArray = EmptyLongKeyTable.keys
     private var used: BooleanArray = EmptyLongKeyTable.used
-    private var mask: Int = 0
+    private val mask: Int get() = keys.size - 1
+    private var lastSlot = 0
     private val initialCap = openAddressingCapacity(initialCapacity)
 
     internal val primitiveCapacityBytesInternal: Long
@@ -40,13 +41,10 @@ class LongHashSet(initialCapacity: Int = 8) : MutableLongSet {
         if (used === EmptyLongKeyTable.used) {
             keys = LongArray(initialCap)
             used = BooleanArray(initialCap)
-            mask = initialCap - 1
         }
         val slot = longKeySlot(keys, used, mask, value) { return false }
         checkTableInsertion(size)
-        used[slot] = true
-        keys[slot] = value
-        size++
+        insertAtSlot(slot, value)
         if (size * 2 > keys.size) grow()
         return true
     }
@@ -74,13 +72,15 @@ class LongHashSet(initialCapacity: Int = 8) : MutableLongSet {
     fun release() {
         keys = EmptyLongKeyTable.keys
         used = EmptyLongKeyTable.used
-        mask = 0
+        lastSlot = 0
         size = 0
     }
 
     /** Remove all live elements while retaining the allocated storage. */
     override fun clear() {
-        if (used !== EmptyLongKeyTable.used) used.fill(false)
+        if (size == 0) return
+        // Deletion and rehashing can move keys. A live slot in a singleton is necessarily its only member.
+        if (size == 1 && used[lastSlot]) used[lastSlot] = false else used.fill(false)
         size = 0
     }
 
@@ -100,23 +100,23 @@ class LongHashSet(initialCapacity: Int = 8) : MutableLongSet {
     internal val initialCapacityInternal: Int get() = initialCap
 
     internal fun insertAtSlot(slot: Int, value: Long) {
+        lastSlot = slot
         used[slot] = true
         keys[slot] = value
         size++
     }
 
-    internal fun publishInsertion(nextKeys: LongArray, nextUsed: BooleanArray, nextMask: Int) {
+    internal fun publishInsertion(nextKeys: LongArray, nextUsed: BooleanArray, slot: Int) {
         keys = nextKeys
         used = nextUsed
-        mask = nextMask
+        lastSlot = slot
         size++
     }
 
     private fun grow() {
-        growLongKeyTable(keys, used, {}, { _, _ -> }, { nextKeys, nextUsed, nextMask ->
+        growLongKeyTable(keys, used, {}, { _, _ -> }, { nextKeys, nextUsed, _ ->
             keys = nextKeys
             used = nextUsed
-            mask = nextMask
         })
     }
 }

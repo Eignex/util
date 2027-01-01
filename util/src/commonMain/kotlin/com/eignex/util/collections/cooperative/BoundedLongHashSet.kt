@@ -96,6 +96,6 @@ fun LongHashSet.tryAddBounded(
     nextKeys[slot] = value
     nextUsed[slot] = true
     if (!step()) return null
-    publishInsertion(nextKeys, nextUsed, nextMask)
+    publishInsertion(nextKeys, nextUsed, slot)
     return true
 }
