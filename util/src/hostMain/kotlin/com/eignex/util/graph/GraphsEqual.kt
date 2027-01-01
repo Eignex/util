@@ -14,19 +14,29 @@ inline fun <N : Any> graphsEqual(
     children: (N) -> List<N>,
     sameNode: (N, N) -> Boolean,
 ): Boolean {
-    val work = ArrayDeque<Pair<N, N>>()
-    val seen = HashSet<IdentityNodePair>()
-    work.addLast(left to right)
-    while (work.isNotEmpty()) {
-        val (first, second) = work.removeLast()
-        if (first === second || !seen.add(IdentityNodePair(first, second))) continue
-        if (!sameNode(first, second)) return false
-        val firstOperands = children(first)
-        val secondOperands = children(second)
-        if (firstOperands.size != secondOperands.size) return false
-        for (index in firstOperands.indices) work.addLast(firstOperands[index] to secondOperands[index])
+    var first = left
+    var second = right
+    var work: ArrayDeque<Pair<N, N>>? = null
+    var seen: HashSet<IdentityNodePair>? = null
+    while (true) {
+        if (first !== second && (seen == null || seen.add(IdentityNodePair(first, second)))) {
+            if (!sameNode(first, second)) return false
+            val firstOperands = children(first)
+            val secondOperands = children(second)
+            if (firstOperands.size != secondOperands.size) return false
+            if (work == null) {
+                if (firstOperands.isEmpty()) return true
+                // A back edge to the root must not repeat its callbacks.
+                seen = HashSet()
+                seen.add(IdentityNodePair(first, second))
+                work = ArrayDeque()
+            }
+            for (index in firstOperands.indices) work.addLast(firstOperands[index] to secondOperands[index])
+        }
+        val next = work?.removeLastOrNull() ?: return true
+        first = next.first
+        second = next.second
     }
-    return true
 }
 
 @PublishedApi
