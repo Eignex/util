@@ -8,6 +8,36 @@ import kotlin.test.assertTrue
 class IntArrayDequeTest {
 
     @Test
+    fun `indexed replacement should preserve wrapped order and survive growth`() {
+        val q = IntArrayDeque(4)
+        repeat(4) { q.addLast(it) }
+        repeat(2) { q.removeFirst() }
+        q.addLast(4)
+        q.addLast(5)
+
+        q[0] = Int.MIN_VALUE
+        q[2] = 40
+        q[3] = Int.MAX_VALUE
+
+        assertEquals(4, q.size)
+        assertEquals(40, q[2])
+        q.addLast(6)
+        assertEquals(listOf(Int.MIN_VALUE, 3, 40, Int.MAX_VALUE, 6), List(5) { q.removeFirst() })
+    }
+
+    @Test
+    fun `indexed replacement rejects nonmembers without modifying the deque`() {
+        val q = IntArrayDeque(2)
+        assertFailsWith<IllegalArgumentException> { q[0] = 10 }
+        q.addFirst(7)
+        for (index in listOf(-1, 1, 2)) {
+            assertFailsWith<IllegalArgumentException> { q[index] = 8 }
+        }
+        assertEquals(7, q.removeFirst())
+        assertTrue(q.isEmpty())
+    }
+
+    @Test
     fun `initial capacities above the largest positive power of two should be rejected`() {
         for (capacity in intArrayOf((1 shl 30) + 1, Int.MAX_VALUE)) {
             assertFailsWith<IllegalArgumentException> { IntArrayDeque(capacity) }

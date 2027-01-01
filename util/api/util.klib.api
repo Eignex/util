@@ -488,6 +488,7 @@ final class com.eignex.util.collections/IntArrayDeque : com.eignex.util.collecti
     final fun removeFirst(): kotlin/Int // com.eignex.util.collections/IntArrayDeque.removeFirst|removeFirst(){}[0]
     final fun removeFirstOr(kotlin/Int): kotlin/Int // com.eignex.util.collections/IntArrayDeque.removeFirstOr|removeFirstOr(kotlin.Int){}[0]
     final fun removeLast(): kotlin/Int // com.eignex.util.collections/IntArrayDeque.removeLast|removeLast(){}[0]
+    final fun set(kotlin/Int, kotlin/Int) // com.eignex.util.collections/IntArrayDeque.set|set(kotlin.Int;kotlin.Int){}[0]
     final fun toIntArray(): kotlin/IntArray // com.eignex.util.collections/IntArrayDeque.toIntArray|toIntArray(){}[0]
 }
 
